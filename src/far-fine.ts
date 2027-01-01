@@ -1,11 +1,12 @@
 import * as T from 'three/webgpu'
 import {attribute,materialColor,max,mix,normalLocal,positionLocal,smoothstep,texture,uniform,vec2,vec3} from 'three/tsl'
-import {decode,type Grid} from './height-field.ts'
+import {sheet,type Grid} from './height-field.ts'
 import {landTile} from './land-cover.ts'
 import {groundGrain} from './ground-grain.ts'
 import {bentNormal,rockFace} from './rock-face.ts'
 import {skyShare} from './daylight.ts'
 import {stamped} from './assets.ts'
+import {release,slim} from './slim.ts'
 import {geodata,type Far} from './world.ts'
 import {PhotoLoader} from './photo-pack.ts'
 
@@ -20,6 +21,8 @@ export type FinePlace={name:string,
   pale:readonly [number,number,number],warm:readonly [number,number,number],
   /** How much of the gentle ground is sand or bare earth. */
   sand?:boolean,
+  /** Sand on the level shore under walls of grey limestone. */
+  beach?:boolean,
   /** Undergrowth of a pine wood between the trees, in place of bare earth. */
   wood?:boolean,
   /** A rock with hardly a plant on it. */
@@ -64,14 +67,14 @@ export async function loadFine(far:Far,field:Field){
   const list=await Promise.all((far.fine??[]).map(async place=>{
     const r=await fetch(stamped(geodata+'fino-'+place.name+'.bin'))
     if(!r.ok)throw Error('Sin el relieve de '+place.name+' ('+r.status+')')
-    return {place,grid:await decode(new Uint8Array(await r.arrayBuffer()))}
+    return {place,grid:await sheet(new Uint8Array(await r.arrayBuffer()))}
   }))
   return fineField(field,list)
 }
 
 /** How far each vertex lies under the ground around it, by two box blurs.
  *  `l` is the length of its normal before it is made one. */
-export function clefts({width:w,rows:h,surface:y}:Grid){
+export function clefts({width:w,rows:h,surface:y}:Pick<Grid,'width'|'rows'|'surface'>){
   const sum=new Float64Array((w+1)*(h+1))
   for(let j=0;j<h;j++)for(let i=0;i<w;i++)sum[(j+1)*(w+1)+i+1]=y[j*w+i]+sum[j*(w+1)+i+1]+sum[(j+1)*(w+1)+i]-sum[j*(w+1)+i]
   const mean=(i:number,j:number,r:number)=>{
@@ -90,11 +93,21 @@ export function clefts({width:w,rows:h,surface:y}:Grid){
 export function fineGeometry(g:Grid){
   const {width:w,rows:h,step,surface:y}=g,n=w*h,id=new Int32Array(n).fill(-1)
   let count=0
-  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
-    let wet=true
-    for(let b=Math.max(0,j-4);b<=Math.min(h-1,j+4)&&wet;b+=1)for(let a=Math.max(0,i-4);a<=Math.min(w-1,i+4);a++)if(y[b*w+a]>0){wet=false;break}
-    if(!wet)id[j*w+i]=count++
+  // Dry ground within four samples, first along each row and then down.
+  const reach=new Int32Array(w).fill(-9),along=new Uint8Array(n)
+  for(let j=0;j<h;j++){
+    let last=-9
+    for(let i=0;i<w+4;i++){
+      if(i<w&&y[j*w+i]>0)last=i
+      if(i>=4&&last>=i-8)along[j*w+i-4]=1
+    }
   }
+  const dry=new Uint8Array(n)
+  for(let j=0;j<h+4;j++)for(let i=0;i<w;i++){
+    if(j<h&&along[j*w+i])reach[i]=j
+    if(j>=4&&reach[i]>=j-8)dry[(j-4)*w+i]=1
+  }
+  for(let k=0;k<n;k++)if(dry[k])id[k]=count++
   const sunken=clefts(g)
   const pos=new Float32Array(3*count),nor=new Float32Array(3*count),uv=new Float32Array(2*count),cleft=new Float32Array(count)
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
@@ -159,7 +172,7 @@ export function fineSquares(scene:T.Scene,g:Grid,{geometry,indices,material}:Ret
     }
     for(const [key,mesh] of s.meshes)mesh.visible=key===d
   }
-  return {list,hide(){for(const s of list)show(s,0)},update(x:number,z:number){
+  return {list,hide(){for(const s of list)show(s,0)},free(){for(const s of list)release(scene,s.meshes)},update(x:number,z:number){
     for(const s of list){
       const r=size/2*g.step,d=Math.hypot(Math.max(0,Math.abs(s.x-x)-r),Math.max(0,Math.abs(s.z-z)-r))
       show(s,d<220?1:d<800?2:4)
@@ -170,7 +183,7 @@ export function fineSquares(scene:T.Scene,g:Grid,{geometry,indices,material}:Ret
 const datum=uniform(0)
 /** Limestone: pale grey with pink and ochre stains, dark in the clefts,
  *  scrub on the ledges and a bleached foot over a thin dark waterline. */
-export function limestone(map:T.Texture,place:Pick<FinePlace,'pale'|'warm'|'sand'|'wood'|'bare'>,sky:T.Color){
+export function limestone(map:T.Texture,place:Pick<FinePlace,'pale'|'warm'|'sand'|'beach'|'wood'|'bare'>,sky:T.Color){
   const m=new T.MeshStandardNodeMaterial({map,roughness:.96})
   const q=positionLocal,n=normalLocal,photo=materialColor.rgb
   const light=photo.dot(vec3(.3,.6,.1))
@@ -189,7 +202,9 @@ export function limestone(map:T.Texture,place:Pick<FinePlace,'pale'|'warm'|'sand
   const {tint,bend,mass,blotch}=place.sand?rockFace('esquisto',{broad:17,fine:4.6,dip:.03}):rockFace('caliza',{broad:42,fine:8.5,dip:.24})
   const stain=smoothstep(.36,.66,broad.mul(.5).add(blotch.mul(.5)).add(mass.sub(.5).mul(.4)))
   const rock=mix(vec3(...place.pale),vec3(...place.warm),stain).mul(tint).mul(.86)
-  m.normalNode=bentNormal(bend)
+  // Pale level ground by the water is sand: the relief of the rock fades there.
+  const beach=smoothstep(.992,.972,n.y).oneMinus().mul(smoothstep(.24,.36,light)).mul(smoothstep(4.5,2.2,q.y))
+  m.normalNode=bentNormal(place.sand||place.beach?bend.mul(beach.mul(.85).oneMinus()):bend)
   // The photograph knows the gentle ground: its light and where scrub grows.
   // On a wall it is a smear or a shadow, so scrub follows the ledges.
   const tuft=mix(wall(monte,46,46),ground(monte,46),flat).b,small=mix(wall(monte,15,15),ground(monte,15),flat).b
@@ -205,14 +220,13 @@ export function limestone(map:T.Texture,place:Pick<FinePlace,'pale'|'warm'|'sand
   const tide=mix(vec3(1),vec3(.34,.31,.24),damp)
   const stone=mix(dry.mul(washed),leaf,bush.mul(.92)).mul(shade).mul(tide)
   let colour=vec3(stone)
-  if(place.sand){
-    // Pale level ground by the water: dry sand, darker where it is wet.
-    const level=smoothstep(.992,.972,n.y).oneMinus(),bright=smoothstep(.24,.36,light)
-    const beach=level.mul(bright).mul(smoothstep(4.5,2.2,q.y))
+  if(place.sand||place.beach){
+    // Dry sand, darker where it is wet.
     const earth=photo.mul(place.wood?mix(vec3(.70,.61,.48),vec3(.40,.47,.25),smoothstep(5,11,q.y).mul(smoothstep(.62,.40,light))):vec3(.70,.61,.48)).mul(ground(roca,23).b.mul(.5).add(.62))
     const soil=(place.wood?smoothstep(.66,.84,n.y):smoothstep(.86,.96,n.y)).mul(grown.oneMinus())
     const wet=smoothstep(.15,.7,q.y.sub(datum)).oneMinus(),{grain}=groundGrain()
-    colour=mix(mix(colour,earth.mul(grain.b.mul(1.3).add(1)),soil.mul(place.wood?.9:.75)),mix(vec3(.68,.595,.455),vec3(.46,.38,.27),wet).mul(grain.r.mul(.42).add(1)),beach)
+    const inland=place.sand?mix(colour,earth.mul(grain.b.mul(1.3).add(1)),soil.mul(place.wood?.9:.75)):colour
+    colour=mix(inland,mix(vec3(.68,.595,.455),vec3(.46,.38,.27),wet).mul(grain.r.mul(.42).add(1)),beach)
   }
   m.colorNode=colour.max(.004)
   // Sunlit ground and sea warm the faces in the shade, as on the houses.
@@ -227,7 +241,9 @@ export function drawFine(scene:T.Scene,lands:readonly FineLand[],sky:T.Color){
   const sites=lands.map(({place,grid,host})=>{
     const cx=(grid.x0+grid.east)/2,cz=(grid.z0+grid.south)/2
     return {place,grid,host,cx,cz,level:0,levels:new Map<number,T.Mesh>(),squares:undefined as undefined|ReturnType<typeof fineSquares>,
-      built:undefined as undefined|ReturnType<typeof fineGeometry>&{material:T.Material}}
+      material:undefined as undefined|T.Material,
+      /** Its 2 m vertices, only while the boat is near. */
+      whole:undefined as undefined|ReturnType<typeof fineGeometry>}
   })
   function update(x:number,z:number,level:number,near:(x:number,z:number)=>boolean){
     datum.value=level
@@ -238,23 +254,27 @@ export function drawFine(scene:T.Scene,lands:readonly FineLand[],sky:T.Color){
       const close=!!s.place.squares&&shown&&reach<4200
       const d=!shown||close?0:reach<800?1:reach<4200?2:4
       if(!close)s.squares?.hide()
+      // From afar, its light copy is enough.
+      if(reach>5600){
+        s.squares?.free()
+        s.squares=s.whole=undefined
+        release(scene,s.levels,level=>level===1)
+      }
       if(d!==s.level)for(const m of s.levels.values())m.visible=false
       if(d===s.level&&!close)continue
       s.level=d
       if(!d&&!close)continue
-      if(!s.built){
+      if(!s.material){
         const map=loader.load(stamped(geodata+'fino-'+s.place.name+'.webp'))
         map.colorSpace=T.SRGBColorSpace
         map.anisotropy=8
-        s.built={...fineGeometry(grid),material:limestone(map,s.place,sky)}
+        s.material=limestone(map,s.place,sky)
       }
-      if(close){(s.squares??=fineSquares(scene,s.grid,s.built,s.place.name)).update(x,z);continue}
+      if(close){(s.squares??=fineSquares(scene,s.grid,{...s.whole??=fineGeometry(grid),material:s.material},s.place.name)).update(x,z);continue}
       let mesh=s.levels.get(d)
       if(!mesh){
-        const g=new T.BufferGeometry()
-        for(const [key,a] of Object.entries(s.built.geometry.attributes))g.setAttribute(key,a)
-        g.setIndex(s.built.indices(d))
-        mesh=new T.Mesh(g,s.built.material)
+        const {geometry,indices}=s.whole??fineGeometry(grid)
+        mesh=new T.Mesh(slim(geometry,indices(d).array),s.material)
         mesh.name='Relieve de '+d*grid.step+' m · '+s.place.name
         s.levels.set(d,mesh)
         scene.add(mesh)

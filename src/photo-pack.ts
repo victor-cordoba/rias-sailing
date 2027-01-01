@@ -54,6 +54,9 @@ export async function packed(picture:Picture,{colour=true,flip=true}:Way={}):Pro
 const sheets=new WeakMap<T.Texture,Sheet>()
 /** What a texture shows. The chart draws the same picture. */
 export const sheetOf=(map:T.Texture):Sheet=>sheets.get(map)??{picture:map.image as HTMLImageElement}
+/** Whether a texture already on the card can take a sheet: its format is fixed
+ *  there, and the worker may have given up since it was painted. */
+export const takes=(map:T.Texture,{levels}:Sheet)=>(map as {isCompressedTexture?:boolean}).isCompressedTexture===true===!!levels
 /** Puts a sheet on a texture. Once on the card, only another of its size. */
 export function show(map:T.Texture,sheet:Sheet){
   const {picture,levels}=sheet
@@ -68,7 +71,11 @@ export function show(map:T.Texture,sheet:Sheet){
       source.dataReady=false
       for(const level of levels)level.data=new Uint8Array()
     }
-  }else map.source=new T.Source(picture)
+  }else{
+    // A new texture cloned from a packed one.
+    if(!takes(map,sheet))Object.assign(map,{isCompressedTexture:false,mipmaps:[],format:T.RGBAFormat,generateMipmaps:true,flipY:true,onUpdate:null})
+    map.source=new T.Source(picture)
+  }
   map.needsUpdate=true
   return map
 }

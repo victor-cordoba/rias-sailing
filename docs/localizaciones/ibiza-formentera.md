@@ -4,11 +4,11 @@
 
 ![Un J/80 navega hacia Es Vedrà con la puesta de sol](img/eivissa/portada.jpg)
 
-El segundo mapa del Mediterráneo: veinte salidas, de Portinatx al cap de Barbaria.
+El segundo mapa del Mediterráneo: treinta y tres salidas, de Portinatx al cap de Barbaria.
 
 **Entrar:** en **Ajustes → Salida → Mapa**, o directo con [?mapa=eivissa](https://sailing.victorcordoba.com/?mapa=eivissa).
 
-[Es Vedrà](#es-vedrà) · [Cala Comte y Sant Antoni](#cala-comte-y-sant-antoni) · [Dalt Vila y el puerto](#dalt-vila-y-el-puerto) · [Benirràs, Tagomago y sa Conillera](#benirràs-tagomago-y-sa-conillera) · [Ses Salines](#ses-salines) · [Es Freus](#es-freus) · [Formentera](#formentera) · [El sur de Formentera](#el-sur-de-formentera)
+[Es Vedrà](#es-vedrà) · [Cala Comte y Sant Antoni](#cala-comte-y-sant-antoni) · [La costa de poniente](#la-costa-de-poniente) · [La costa de tramuntana](#la-costa-de-tramuntana) · [Levante y migjorn](#levante-y-migjorn) · [Dalt Vila y el puerto](#dalt-vila-y-el-puerto) · [Benirràs, Tagomago y sa Conillera](#benirràs-tagomago-y-sa-conillera) · [Ses Salines](#ses-salines) · [Es Freus](#es-freus) · [Formentera](#formentera) · [El sur de Formentera](#el-sur-de-formentera)
 
 ## Es Vedrà
 
@@ -44,6 +44,84 @@ El segundo mapa del Mediterráneo: veinte salidas, de Portinatx al cap de Barbar
 </table>
 
 **Cómo se trabajó.** Sant Antoni lleva 616 cuerpos de edificio con la planta y los pisos de OpenStreetMap, 243 palmeras, el faro de ses Coves Blanques y el Huevo de Colón. Los islotes tienen relieve de 2 metros.
+
+## La costa de poniente
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/codolar-foto.jpg"><img src="img/eivissa/codolar-foto.jpg" alt="Foto real: anibal amaro, CC BY 3.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Cala_Codolar_-_panoramio_-_anibal_amaro.jpg">anibal amaro</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/codolar-juego.jpg"><img src="img/eivissa/codolar-juego.jpg" alt="Cala Codolar, en el juego"></a><br><sub>Cala Codolar, en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/gracio-foto.jpg"><img src="img/eivissa/gracio-foto.jpg" alt="Foto real: Ajuntament de Sant Antoni, CC BY-SA 4.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:20679_Cala_Gracio.jpg">Ajuntament de Sant Antoni</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/gracio-juego.jpg"><img src="img/eivissa/gracio-juego.jpg" alt="Cala Gració, en el juego"></a><br><sub>Cala Gració, en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/cap-nuno.jpg"><img src="img/eivissa/cap-nuno.jpg" alt="Cap Nunó, al norte de Sant Antoni"></a><br><sub>Cap Nunó, al norte de Sant Antoni</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/cala-corral.jpg"><img src="img/eivissa/cala-corral.jpg" alt="Los varaderos de Cala Corral"></a><br><sub>Los varaderos de Cala Corral</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** Una franja seguida de relieve de 2 metros y foto aérea propia, del cap des Mossons a Es Cubells: Cala Salada, Cala Gració, Port des Torrent, Cala Codolar, Cala Tarida, Cala Molí, Cala Vedella, Cala Carbó, Cala d’Hort y Cala Llentrisca. Los varaderos, las sombrillas y la iglesia de Es Cubells están donde se ven en la ortofoto de 2023.
+
+**Qué es supuesto.** Las canales y los bancos de roca de menos de 20 metros, las puertas y colores de los varaderos, los barcos fondeados y el alzado de la iglesia.
+
+Cala Salada tiene su casa rosa, los muelles bajos de piedra y los barcos fondeados; Cala Codolar, sus cuevas, y los varaderos, raíles sobre traviesas con su carro. En las playas hay gente de pie, tumbada y en el agua, salvo de noche y con tormenta. Son figuras genéricas. Las fachadas que no salen en las fotos, el fondo de las cuevas y el reparto de la gente son decorado.
+
+**Qué falta.** Los chiringuitos.
+
+## La costa de tramuntana
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/serra-foto.jpg"><img src="img/eivissa/serra-foto.jpg" alt="Foto real: stavros1, CC BY 3.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Cala_d_en_Serra_31_May_2012.JPG">stavros1</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/serra-juego.jpg"><img src="img/eivissa/serra-juego.jpg" alt="Cala d’en Serra, en el juego"></a><br><sub>Cala d’en Serra, en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/miquel-foto.jpg"><img src="img/eivissa/miquel-foto.jpg" alt="Foto real: A.Savin, Licencia Arte Libre. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Ibiza_Sant_Joan_bay_asv2023-04_img1.jpg">A.Savin</a>, <a href="https://artlibre.org/licence/lal/en/">Licencia Arte Libre</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/miquel-juego.jpg"><img src="img/eivissa/miquel-juego.jpg" alt="Port de Sant Miquel, en el juego"></a><br><sub>Port de Sant Miquel, en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/vicent-foto.jpg"><img src="img/eivissa/vicent-foto.jpg" alt="Foto real: Josi, CC BY 4.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Playa_de_San_Vicente.jpg">Josi</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/vicent-juego.jpg"><img src="img/eivissa/vicent-juego.jpg" alt="Cala Sant Vicent, en el juego"></a><br><sub>Cala Sant Vicent, en el juego</sub></td>
+</tr>
+<tr>
+<td width="100%" valign="top"><a href="img/eivissa/portitxol.jpg"><img src="img/eivissa/portitxol.jpg" alt="Los varaderos de Es Portitxol"></a><br><sub>Los varaderos de Es Portitxol</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** La franja de relieve de 2 metros sigue desde el cap des Mossons hasta Cala Sant Vicent: Es Portitxol, Port de Sant Miquel, Cala Xarraca, s’Illot des Renclí, Portinatx, Cala d’en Serra y Punta Grossa. Los varaderos, las barcas en raíles, los muelles pequeños y las terrazas de los hoteles de Sant Miquel están donde se ven en la ortofoto de 2023. El hotel que quedó a medias en Cala d’en Serra está en estructura.
+
+**Qué es supuesto.** La roca de menos de 20 metros, las puertas y colores de los varaderos, los balcones, los huecos del hotel a medias, el alzado del faro viejo de Punta Grossa y la gente de las playas.
+
+**Qué falta.** El pinar es bastante más espeso en la realidad, sobre todo en Cala Sant Vicent. Faltan ahí la fila de varaderos rojizos del extremo norte de la playa y, en todas, los chiringuitos.
+
+## Levante y migjorn
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/llonga-foto.jpg"><img src="img/eivissa/llonga-foto.jpg" alt="Foto real: Saoro, dominio público. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Calallonga.JPG">Saoro</a>, <a href="https://creativecommons.org/publicdomain/mark/1.0/">dominio público</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/llonga-juego.jpg"><img src="img/eivissa/llonga-juego.jpg" alt="Cala Llonga, en el juego"></a><br><sub>Cala Llonga, en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/sol-foto.jpg"><img src="img/eivissa/sol-foto.jpg" alt="Foto real: Saoro, dominio público. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Soldenserra.JPG">Saoro</a>, <a href="https://creativecommons.org/publicdomain/mark/1.0/">dominio público</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/sol-juego.jpg"><img src="img/eivissa/sol-juego.jpg" alt="Sol d’en Serra, en el juego"></a><br><sub>Sol d’en Serra, en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/mastella-foto.jpg"><img src="img/eivissa/mastella-foto.jpg" alt="Foto real: Gerda Arendt, CC0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Fish_restaurant_on_the_beach%2C_Cala_Mastella%2C_Ibiza.jpg">Gerda Arendt</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/mastella-juego.jpg"><img src="img/eivissa/mastella-juego.jpg" alt="Cala Mastella, en el juego"></a><br><sub>Cala Mastella, en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/sa-caleta.jpg"><img src="img/eivissa/sa-caleta.jpg" alt="Sa Caleta, con sus treinta varaderos"></a><br><sub>Sa Caleta, con sus treinta varaderos</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/es-jondal.jpg"><img src="img/eivissa/es-jondal.jpg" alt="Es Jondal"></a><br><sub>Es Jondal</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** La franja de relieve de 2 metros baja por el este, de Cala Sant Vicent a la ciudad, y cubre el sur entre Es Cubells y Ses Salines. Las casetas de Pou des Lleó, Porroig y Sa Caleta, los muelles de piedra, los restaurantes y las terrazas están donde se ven en la ortofoto de 2023. Hay gente en once playas, tumbada, de pie y en el agua.
+
+**Qué es supuesto.** Las alturas de las terrazas, las ventanas, las mesas, las barcas sueltas, la gente y la roca de menos de 20 metros.
+
+**Qué falta.** El pinar de Cala Llonga es más ralo que el real, y los hoteles tienen la planta y la altura medidas, pero la fachada común a todo el mapa.
 
 ## Dalt Vila y el puerto
 

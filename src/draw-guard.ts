@@ -71,7 +71,34 @@ function reopen(){
   location.reload()
 }
 
+type Live={geometry:Source,onDispose:(()=>void)|null,dispose():void}
+type Source={addEventListener(type:'dispose',run:()=>void):void,removeEventListener(type:'dispose',run:()=>void):void}
+type Objects={createRenderObject(...given:unknown[]):Live}
+/** Three 0.180 apunta cada malla dibujada en su material, y no la borra al
+ *  soltar su geometría. Con un material común a toda una costa, cuanto se
+ *  soltaba por el camino seguía en la memoria. Aquí se va con su geometría. */
+export function forgetWithGeometry(objects:Objects){
+  const make=objects.createRenderObject
+  objects.createRenderObject=function(...given){
+    const live=make.apply(this,given),{geometry}=live,clean=live.onDispose
+    let gone=false
+    // Otra malla igual puede ocupar ya su sitio: solo se borra una vez.
+    live.onDispose=()=>{
+      if(gone)return
+      gone=true
+      geometry.removeEventListener('dispose',end)
+      clean?.()
+    }
+    // Three todavía lee sus atributos mientras avisa de que se suelta.
+    function end(){queueMicrotask(()=>{if(!gone&&live.geometry===geometry)live.dispose()})}
+    geometry.addEventListener('dispose',end)
+    return live
+  }
+}
+
 export function guardRenderer(renderer:WebGPURenderer,redraw:()=>void){
+  const objects=(renderer as unknown as {_objects?:Objects})._objects
+  if(objects)forgetWithGeometry(objects)
   const seen=new Set<string>()
   const report=(message:string)=>{
     redraw()

@@ -1,5 +1,16 @@
 # Historial de cambios
 
+## 0.44.0 · Ibiza entera y Cataluña de Cerbère a las Medes
+
+- **Ibiza, la vuelta completa** con relieve de 2 metros: poniente, tramuntana, levante y el sur. Trece salidas nuevas, de Cala Salada y Cala Tarida a Es Figueral, Cala Llonga y Es Jondal.
+- **Varaderos con sus raíles hasta el mar**, muelles, llaüts, hoteles y restaurantes de playa. En Cala Salada, la casa rosa; en Cala Codolar, las cuevas.
+- **El mapa de Cap de Creus crece por los dos lados**: al norte, Grifeu, Colera, Portbou y Cerbère, ya en Francia; al sur, Sant Pere Pescador, Empúries, L'Escala, Cala Montgó, L'Estartit y las islas Medes. Once salidas nuevas.
+- **La estación de Portbou, con sus vías y vagones**, los arcos de Cerbère y 1.225 casas puestas una a una en los pueblos de la frontera.
+- **Gente en las playas**, tomando el sol, charlando y bañándose, en Ibiza y en Cataluña. De noche y con tormenta se van a casa.
+- **Menos memoria en las travesías largas** por los dos mapas: lo que queda atrás se suelta. Debería notarse en el móvil.
+- **Se elige entre 104 salidas** en los tres mapas.
+- Ventanas, fachadas, vagones y gente son inventados. Nada de esto está probado aún en un teléfono real.
+
 ## 0.43.0 · A Voadora, la palanca del motor y amarrar donde quieras
 
 - **A Voadora, el barco escondido**. Al final de la lista de barcos hay un bulto bajo una lona. Un toque lo destapa y otro te sube a una lancha a motor con volante y palanca. En **Volando** pasa de 700 km/h y va de salto en salto. Sin daños ni averías.

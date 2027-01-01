@@ -16,9 +16,15 @@ import {canidoBasin,canidoEdge} from './canido-site.ts'
 // Shared by the navigation checks, chart and renderer. VIG1 stores metre
 // elevations, in row order from the north-west vertex. The sea is a mask.
 export const decode=(encoded:string|Uint8Array<ArrayBuffer>)=>unpack(typeof encoded==='string'?Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)):encoded)
+/** A grid of its own file, in one array: below zero it is sea. */
+export const sheet=(bytes:Uint8Array<ArrayBuffer>)=>unpack(bytes,true)
+/** The same once out of its gzip, without waiting. */
+export const sheetOf=(raw:Uint8Array<ArrayBuffer>)=>read(new DataView(raw.buffer,raw.byteOffset,raw.byteLength),true)
 async function unpack(bytes:Uint8Array<ArrayBuffer>,sheet=false) {
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
-  const view = new DataView(await new Response(stream).arrayBuffer())
+  return read(new DataView(await new Response(stream).arrayBuffer()),sheet)
+}
+function read(view:DataView,sheet:boolean) {
   const width = view.getUint16(4, true), rows = view.getUint16(6, true)
   const x0 = view.getInt32(8, true), z0 = view.getInt32(12, true)
   const step = view.getUint32(16, true)
@@ -33,9 +39,10 @@ async function unpack(bytes:Uint8Array<ArrayBuffer>,sheet=false) {
   // The sheets of their own file keep one array: below zero it is sea.
   const land = sheet&&signed?signed:new Float32Array(count)
   let y = 0,peak=0
+  const packed=new Uint8Array(view.buffer,view.byteOffset)
   for (let i = 0; i < count; i++) {
     if (i % width === 0) y = 0
-    const v = view.getUint8(20+i) | (view.getUint8(20+count+i) << 8)
+    const v = packed[20+i] | (packed[20+count+i] << 8)
     y += (v >>> 1) ^ -(v & 1)
     if(y<0||y*unit>2000)throw Error('Cota VIG1 fuera de rango')
     if(signed)signed[i]=y*unit-10
@@ -55,7 +62,7 @@ async function unpack(bytes:Uint8Array<ArrayBuffer>,sheet=false) {
   return grid(x0,z0,step,width,rows,land,surface,peak)
 }
 
-function grid(x0:number,z0:number,step:number,width:number,rows:number,
+export function grid(x0:number,z0:number,step:number,width:number,rows:number,
   land:Float32Array,surface:Float32Array,peak:number,source:'san-simon'|'samil'|'vao'|'paseo'|'mdt'|'xunta'|'cabo'|'sheet'='mdt',joints:readonly string[]=[]){
   const east=x0+(width-1)*step, south=z0+(rows-1)*step
   function contains(x:number,z:number){return x>=x0&&x<=east&&z>=z0&&z<=south}

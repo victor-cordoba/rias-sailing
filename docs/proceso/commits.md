@@ -2,9 +2,90 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 1055 commits hasta el 1 de enero de 2027, con la 0.43.0 publicada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 1124 commits hasta el 1 de enero de 2027, con la 0.44.0 publicada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 1055 commits up to 1 January 2027, with 0.43.0 released, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 1124 commits up to 1 January 2027, with 0.44.0 released, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+
+## La 0.44.0 · Version 0.44.0
+
+Los 69 commits de Ibiza entera, el Cap de Creus de Cerbère a L'Estartit, la gente en las playas y el ahorro de memoria. Alguno cierra la 0.43.0.
+
+The 69 commits behind the whole of Ibiza, Cap de Creus from Cerbère to L'Estartit, people on the beaches and the memory savings. A few of them wrap up 0.43.0.
+
+<details>
+<summary><strong>0.44.0</strong> · 69 commits · 01/01 13:04 → 01/01 16:34</summary>
+
+- `13:04` [`ebfd983`](https://github.com/victor-cordoba/rias-sailing/commit/ebfd983a79751c45f95b8f9c061606585bcd5491) ⚓ Apunta el detalle del oeste de Ibiza en el reparto
+- `13:04` [`122a33d`](https://github.com/victor-cordoba/rias-sailing/commit/122a33d7e205c2a1076d5f9ede092ebdc9f62754) ⚓ Apunta la ampliación del norte del Cap de Creus
+- `13:28` [`0f25eab`](https://github.com/victor-cordoba/rias-sailing/commit/0f25eab6d7923b9926570ea43266b35a982e126d) ⚓ Da relieve de 2 m y foto propia a toda la costa de poniente de Ibiza
+- `13:30` [`8d7490b`](https://github.com/victor-cordoba/rias-sailing/commit/8d7490b9c92b89fedc2f9994fa1cfd6d00f685be) ⚓ Amplía el Cap de Creus hasta la frontera: relieve, costa, casas y sitios de Colera, Portbou y Cerbère
+- `13:32` [`415f242`](https://github.com/victor-cordoba/rias-sailing/commit/415f2425a101aeadc99a54a0b8976a43460de6aa) ⚓ Añade varaderos, sombrillas, la iglesia de Es Cubells y cuatro salidas al oeste de Ibiza
+- `13:42` [`a949c93`](https://github.com/victor-cordoba/rias-sailing/commit/a949c937874d8a13b1f8ea3cb5c3f3d67e64bb6c) ⚓ Añade salidas, faros y nombres hasta la frontera, con sus fuentes y pruebas
+- `13:45` [`054661e`](https://github.com/victor-cordoba/rias-sailing/commit/054661e30d51ab78b3851be525b3a0491f2d8d24) ⚓ Repinta una foto comprimida solo con otra de su formato y prueba la franja de poniente
+- `13:49` [`c18e123`](https://github.com/victor-cordoba/rias-sailing/commit/c18e12323802a25b2cd2ee2be471f0316adb2cc2) ⚓ Completa las casas de Grifeu y documenta la costa hasta la frontera con fotos y licencias
+- `13:49` [`3939293`](https://github.com/victor-cordoba/rias-sailing/commit/3939293934269e9e6b25789aefc156e351b2114c) ⚓ Documenta la costa de poniente de Ibiza, con fotos y créditos
+- `13:50` [`99d0bb6`](https://github.com/victor-cordoba/rias-sailing/commit/99d0bb6dadaccde347aa37b7989ca691adebac4b) ⚓ Apunta el estado del norte del Cap de Creus
+- `13:51` [`f2432aa`](https://github.com/victor-cordoba/rias-sailing/commit/f2432aa224dadd8ed64fe000d3b64098642405f7) ⚓ Apunta la ampliación del mapa de Cap de Creus al sur
+- `13:56` [`3b3bd98`](https://github.com/victor-cordoba/rias-sailing/commit/3b3bd98a94b2386d4768a8fc1bcce74b24359910) ⚓ Reserva el este y el sur de Ibiza en la coordinación
+- `13:56` [`b20208e`](https://github.com/victor-cordoba/rias-sailing/commit/b20208eb56682ad123003d82f3c5f53ba9e55039) ⚓ El mapa admite varias franjas de costa a 2 m, cada una con su origen y su roca
+- `13:57` [`ba84aa9`](https://github.com/victor-cordoba/rias-sailing/commit/ba84aa979d84e81a6aa33ac9c67ad6da24f6e961) ⚓ Une el norte de Ibiza a la rama del este y sur
+- `13:59` [`3859ecc`](https://github.com/victor-cordoba/rias-sailing/commit/3859eccd4d53213eb85081cec17aaf9099914a75) ⚓ Guion para las franjas de costa que siguen a la de poniente y reparto del norte de Ibiza
+- `14:01` [`371c88e`](https://github.com/victor-cordoba/rias-sailing/commit/371c88e8da6794bb4b0779ad779211d40a7df02d) ⚓ Abre el relieve fino de la costa solo cerca del barco
+- `14:02` [`62b73d6`](https://github.com/victor-cordoba/rias-sailing/commit/62b73d6ba240d838d9e7405c2bc5346f6d705172) ⚓ Franja de relieve de 2 m de toda la costa norte de Ibiza, con su foto
+- `14:02` [`8638101`](https://github.com/victor-cordoba/rias-sailing/commit/863810195d78ddce122bb90f43499f454bac89b5) ⚓ Une el guion de las franjas de costa y prepara las del este y el sur de Ibiza
+- `14:04` [`fd7e1ae`](https://github.com/victor-cordoba/rias-sailing/commit/fd7e1ae7a063d8a1e44a7b0215a760388fbda1c1) ⚓ Varaderos, hotel abandonado de Cala d’en Serra, faro viejo de Punta Grossa y salidas del norte de Ibiza
+- `14:04` [`b2ae17d`](https://github.com/victor-cordoba/rias-sailing/commit/b2ae17d01d3c2c624d366d7e50e6f6fd87f847a0) ⚓ Apunta las vías y los edificios de la frontera en la coordinación
+- `14:04` [`303ab5b`](https://github.com/victor-cordoba/rias-sailing/commit/303ab5bf3e64596493e0fb7c241cf187ba18770a) ⚓ Apunta la vida de las calas del oeste de Ibiza en el reparto
+- `14:07` [`8b65ba8`](https://github.com/victor-cordoba/rias-sailing/commit/8b65ba8a155608948cdbfb30eb8aec64b8367330) ⚓ Amplía el mapa de Cap de Creus al sur: relieve, costa, casas y vegetación hasta L'Estartit y las Medes
+- `14:07` [`a23f134`](https://github.com/victor-cordoba/rias-sailing/commit/a23f13483670c1a54ce4d6234c202ebcd4f98f8e) ⚓ Une el norte de Ibiza a la rama del este y el sur
+- `14:09` [`bc2674a`](https://github.com/victor-cordoba/rias-sailing/commit/bc2674aadf178dc41c8a430d7430660f43d23e93) ⚓ Une el norte de Ibiza para compartir las casetas y rampas
+- `14:09` [`1966108`](https://github.com/victor-cordoba/rias-sailing/commit/196610873c000255b39728d78577913febca7e71) ⚓ Franjas de relieve de 2 m del este y el sur de Ibiza, con su foto y sus sombrillas
+- `14:12` [`f89d130`](https://github.com/victor-cordoba/rias-sailing/commit/f89d1300a8c4252d0088b08ddd98da100384c769) ⚓ Muelles, barcas en raíles y hoteles del norte de Ibiza, y playas sin rocas sobre la arena
+- `14:15` [`3ef5846`](https://github.com/victor-cordoba/rias-sailing/commit/3ef5846be3038fa988135767e4e86413d578cad5) ⚓ La arena de las playas de Ibiza queda lisa, sin el relieve de la roca
+- `14:19` [`5e936a0`](https://github.com/victor-cordoba/rias-sailing/commit/5e936a09d120d332b1ed5370faba635dd36f3998) ⚓ Llena de gente las playas: diez posturas, toallas y sombrillas, en una pieza común
+- `14:21` [`cdb1f5e`](https://github.com/victor-cordoba/rias-sailing/commit/cdb1f5e8fc18c679ffa142686c4c58440121f29a) ⚓ Muelles, llaüts, varaderos, restaurantes y salidas del este y el sur de Ibiza
+- `14:21` [`bc0aa8e`](https://github.com/victor-cordoba/rias-sailing/commit/bc0aa8e1eecc690c9d68a9e239f1dad23f8eaa1b) ⚓ Une lo último del norte de Ibiza
+- `14:22` [`d1be5c5`](https://github.com/victor-cordoba/rias-sailing/commit/d1be5c56d0d6b5f35b0f3f13875e11c6e4415faa) ⚓ Prueba la costa norte de Ibiza y corrige un varadero y un rumbo de salida
+- `14:22` [`f8bccc0`](https://github.com/victor-cordoba/rias-sailing/commit/f8bccc02d2ac13b27a12ca63a807d1db7d247360) ⚓ Une las calas del oeste de Ibiza
+- `14:22` [`2f6fb1f`](https://github.com/victor-cordoba/rias-sailing/commit/2f6fb1ff4e756921acb12ef1c63e803871cf343c) ⚓ Gente en once playas del este y el sur de Ibiza
+- `14:25` [`f221b0b`](https://github.com/victor-cordoba/rias-sailing/commit/f221b0b027ec623b50dd423092d853db364853a0) ⚓ Gente en las playas del norte de Ibiza, bañistas en el agua y fotos de las salidas nuevas
+- `14:26` [`2ae6d38`](https://github.com/victor-cordoba/rias-sailing/commit/2ae6d3816be1ab31d66c05e14c28bd347c761f0a) ⚓ Fotos de las cinco salidas del este y el sur de Ibiza
+- `14:27` [`207bdc8`](https://github.com/victor-cordoba/rias-sailing/commit/207bdc8060809a79d486e0ca2cae25cb800f10a0) ⚓ Une la punta del norte de Ibiza
+- `14:30` [`7e497b6`](https://github.com/victor-cordoba/rias-sailing/commit/7e497b6a39198c8b6be03cdf51b7ab3750760586) ⚓ Muelles de piedra, cuevas, raíles de verdad en los varaderos y bañistas en el agua
+- `14:30` [`48c33a2`](https://github.com/victor-cordoba/rias-sailing/commit/48c33a28de28a1cad7efb0108fc290257d1249c0) ⚓ Relieve de 8 m del interior del este y el sur de Ibiza, con su costa
+- `14:34` [`c9e7438`](https://github.com/victor-cordoba/rias-sailing/commit/c9e7438488eb541554ad42c717cb753f513c1ced) ⚓ Añade Empúries, L'Escala, Montgó, L'Estartit, el Montgrí y las Medes al mapa de Cap de Creus
+- `14:34` [`712ed6e`](https://github.com/victor-cordoba/rias-sailing/commit/712ed6ec28c43bca128c336e5b7fe5a30f730a6b) ⚓ Apunta el estado del sur del Cap de Creus
+- `14:35` [`635642a`](https://github.com/victor-cordoba/rias-sailing/commit/635642a8796a14bd6812b9575035f2accbd0ad31) ⚓ Ajusta la arena de Cala Llenya y Sol d'en Serra
+- `14:35` [`43cb790`](https://github.com/victor-cordoba/rias-sailing/commit/43cb79029a1c796297f58445c0374628c927d3c4) ⚓ Recrea las vías, los pueblos y los puertos de la frontera
+- `14:36` [`4d1d0ad`](https://github.com/victor-cordoba/rias-sailing/commit/4d1d0ad6d0309a7874ff2df9210874f23eada5a7) ⚓ Cierra los muelles de Cala Salada, muros de piedra menuda y documentación de las calas
+- `14:36` [`f471031`](https://github.com/victor-cordoba/rias-sailing/commit/f4710314260f0be1f1bb10cf93e2d9e03e6b0111) ⚓ Une lo último del norte de Ibiza a las calas
+- `14:37` [`48ee5e6`](https://github.com/victor-cordoba/rias-sailing/commit/48ee5e6c775496189fe3abb5e00772535fd058c4) ⚓ Documenta la costa de tramuntana de Ibiza, con fotos y créditos
+- `14:38` [`24e8d86`](https://github.com/victor-cordoba/rias-sailing/commit/24e8d8622b49a9b2137ee9f0bf6f022732b27863) ⚓ Apunta lo que falta en la costa de tramuntana
+- `14:41` [`935d97c`](https://github.com/victor-cordoba/rias-sailing/commit/935d97cfcf2e8db17416fa1e99e4b2857cf26202) ⚓ Une la gente de playa y los raíles de los varaderos
+- `14:41` [`910a3ae`](https://github.com/victor-cordoba/rias-sailing/commit/910a3aee39f741fe0e84fef604655df1140468fa) ⚓ Une la entrega del norte de Ibiza
+- `14:46` [`9950c1e`](https://github.com/victor-cordoba/rias-sailing/commit/9950c1e1df63f3b4a3ef48a965e172251d7765fb) ⚓ Documenta el este y el sur de Ibiza
+- `15:10` [`98b7b2e`](https://github.com/victor-cordoba/rias-sailing/commit/98b7b2e30d8f5e97cf2b5423f275f94bba37da55) ⚓ Devuelve los pinos a los montes con franja de 2 m y añade el este y el sur a las localizaciones
+- `15:14` [`9218c19`](https://github.com/victor-cordoba/rias-sailing/commit/9218c1965b8c5b47cbd9414340bac3d30d57cbfe) ⚓ Une Ibiza entera con detalle: poniente, tramuntana, levante, migjorn y la vida de sus calas
+- `15:15` [`8a6ecd4`](https://github.com/victor-cordoba/rias-sailing/commit/8a6ecd450d9b7238b71bc07746b81c6565f1efe4) ⚓ Une el sur del Cap de Creus, de Empúries a L'Estartit y las Medes
+- `15:16` [`e937a95`](https://github.com/victor-cordoba/rias-sailing/commit/e937a953782d0159638cc14a966a4b5dbac31892) ⚓ Une las vías, los pueblos y los puertos de la frontera
+- `15:18` [`f8a5b3c`](https://github.com/victor-cordoba/rias-sailing/commit/f8a5b3cbcb47e3933b1eedeaa675786918a0cc79) ⚓ Pone gente en las playas de Grifeu, Colera, Portbou y Cerbère
+- `15:26` [`e7555fa`](https://github.com/victor-cordoba/rias-sailing/commit/e7555fa27407acadb6cb219bdfd72726cc5957ca) ⚓ Aligera los vagones de Cerbère: las ruedas solo se dibujan de cerca
+- `15:27` [`e18af1e`](https://github.com/victor-cordoba/rias-sailing/commit/e18af1efad60a0e29a44e877020857f6421222a0) ⚓ Numera la 0.44.0
+- `15:29` [`aa1c57c`](https://github.com/victor-cordoba/rias-sailing/commit/aa1c57cd40e8f4213fa87299da0d47c5a571caea) ⚓ Cuenta los mapas de la 0.44.0 en README, «Cómo se hizo», novedades y coordinación
+- `15:29` [`8992512`](https://github.com/victor-cordoba/rias-sailing/commit/8992512997e9a2c3b05e4b3baebadd3c1c5c809d) ⚓ Corrige la hora de los avisos
+- `15:41` [`ebfbef5`](https://github.com/victor-cordoba/rias-sailing/commit/ebfbef57bf9035d538ff5c2320db1a248dc4d42a) ⚓ Enseña la gente de Grifeu y Portbou en las localizaciones
+- `15:44` [`3bef07d`](https://github.com/victor-cordoba/rias-sailing/commit/3bef07d4d2d4b09147de86f3d32b3ebc47ca42d2) ⚓ Aligera Ibiza y Cap de Creus en el móvil: cada nivel lleva solo sus vértices y lo que queda atrás se suelta de verdad
+- `15:45` [`bb790c2`](https://github.com/victor-cordoba/rias-sailing/commit/bb790c256d3c100ee1ed054c01dcc4ff897732cb) ⚓ Une lo último de la 0.44.0 a la memoria de los mapas
+- `15:44` [`4116da4`](https://github.com/victor-cordoba/rias-sailing/commit/4116da4f9ca5d8e5acec9d3b533467e1fc9f573c) ⚓ Añade la 0.43.0 al diario de commits
+- `15:44` [`c94742a`](https://github.com/victor-cordoba/rias-sailing/commit/c94742aad373a24001636a81d17015dbe8b99cde) ⚓ Añade la 0.43.0 al diario de commits
+- `15:50` [`dd3495a`](https://github.com/victor-cordoba/rias-sailing/commit/dd3495a2204d226ff3f851b9aef328a0e1b4495a) ⚓ Une el ahorro de memoria en Ibiza y Cap de Creus
+- `15:50` [`76c7b6b`](https://github.com/victor-cordoba/rias-sailing/commit/76c7b6b200123ad806da8fa436d099f01508a24f) ⚓ Cuenta el ahorro de memoria de la 0.44.0
+- `16:13` [`dd6664c`](https://github.com/victor-cordoba/rias-sailing/commit/dd6664c58cd2d12c866047a7ccf4753702e9de56) ⚓ Une lo último de la 0.43.0
+- `16:28` [`b8a901e`](https://github.com/victor-cordoba/rias-sailing/commit/b8a901e0a47f707de890993f44745e6c6c06553d) ⚓ Anota la publicación de la 0.43.0 y pasa el turno a la 0.44.0
+- `16:31` [`df4f7b5`](https://github.com/victor-cordoba/rias-sailing/commit/df4f7b52789007a7bccffeb3f761cf4c427a3673) ⚓ Une la 0.43.0 publicada
+- `16:34` [`7a36602`](https://github.com/victor-cordoba/rias-sailing/commit/7a36602959a23087cf629435066409b9f1f9b3e6) ⚓ Anota la 0.44.0 y sus pruebas
+
+</details>
 
 ## La 0.43.0 · Version 0.43.0
 

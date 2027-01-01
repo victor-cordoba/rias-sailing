@@ -14,7 +14,12 @@ export type Shore={
   sea:string,
   origin:{lat:number,lon:number},
   /** Whole tiles of 4096 m, in metres from the origin. */
-  bounds:{x:number,z:number,width:number,depth:number}
+  bounds:{x:number,z:number,width:number,depth:number},
+  /** Corner of tile 0-0, if the map has grown north or west since. */
+  net?:Spot
+  /** Where the map went on to the south, with a seabed file of its own: the
+   *  water keeps a window as large as the map was, and the card no more. */
+  south?:{z:number,seabed:string}
 }
 export type Far=Shore&{
   starts:{name:string,x:number,z:number,look:number,course?:number}[],
@@ -27,9 +32,13 @@ export type Far=Shore&{
   /** Tiles with photograph, houses, trees and rocks. */
   tiles:readonly string[],
   /** Outcrops with relief of 2 m and a photograph of their own. */
-  crags?:readonly {name:string,x:number,z:number,w:number,d:number,built?:boolean,beach?:boolean,
+  crags?:readonly {name:string,x:number,z:number,w:number,d:number,built?:boolean,beach?:boolean,hill?:boolean,
     /** Limestone cliffs (cliffs.ts): light and dark of the rock, as in `fine`. */
-    stone?:Pick<FinePlace,'pale'|'warm'|'sand'|'wood'>}[],
+    stone?:Pick<FinePlace,'pale'|'warm'|'sand'|'wood'>,
+    /** It brings `name-lejos.webp`, a small photograph for over 4 km. */
+    small?:boolean}[],
+  /** Whole coasts in strips of 2 m (poniente-land.ts): their files. */
+  strips?:readonly string[],
   /** Wind the map opens with: direction in degrees and knots. */
   wind:{from:number,knots:number},
   /** Colours of the walls, as sRGB hexadecimals. */
@@ -38,6 +47,8 @@ export type Far=Shore&{
   anchorages?:(Spot&{r:number,n:number})[],
   /** Piers with room for open boats only. */
   small?:(Spot&{r:number})[],
+  /** Beaches, x, z and radius, where no boulder is laid. */
+  sands?:readonly (readonly [number,number,number])[]
   /** Churches seen from the sea: plan, turn and heights in metres. */
   churches?:(Spot&{name:string,turn:number,length:number,width:number,height:number,tower:number,stone?:boolean})[],
   /** Places with their own relief of 2 m. */
