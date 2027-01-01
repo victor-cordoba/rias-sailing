@@ -132,11 +132,29 @@ def escribe(nombre, lista):
 # Al oeste de aquí, en la Costa da Vela, solo hay peñas (metros en la tesela).
 ACANTILADO = {'2-2': 3040}
 
+# Casco viejo de Carril: la clase de 10 a 15 m mide la cumbrera de casas de dos
+# y tres plantas, que con la altura media salían de cuatro o de seis. Tesela:
+# oeste, norte, este y sur dentro de ella. Los bloques grandes no se tocan.
+CASCOS = {'4-n7': (1560, 2000, 2000, 2520)}
+
+def casco(t, x, z, w, d, h):
+    oeste, norte, este, sur = CASCOS.get(t, (0, 0, 0, 0))
+    if h < 11.5 or w * d > 320 or not (oeste < x < este and norte < z < sur): return h
+    return 8.6 if h < 15 else 11.4
+
+# Orilla del cabo de Corrubedo: las «casas» grises son peñas con la espuma encima.
+PENAS = {'n2-n6': (300, 2560, 1080, 3400)}
+
+def pena(t, x, z):
+    oeste, norte, este, sur = PENAS.get(t, (0, 0, 0, 0))
+    return oeste < x < este and norte < z < sur
+
 if __name__ == '__main__':
     datos = pathlib.Path(sys.argv[1])
     for t in sys.argv[2:]:
         foto = np.asarray(Image.open(datos / f'{t}-foto.jpg'))
         l = casas(clases(datos / f'{t}-alturas.png'), foto, np.load(datos / f'{t}-relieve.npy'))
         l = [q for q in l if q[0] > ACANTILADO.get(t, 0)]
+        l = [(*q[:5], casco(t, *q[:4], q[5]), q[6]) for q in l if not pena(t, *q[:2])]
         escribe(t, l)
         print(t, len(l), 'cuerpos')

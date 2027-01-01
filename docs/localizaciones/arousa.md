@@ -158,7 +158,7 @@ Todas frenan el barco. De noche no llevan luces.
 
 **Cómo se trabajó.** En Sálvora eran falsas todas las casas del vuelo: bolos de granito y árboles. Se quitaron, y la aldea, el pazo, la capilla y el faro se levantaron aparte. Hay 45 pesqueros puestos donde salen en la foto de 2023.
 
-**Qué falta.** Sálvora sale más parda de lo que es.
+**El color de la isla.** Salía toda del mismo pardo. Ahora la foto aérea decide dónde hay brezo, hierba y granito claro.
 
 ---
 

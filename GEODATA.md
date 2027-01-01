@@ -555,6 +555,19 @@ Obra en [ogrove.ts](src/norte/ogrove.ts). Trazado, posición y tamaño de muelle
 | `ogrove-*.bin` | Siete retales de relieve a 8 m: puerto, Meloxo, A Toxa, hotel, San Vicente, playas del norte y A Balea. Donde hay dique el suelo vuelve a ser mar | `python3 ogrove.py <trabajo>/sectores` |
 | `arboles-1-n3`, `arboles-2-n3`, `arboles-2-n4` | Las copas de `arboles.py` más los pinares que no reconocía, porque la foto los da azulados | `arboles.py` y después `pinar.py` con las mismas teselas |
 
+### El monte del norte, sin velo azul
+
+La ortofoto de 2023 da azulado el monte de las láminas `norte` y `muros`. [bosque.py](scripts/costa/relieve/bosque.py) reconoce el bosque cerrado por oscuro y rugoso, y lo contrasta con las copas del vuelo de 2009-2010: lejos de ellas solo cuenta una mancha grande y oscura, que es monte crecido después. De ahí salen dos cosas:
+
+- Las copas que faltaban en `arboles-T.bin`, con un tope de 13.000 grupos por tesela para que el móvil no cargue más que en la ría de Vigo. El sitio de cada bosque es el real; el de cada árbol y la altura de los crecidos desde 2009 son estimados.
+- El tono de `T.webp` y de las fotos generales, que se corrige en [teselas.py](scripts/costa/relieve/teselas.py) y [norte.py](scripts/costa/relieve/norte.py).
+
+Ons, Onza y Sálvora no tienen bosque cerrado. Allí la foto manda en el color de brezo, hierba y granito (`openIsle` en [terrain.ts](src/terrain.ts)).
+
+Orden para repetirlo: `arboles.py`, `pinar.py`, `teselas.py`, `tambo()` de `pontevedra.py` en `5-n1`, `bosque.py` y `norte.py … foto`.
+
+[casas.py](scripts/costa/relieve/casas.py) aparta diecinueve peñas del cabo de Corrubedo que salían como casas y baja 66 cuerpos pequeños del casco viejo de Carril: su clase de altura, de 10 a 15 m, mide la cumbrera. La altura nueva, de dos a cuatro plantas, es estimada.
+
 `crowns`, en la zona, aparta 157 copas que el vuelo daba por torres. El puente cierra el paso a cualquier barco. Las bateas no están en este archivo.
 
 ### Ons y Onza
