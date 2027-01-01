@@ -55,7 +55,7 @@ export const norte:Sheet={
   id:'norte',x:-30208,z:-51712,width:47104,depth:36864,
   relief:'norte.bin',atlas:'norte.webp',seabed:'fondo-norte.webp',patches:zones.flatMap(z=>z.patches),
   photos:northTiles,homes:northTiles,trees:northTiles,rocks:northTiles.filter(key=>!['7-n1', '3-n2', '4-n3', '0-n4', '4-n5', '5-n6', '5-n7'].includes(key)),
-  wild:['1-n1','n1-n3','n2-n4','n1-n4','0-n4','n2-n6']
+  wild:['1-n1','n1-n3','n2-n4','0-n4']
 }
 export const sheets:readonly Sheet[]=[vigo,norte]
 
