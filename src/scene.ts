@@ -70,6 +70,7 @@ import * as T from 'three/webgpu'
 import {manualTide} from './tide'
 import {rad,type State,type Input} from './sim'
 import {stamped} from './assets.ts'
+import {photosFor} from './photo-pack.ts'
 import {bowMount,helmMount,shoulder,steadyEye,wideField,winchMount,winchField} from './cameras.ts'
 import {guardRenderer,wantsWebGL} from './draw-guard.ts'
 import {buildSkipper,mate,type SkipperId} from './skipper.ts'
@@ -79,6 +80,7 @@ export async function makeScene(){
   T.DefaultLoadingManager.setURLModifier(url=>stamped(url))
   const renderer = new T.WebGPURenderer({antialias:true,forceWebGL:wantsWebGL()})
   await renderer.init()
+  photosFor(renderer)
   hoist(3)
   document.body.append(renderer.domElement)
   const camera=new T.PerspectiveCamera(51,1,.16,58000), scene=new T.Scene()

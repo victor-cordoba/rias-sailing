@@ -105,15 +105,17 @@ export function resortGeometry(plans:readonly Plan[],height:Height,detail=0){
 
 /** One date palm of 1 m: a bent trunk and a crown of arched fronds whose
  *  leaflets are painted in the alpha of a small texture. */
-export function palmGeometry(){
-  const trunk=new T.CylinderGeometry(.019,.030,.74,9,7,true).translate(0,.37,0),t=trunk.getAttribute('position')
+/** `plain` keeps every frond with two folds instead of six, for a promenade
+ *  across the bay. */
+export function palmGeometry(plain=false){
+  const trunk=new T.CylinderGeometry(.019,.030,.74,plain?4:9,plain?1:7,true).translate(0,.37,0),t=trunk.getAttribute('position')
   for(let i=0;i<t.count;i++){const y=t.getY(i);t.setX(i,t.getX(i)*(1+.13*Math.sin(y*95))+.05*y*y)}
   trunk.computeVertexNormals()
   const pos:number[]=[],nor:number[]=[],st:number[]=[],idx:number[]=[],ox=.05*.74*.74
   for(let f=0;f<26;f++){
     const a=f*2.39996,rise=1.25-1.75*(f/25),reach=.235+.035*((f*7)%5)/4,c=Math.cos(a),s=Math.sin(a),first=pos.length/3
-    for(let i=0;i<=6;i++){
-      const u=i/6,r=reach*(u*Math.cos(rise*.55)+.06*u),y=.735+reach*(Math.sin(rise)*u-(.62+.25*Math.max(0,rise))*u*u),half=.062*(1-.35*u)
+    for(let i=0,folds=plain?2:6;i<=folds;i++){
+      const u=i/folds,r=reach*(u*Math.cos(rise*.55)+.06*u),y=.735+reach*(Math.sin(rise)*u-(.62+.25*Math.max(0,rise))*u*u),half=.062*(1-.35*u)
       for(const k of [-1,0,1]){
         pos.push(ox+c*r-s*k*half,y+(k?-.026*(1+u):0),s*r+c*k*half)
         const nx=c*.35*u-s*k*.35,nz=s*.35*u+c*k*.35,l=Math.hypot(nx,1,nz);nor.push(nx/l,1/l,nz/l);st.push((k+1)/2,u)
@@ -160,7 +162,7 @@ export function santAntoni(scene:T.Scene,height:Height,sky:T.Color){
   let asked=false
   // Whole hotels near by; across the bay only what shows from there.
   const hotelsAt:{x:number,z:number,shown:number,meshes:T.Mesh[],draw:(detail:number)=>T.Mesh}[]=[]
-  const groves:{near:T.Object3D[],x:number,z:number}[]=[]
+  const groves:{near:T.Object3D[],far:T.Object3D[],x:number,z:number}[]=[]
   async function build(){
     const r=await fetch(stamped(geodata+'antoni.json'))
     if(!r.ok)throw Error(String(r.status))
@@ -179,7 +181,7 @@ export function santAntoni(scene:T.Scene,height:Height,sky:T.Color){
         return mesh
       }})
     }
-    const {trunk,crown}=palmGeometry()
+    const {trunk,crown}=palmGeometry(),{trunk:post,crown:tuft}=palmGeometry(true)
     const {bark,leaf}=palmSkins(sky)
     const spots=palms.filter(([x,z])=>height(x,z)>.5),cells=new Map<string,[number,number][]>()
     for(const s of spots){const k=Math.floor(s[0]/240)+','+Math.floor(s[1]/240);cells.has(k)?cells.get(k)!.push(s):cells.set(k,[s])}
@@ -191,8 +193,15 @@ export function santAntoni(scene:T.Scene,height:Height,sky:T.Color){
         o.position.set(x,height(x,z)-.15,z);o.rotation.set(0,h*6.28,0);o.scale.set(10.5,8.2+4.2*(h*31%1),10.5);o.updateMatrix()
         stems.setMatrixAt(i,o.matrix);heads.setMatrixAt(i,o.matrix);heads.setColorAt(i,tone.setScalar(.8+.35*(h*57%1)))
       })
-      for(const m of [stems,heads]){m.computeBoundingSphere();root.add(m)}
-      groves.push({near:[stems,heads],x:stems.boundingSphere!.center.x,z:stems.boundingSphere!.center.z})
+      const twins=[new T.InstancedMesh(post,bark,list.length),new T.InstancedMesh(tuft,leaf,list.length)]
+      ;[stems,heads].forEach((m,i)=>{
+        m.computeBoundingSphere()
+        twins[i].instanceMatrix=m.instanceMatrix
+        twins[i].instanceColor=m.instanceColor
+        twins[i].boundingSphere=m.boundingSphere
+        root.add(m,twins[i])
+      })
+      groves.push({near:[stems,heads],far:twins,x:stems.boundingSphere!.center.x,z:stems.boundingSphere!.center.z})
     }
     landmarks()
   }
@@ -244,6 +253,10 @@ export function santAntoni(scene:T.Scene,height:Height,sky:T.Color){
       b.meshes.forEach((mesh,i)=>{mesh.visible=i===d})
       b.shown=d
     }
-    for(const g of groves){const seen=Math.hypot(g.x-x,g.z-z)<(magnified?3200:1500);for(const m of g.near)m.visible=seen}
+    for(const g of groves){
+      const away=Math.hypot(g.x-x,g.z-z),close=away<(magnified?3200:620),seen=!close&&away<1500
+      for(const m of g.near)m.visible=close
+      for(const m of g.far)m.visible=seen
+    }
   }}
 }

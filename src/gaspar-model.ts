@@ -1,6 +1,7 @@
 import {stamped} from './assets.ts'
 import * as T from 'three/webgpu'
 import {attribute,cos,float,Fn,normalGeometry,normalLocal,normalMap,positionGeometry,sin,smoothstep,step,texture,uniform,vec3} from 'three/tsl'
+import {PhotoLoader} from './photo-pack.ts'
 
 // Gaspar, modelled and painted offline by scripts/gaspar. Metres, -Z to the
 // beak, in the frame of the procedural dolphin that stands in for him.
@@ -78,14 +79,14 @@ export function gasparModel(){
   return model??=typeof document==='undefined'?Promise.resolve(undefined):load()
 }
 async function load(){
-  const base='./gaspar/gaspar',loader=new T.TextureLoader()
+  const base='./gaspar/gaspar',photos=new PhotoLoader(),slopes=new PhotoLoader({colour:false})
   try{
     const [data,colour,relief]=await Promise.all([
       fetch(stamped(base+'.bin')).then(r=>{
         if(!r.ok)throw new Error('Gaspar '+r.status)
         return r.arrayBuffer()
       }),
-      loader.loadAsync(base+'-color.webp'),loader.loadAsync(base+'-relief.webp')
+      photos.loadAsync(base+'-color.webp'),slopes.loadAsync(base+'-relief.webp')
     ])
     colour.colorSpace=T.SRGBColorSpace
     for(const map of [colour,relief]){

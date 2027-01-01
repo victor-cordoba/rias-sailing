@@ -3,7 +3,7 @@ import * as T from 'three/webgpu'
 import {attribute,float,materialColor,mix,normalMap,normalWorldGeometry,positionWorld,smoothstep,texture,uv,vec3,vec4} from 'three/tsl'
 import {bounce,graniteColour,mottle,shoreLevel} from './martino-land.ts'
 import {darkBoulder,along,region,type MartinoField} from './martino-field.ts'
-import {landImage} from './land-cover.ts'
+import {landPhoto} from './land-cover.ts'
 import {noise} from './noise.ts'
 import {house,ruins} from './martino-woods.ts'
 
@@ -45,7 +45,7 @@ export function readRocks(buffer:ArrayBuffer){
 let skin:{map:T.Texture,relief:T.Texture}|undefined
 export function rockSkin(){
   if(!skin){
-    skin={map:landImage('martino-roca'),relief:landImage('martino-roca-relieve')}
+    skin={map:landPhoto('martino-roca'),relief:landPhoto('martino-roca-relieve',false)}
     skin.map.colorSpace=T.SRGBColorSpace
     skin.map.anisotropy=skin.relief.anisotropy=8
   }
@@ -223,7 +223,7 @@ function masonry(m:T.Material){
 }
 
 function stoneHouse(ground:number){
-  const group=new T.Group(),map=landImage('martino-casa')
+  const group=new T.Group(),map=landPhoto('martino-casa')
   map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
   const w=8.6,d=7.4,h=5.5,W=1024,H=672
   const pos:number[]=[],uv:number[]=[],index:number[]=[]

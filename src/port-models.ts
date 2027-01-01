@@ -27,12 +27,46 @@ const portal=10.86
 export const quayCranes=[.1,-.12,.05,-.08]
   .map((slew,i)=>({...fromFrame(yards,i*105-166,12),y:4.08,yaw:yards.angle+Math.PI+slew}))
 
+type Twin={x:number,z:number,whole:T.Object3D,far:T.Object3D,reach:number}
+/** Puts under a model its version for the distance (scripts/modelos/lejos.mjs),
+ *  a tenth of the triangles in the same materials, with a normal per face. */
+async function farTwin(name:string,whole:T.Object3D){
+  const skins=new Map<string,T.Material>(),copy=await model(name+'-lejos')
+  whole.traverse(o=>{if(o instanceof T.Mesh)skins.set(o.material.name,o.material)})
+  copy.traverse(o=>{
+    if(!(o instanceof T.Mesh))return
+    const packed=o.geometry as T.BufferGeometry
+    if(!flat.has(packed)){
+      const faces=packed.toNonIndexed()
+      faces.computeVertexNormals()
+      flat.set(packed,faces)
+    }
+    o.geometry=flat.get(packed)!
+    o.material=skins.get(o.material.name)??o.material
+  })
+  return copy
+}
+const flat=new WeakMap<T.BufferGeometry,T.BufferGeometry>()
+
 // `afloat` follows the tide. Both groups hide beyond sight of the docks.
 export function portModels(port:T.Group){
   const afloat=new T.Group(),ashore=new T.Group(),hauled=new T.Group()
   port.add(afloat,ashore,hauled)
+  const twins:Twin[]=[]
   if(typeof document!=='undefined'){
     const shade=(o:T.Object3D)=>o.traverse(m=>{m.castShadow=m.receiveShadow=true})
+    // Beyond `reach`, in metres, nobody can tell one from the other.
+    const pair=(name:string,holder:T.Group,x:number,z:number,reach:number)=>{
+      const whole=new T.Group()
+      whole.add(...holder.children)
+      holder.add(whole)
+      void farTwin(name,whole).then(far=>{
+        far.visible=false
+        shade(far)
+        holder.add(far)
+        twins.push({x,z,whole,far,reach})
+      },()=>{})
+    }
     for(const [i,b] of trawlerBerths.entries())model('pesquero').then(boat=>{
       boat.position.set(b.x,0,b.z)
       boat.rotation.set(0,b.yaw,(i%3-1)*.012)
@@ -44,6 +78,7 @@ export function portModels(port:T.Group){
       boat.rotation.y=b.yaw
       shade(boat)
       hauled.add(boat)
+      pair('barca',boat,b.x,b.z,260)
     },()=>{})
     for(const c of quayCranes)model('grua-muelle').then(crane=>{
       const base=new T.Group()
@@ -53,12 +88,14 @@ export function portModels(port:T.Group){
       shade(crane)
       base.add(crane)
       hauled.add(base)
+      pair('grua-muelle',crane,c.x,c.z,360)
     },()=>{})
     for(const g of yardGantries)model('grua').then(crane=>{
       crane.position.set(g.x,g.y,g.z)
       crane.rotation.y=g.yaw
       shade(crane)
       ashore.add(crane)
+      pair('grua',crane,g.x,g.z,420)
     },()=>{})
   }
   const near=(x:number,z:number,f:{x:number,z:number},reach:number)=>Math.hypot(f.x-x,f.z-z)<reach
@@ -67,5 +104,6 @@ export function portModels(port:T.Group){
     afloat.visible=near(x,z,fishApron,magnified?5200:1900)
     hauled.visible=near(x,z,fishApron,magnified?9000:4200)
     ashore.visible=near(x,z,guixarFrame,magnified?9000:4200)
+    for(const t of twins)t.whole.visible=!(t.far.visible=!near(x,z,t,magnified?t.reach*9:t.reach))
   }
 }
