@@ -1,8 +1,9 @@
 import * as T from 'three/webgpu'
 import {attribute,cameraViewMatrix,materialColor,mix,normalView,normalWorld,positionView,positionWorld,
-  select,smoothstep,texture,vec2,vec3,vec4} from 'three/tsl'
+  normalGeometry,positionLocal,select,smoothstep,texture,varying,vec2,vec3,vec4} from 'three/tsl'
 import {skyShare,sunShare,sunward} from './daylight.ts'
-import {rande} from './navigation.ts'
+import {rande,halfSpan} from './navigation.ts'
+import {shelterFit as fit} from './rande-luz-pilono.ts'
 import {roadY} from './rande-traffic.ts'
 import {highWater} from './rande-pleamar.ts'
 
@@ -52,6 +53,31 @@ function grain(){
   return tile
 }
 
+// Luz indirecta bajo el tablero. Perfiles ajustados con rayos de
+// hemisferio sobre las dos caras, el vano y el costado de Redondela.
+// Tras instanciar, X sigue el tablero y Z cruza los dos fustes.
+// El lote comparte el tinte con los duques de alba, pero solo las
+// piezas etiquetadas al montar el pilono tienen cielo ocluido por él.
+function pierAmbient(){
+  const kind=attribute('pierShelter','float')
+  const side=normalGeometry.z.mul(positionLocal.z.sign())
+  const flank=mix(vec4(...fit.inward),vec4(...fit.outward),side.mul(.5).add(.5))
+  const shaft=mix(vec4(...fit.front),flank,side.abs())
+  const front=positionLocal.y.sub(roadY-8.5).mul(fit.beam[1]).add(fit.beam[0])
+  // El signo negativo identifica la cara inferior. Pasar X y Z locales
+  // al fragmento para que las esquinas se oscurezcan hacia cada fuste.
+  const below=vec4(-1,positionLocal.x.abs().sub(halfSpan),positionLocal.z,0)
+  const beam=select(normalGeometry.y.lessThan(-.5),below,vec4(front,0,0,0))
+  const profile=varying(select(kind.greaterThan(1.5),beam,select(kind.greaterThan(.5),shaft,vec4(0))))
+  const [base,cross,along,corner]=fit.underside
+  const x2=profile.y.mul(profile.y),z2=profile.z.mul(profile.z)
+  const soffit=z2.mul(cross).add(base).sub(x2.mul(z2.mul(corner).add(along)))
+  // Contacto con la zapata, abrigo de la losa y sombra corta del dintel.
+  const d=vec3(positionWorld.y).sub(vec3(...fit.levels)).mul(vec3(...fit.rates)).max(0)
+  const loss=select(profile.x.lessThan(0),soffit,profile.x.add(profile.yzw.dot(d.mul(d))))
+  return loss.oneMinus().max(fit.minimum)
+}
+
 function pierFinish(tile:T.DataTexture){
   const m=new T.MeshStandardNodeMaterial()
   const p=positionWorld,n=normalWorld
@@ -64,6 +90,7 @@ function pierFinish(tile:T.DataTexture){
   const salt=smoothstep(.01,.44,above).mul(smoothstep(.48,1.15,above).oneMinus())
   const tone=mix(vec3(...highWater.algae),vec3(...highWater.dry),dry).add(salt.mul(.28))
   const variation=sand.r.mul(.39).add(wash.g.mul(.55)).add(sand.g.mul(.38)).add(.34)
+  m.aoNode=pierAmbient()
   m.colorNode=materialColor.rgb.mul(tone).mul(variation)
   m.roughnessNode=dry.mul(.39).add(wash.r.mul(.13)).add(.39)
   // Orientación del grano solidaria al fuste en las vistas desde cubierta.

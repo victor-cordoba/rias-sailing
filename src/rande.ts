@@ -65,8 +65,11 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]){
     tmp.updateMatrix()
     parts.push({matrix:tmp.matrix.clone(),color})
   }
-  function pier(x:number,y:number,z:number,w:number,h:number,d:number,color=concrete,column=false){
-    block(x,y,z,w,h,d,color,column,piers)
+  const shelter:number[]=[]
+  function pier(x:number,y:number,z:number,w:number,h:number,d:number,color=concrete,
+                role:'exposed'|'approach'|'shaft'|'beam'='exposed'){
+    block(x,y,z,w,h,d,color,role==='approach',piers)
+    shelter.push(role==='shaft'?1:role==='beam'?2:0)
   }
   function member(a:Point,b:Point,radius:number,color:number,list=stays){
     const point=([x,y,z]:Point)=>{
@@ -134,12 +137,12 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]){
     pier(x,.4,0,23,6.4,35,0xaaa99e)
     pier(x,3.72,0,22.84,.24,34.74,0x8d8d80)
     pier(x,4.37,0,21,1.06,33.2)
-    pier(x,road-6.08,0,8,4.84,26)
+    pier(x,road-6.08,0,8,4.84,26,concrete,'beam')
     pier(x,top-10,0,6.8,5,26.4)
     block(x,top-12.6,0,6,.24,24,recess)
     for(const side of [-1,1]){
       const z=side*11.8
-      pier(x,24.45,z,9,39.1,5)
+      pier(x,24.45,z,9,39.1,5,concrete,'shaft')
       pier(x,(top+44)/2,z,7.2,top-44,4.4)
       block(x,top-.35,z,7.6,.7,4.8,edge)
       block(x,top+.28,z,.8,.56,.8,0xd6432b)
@@ -173,7 +176,7 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]){
           block(x+face*11.53,1.06,side*station,.16,5,.21,0x585955)
         }
       }
-      for(let h=9;h<42;h+=4.4)pier(x,h,side*11.8,9.03,.076,5.03,0x898a81)
+      for(let h=9;h<42;h+=4.4)pier(x,h,side*11.8,9.03,.076,5.03,0x898a81,'shaft')
       for(let h=51.2;h<top-3;h+=5.2)pier(x,h,side*11.8,7.23,.08,4.43,0x979990)
       // Baranda de inspección en el borde exterior de la plataforma.
       for(const h of [5.44,5.96])block(x,h,side*16.1,18.2,.08,.08,steel)
@@ -191,7 +194,7 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]){
       pier(px,road-4.78-extra/2,0,4.6,2.28+extra,42)
       for(const side of [-1,1]){
         block(px,road-2.86,side*18,3.2,1.56,4.1,recess)
-        pier(px,20-extra/2,side*8.6,4.1,45-extra,4.5,concrete,true)
+        pier(px,20-extra/2,side*8.6,4.1,45-extra,4.5,concrete,'approach')
         support(px,side*8.6,5)
         pier(px,.1,side*8.6,8.4,4.8,9.2,0xa0a193)
       }
@@ -210,7 +213,9 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]){
     bridge.add(mesh)
     return mesh
   }
-  batch(pierSection(),piers,finishes.concrete).name='Rande · hormigón de las pilas'
+  const section=pierSection()
+  section.setAttribute('pierShelter',new T.InstancedBufferAttribute(new Float32Array(shelter),1))
+  batch(section,piers,finishes.concrete).name='Rande · hormigón de las pilas'
   buildDolphins(bridge,obstacles,finishes.concrete,finishes.tile)
   batch(unit,boxes,railFinish(unit,boxes))
   // Un lote para los dos planos de tirantes y los manguitos. La potencia

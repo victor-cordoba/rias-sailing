@@ -101,6 +101,9 @@ function geometry(bridge:T.Group,detail:boolean,obstacles?:Obstacle[]){
 export function buildDolphins(bridge:T.Group,obstacles:Obstacle[],concrete:T.MeshStandardNodeMaterial,tile:T.DataTexture){
   concrete.vertexColors=true
   const distant=new T.Mesh(geometry(bridge,false,obstacles),concrete)
+  // Material compartido con los fustes. En las defensas no hay tablero encima.
+  distant.geometry.setAttribute('pierShelter',new T.Float32BufferAttribute(
+    new Float32Array(distant.geometry.getAttribute('position').count),1))
   distant.name='Rande · duques de alba'
   const near=new T.Mesh(geometry(bridge,true),markFinish(concrete,tile))
   near.name='Rande · defensas con escalas y ópticas'
