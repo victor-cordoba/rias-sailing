@@ -5,7 +5,7 @@ import './settings.css'
 import {settingsControls} from './settings'
 import {nominalSwell,setSwellShare,swellShare} from './swell.ts'
 import {nightName} from './firmament-tour.ts'
-import {controlsFor,nowIn,readReport,reportFile,strongest,wordsFor,type Report} from './real-weather.ts'
+import {areaAt,areas,controlsFor,easeWind,nowIn,readReport,reportFile,seaFor,strongest,wordsFor,type Report} from './real-weather.ts'
 import {picture} from './places'
 import './tours.css'
 import './dashboard.css'
@@ -607,12 +607,14 @@ async function launch(){
   // server leaves beside the game; the key never reaches the browser.
   recall('real-weather','ria-tiempo-real')
   let report:Report|undefined,reportDay='',reportBusy=false,realChecked=-Infinity
-  let realSea:number|undefined,seaEased=0
+  let realSea:number|undefined,seaEased=0,realArea:string|undefined,realGap=20000
+  // Where the report was last applied: from there the wind changes little by little.
+  let realAt:{x:number,z:number}|undefined
   const realNote=get('real-now')
   const wantsReal=()=>galicia&&get('real-weather').value==='on'
   const following=()=>wantsReal()&&!!report&&free()&&!vigil
   function realSay(text:string){
-    realNote.textContent=text
+    if(realNote.textContent!==text)realNote.textContent=text
     realNote.hidden=!text
   }
   function realOff(why:string){
@@ -640,26 +642,38 @@ async function launch(){
     realWeather(performance.now())
   }
   function realWeather(now:number){
-    if(!wantsReal()||now-realChecked<20000)return
+    if(!wantsReal())return
+    const near=!!realAt&&Math.hypot(s.x-realAt.x,s.z-realAt.z)<2000
+    if(now-realChecked<realGap&&(near||!realAt))return
     realChecked=now
+    realGap=20000
     if(!report||reportDay!==new Date().toISOString().slice(0,13)){
       realFetch()
       if(!report)return
     }
-    const at=Date.now(),current=nowIn(report,at)
+    const at=Date.now(),area=areaAt(report,s.x,s.z,realArea),current=nowIn(area,at)
     if(!current)return realOff('El parte de MeteoGalicia no llega hasta esta hora. Sigues con el tiempo que tenías.')
-    realSea=current.wave===null?undefined:current.wave/nominalSwell
-    const words=wordsFor(current)
-    realSay('Ahora en la ría: '+words[0].toLowerCase()+words.slice(1)+'.'+(current.knots>strongest+.5?' El juego llega hasta '+strongest+' nudos.':''))
+    realArea=area.id
+    const swell=seaFor(report,area,at)
+    realSea=swell===null?undefined:swell/nominalSwell
+    const words=wordsFor(current,area.port)
+    realSay('Ahora en '+areas[area.id].name+': '+words[0].toLowerCase()+words.slice(1)+'.'+(current.knots>strongest+.5?' El juego llega hasta '+strongest+' nudos.':''))
     assistance()
     // Tours, races, lessons and a night at anchor keep their own weather.
-    if(!following())return
-    const want=controlsFor(current,at)
+    if(!following()){
+      realAt=undefined
+      return
+    }
+    const want=controlsFor(current,at),shown={wind:+get('wind').value,from:+get('wind-from').value}
+    // Sailing into another zone, or into the next hour, the wind comes round slowly.
+    const air=near?easeWind(shown,want):want
+    if(air.wind!==want.wind||air.from!==want.from)realGap=3000
+    realAt={x:s.x,z:s.z}
     heavens.clock(at)
     nameNight()
     setting('light',want.light)
-    setting('wind',String(want.wind))
-    setting('wind-from',String(want.from))
+    setting('wind',String(air.wind))
+    setting('wind-from',String(air.from))
     const level=get('tide') as unknown as HTMLSelectElement
     if(want.tide&&level.value!==want.tide){
       level.value=want.tide
@@ -669,6 +683,7 @@ async function launch(){
   get('real-weather').onchange=()=>{
     try{localStorage.setItem('ria-tiempo-real',get('real-weather').value)}catch{}
     realChecked=-Infinity
+    realAt=undefined
     if(wantsReal()){
       realSay('Leyendo el parte de MeteoGalicia…')
       realWeather(performance.now())
@@ -1430,6 +1445,9 @@ async function launch(){
     }
     else orient(race?12:guided?14:cruise?site.look-s.heading+12:0)
     for(const el of document.querySelectorAll<HTMLInputElement>('input:not(#volume)'))el.value=el.defaultValue
+    // The controls are back to their defaults: the report goes in again at once.
+    realAt=undefined
+    realChecked=-Infinity
     guide=guided?createGuide(guided):undefined
     // From the cockpit, with a winch at either hand and the jib ahead.
     if(mode==='deck')look('helm')
