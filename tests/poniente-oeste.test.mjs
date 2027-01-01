@@ -61,3 +61,15 @@ test('Con la franja, todas las salidas siguen flotando y con 400 m libres',()=>{
     for(let q=0;q<360;q+=30)for(const r of [30,60])assert.equal(land.height(s.x+r*Math.sin(q*Math.PI/180),s.z-r*Math.cos(q*Math.PI/180)),0,s.name)
   }
 })
+test('Solo quedan abiertas las últimas piezas pedidas, y al reabrir una sale igual',async()=>{
+  const [first,...others]=strip.pieces,before=first.surface,copy=before.slice()
+  assert.equal(first.surface,before,'sigue abierta')
+  for(const p of others)p.surface
+  assert.notEqual(first.surface,before,'se cerró')
+  assert.deepEqual(first.surface,copy)
+  for(const p of others)p.surface
+  await first.warm()
+  assert.deepEqual(first.surface,copy)
+  const {rough}=first
+  for(let j=0;j<rough.rows;j+=5)for(let i=0;i<rough.width;i+=5)assert.equal(rough.surface[j*rough.width+i],copy[8*(j*first.width+i)])
+})

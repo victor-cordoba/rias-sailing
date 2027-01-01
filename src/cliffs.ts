@@ -10,8 +10,9 @@ import type {Grid} from './height-field.ts'
 // is seen, and hangs a skirt so that neighbours of different detail leave no
 // gap. Collisions read the same samples.
 const side=128
+type Samples=Pick<Grid,'x0'|'z0'|'width'|'rows'|'step'|'surface'>
 
-function slope({width:w,rows:h,step,surface:y}:Grid,i:number,j:number){
+function slope({width:w,rows:h,step,surface:y}:Samples,i:number,j:number){
   // Flat ground is stored in decimetres: a wider look hides its steps.
   const k=j*w+i,far=i>2&&j>2&&i<w-3&&j<h-3
   if(far){const dx=(y[k+3]-y[k-3])/(6*step),dz=(y[k+3*w]-y[k-3*w])/(6*step);if(Math.hypot(dx,dz)<.14)return [dx,dz] as const}
@@ -27,7 +28,7 @@ export type CliffWay={
   /** Another photograph: where a point of the map falls on it. */
   uv?:(x:number,z:number)=>[number,number]}
 /** Each level carries only the samples it draws: most squares are far. */
-export function cliffGeometry(g:Grid,{a,b,w:wide,h:deep}:{a:number,b:number,w:number,h:number},d:number,crack?:ReturnType<typeof clefts>,{drawn,uv:at}:CliffWay={}){
+export function cliffGeometry(g:Samples,{a,b,w:wide,h:deep}:{a:number,b:number,w:number,h:number},d:number,crack?:ReturnType<typeof clefts>,{drawn,uv:at}:CliffWay={}){
   const {surface:y,width:W,rows:R,x0,z0,step}=g
   // The last step falls short where a side is not a multiple of it.
   const stops=(n:number)=>{const s=[];for(let i=0;i<n-1;i+=d)s.push(i);s.push(n-1);return s}
