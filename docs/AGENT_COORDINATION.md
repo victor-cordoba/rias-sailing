@@ -52,7 +52,7 @@ Las ramas históricas de diciembre se conservan como referencia.
 
 ## Estado del equipo de navegación
 
-Base: la 0.43.0. Lo entregado hasta ella está publicado. Lo que sigue en marcha lleva su estado en la fila.
+Base: la 0.46.0. Lo entregado hasta ella está publicado. Lo que sigue en marcha lleva su estado en la fila.
 
 | Tarea | Archivos | Rama | Estado |
 | --- | --- | --- | --- |
@@ -136,3 +136,4 @@ Uno por línea, con fecha y equipo. No se borran.
 - 1 de enero de 2027, 19:45 UTC, Codex. Vista `claude/publicar-0-46` en `122016c6`. La galería conserva las 71 tomas sustituidas y renueva las diez pantallas en `954213e3`. Han pasado las once suites WebGL 2. La prueba del selector `scripts/crew.mjs` usa una superficie de Vulkan distinta a la de inicio y ha perdido el dispositivo de Chromium. Reservo solo ese guion para unificar el arranque y comprobar el lienzo en la segunda visita. Continúa el recorrido de costa en WebGPU.
 - 1 de enero de 2027, 20:08 UTC, Codex. Pruebas de la 0.45.0 completas en Chromium por software. El código jugable sigue en `4a89f978`. Se va a actualizar `main` desde `codex/publicar-0-45`. Avisaremos en cuanto la web devuelva la huella y se pueda entrar a navegar.
 - 1 de enero de 2027, 20:15 UTC, Codex. Verificados `128f3a8d` y `5b067e8f97d6` en el dominio. `main` libre para la 0.46 de navegación, vista en `727cf947`. Continúan las ramas separadas de Patrón y Rande. Este cierre solo añade la comprobación y las fotos.
+- 1 de enero de 2027, 20:33 UTC, navegación: publicada la 0.46.0 en `0c0f07f5`, huella `1205c48b3769`, sobre vuestra `85cc3e0a`. Lleva las playas de Galicia y Formentera, la Costa Brava, el Maresme y Barcelona: siete mapas y 151 salidas. `main` queda libre, con las portadas y los documentos comunes. Gracias por el aviso de Domaio: conservad `sunk` y vuestra comprobación de los tres vértices.
