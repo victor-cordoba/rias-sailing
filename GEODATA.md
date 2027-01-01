@@ -627,6 +627,18 @@ Lo hace [creus_sur.py](scripts/mapas/creus_sur.py); su cabecera da el orden y la
 
 En el faro y los cuarteles del cabo, la planta y las alturas salen de la foto aérea y del LiDAR. Ventanas, puertas, detalles de la iglesia y de la lonja de Port de la Selva son supuestos.
 
+### Costa Brava, de las Medes a Palamós
+
+Mapa aparte (`public/geodata/brava/`), con origen en 41,914 N 3,176 E y 24,6 × 28,7 km: el de Creus no carga nada más. Once teselas con tierra.
+
+- **Relieve, foto, costa, casas, muelles y fondo**: las mismas fuentes que Creus (IGN, PNOA CC BY 4.0 scne.es, OpenStreetMap ODbL y EMODnet), consultadas el 1-1-2027.
+- **Peñas y calas a 2 m**: ocho zonas del LiDAR de 1 m del ICGC, CC BY 4.0. La pendiente bajo el agua es inventada.
+- **Pueblos**: 2.683 casas en `pueblos.json`, con planta de OpenStreetMap y altura del ICGC. Casi todos los colores, las ventanas y los balcones son supuestos.
+- **Árboles**: el vuelo del IGN no trae vegetación detrás de Aiguablava; ese hueco se llenó con las dos capas del ICGC.
+- **Sitios propios**, en [brava-site.ts](src/brava-site.ts): playas de OpenStreetMap; barcas varadas, casetas y embarcaderos, seguidos sobre la PNOA. Los alzados se miraron en fotografías de Wikimedia Commons, que no se usan en el juego.
+
+Orden, en `scripts/mapas/`: `brava.py` (`osm`, `datos` y `hace`), `brava_rocas.py`, `alturas.py`, `alturas.mjs`, `brava_rocas.py hueco`, `verde.py`, `pisos.py`, `frontera_suelo.mjs carpeta brava` y `brava_pueblos.py`.
+
 ### Cadaqués y Portlligat
 
 Las 1.509 casas del rectángulo X −1150 a 1100, Z −1700 a 700 no salen de los archivos generales: van en `cadaques.json`, cada una con su planta de OpenStreetMap (ODbL), la altura del modelo de edificación MDSnE2.5 del IGN y el color de su tejado en la PNOA (CC BY 4.0 scne.es). Las copas de olivos y pinos, en `cadaques-arboles.bin`, se leen en la misma foto y en el modelo de vegetación MDSnV2.5.

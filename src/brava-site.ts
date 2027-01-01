@@ -30,8 +30,8 @@ export const jetties:Work[]=[
   {c:'pantalan',f:0,w:1.8,a:0,p:[661,2862,665.5,2874]},
   {c:'pantalan',f:0,w:1.6,a:0,p:[1665,2244,1666,2254]}
 ]
-/** Front of white arches over the sand of Port Bo, from west to east. */
-export const voltes:readonly P[]=[[787,2849.2],[803,2849.6],[819,2850.4],[832,2851]]
+/** Fronts of white arches over the sand of Port Bo, from west to east. */
+export const voltes:readonly (readonly P[])[]=[[[787,2849.2],[803,2849.6],[819,2850.4],[832,2851]],[[707.5,2849.3],[730.3,2843.7]]]
 /** Bathing huts under the promenade of Port Pelegrí, along their backs. */
 export const huts:readonly P[]=[[509.5,2979],[511.4,2972],[513.6,2965.5],[517,2959],[521.5,2952],[527,2945.5],[533,2939.6],[540,2934.4],[548,2930],[556,2926.8],[564,2925],[571,2924.4]]
 /** Straw parasols of Sa Riera. */

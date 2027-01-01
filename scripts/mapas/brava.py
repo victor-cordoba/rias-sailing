@@ -57,9 +57,14 @@ def corre(guion, *a):
     sys.argv = [guion, 'brava', *map(str, a)]
     print('==', guion, *a[1:], flush=True); runpy.run_path(str(AQUI / guion), run_name='__main__')
 
+def obras():
+    """El muelle de Tamariu es la propia peña, que ya trae el relieve de 2 m."""
+    f = m.salida / 'obras.json'; l = [o for o in json.loads(f.read_text()) if not (o['a'] and abs(o['p'][0] - 2715) < 25 and abs(o['p'][1] + 423) < 25)]
+    f.write_text(json.dumps(l, separators=(',', ':'))); print(len(l), 'obras')
+
 def hace(d):
     corre('relieve.py', d, 'general'); corre('relieve.py', d, 'finos', *TESELAS)
-    corre('fondo.py', d); corre('teselas.py', d, 'general'); corre('teselas.py', d, *TESELAS); corre('obras.py', d)
+    corre('fondo.py', d); corre('teselas.py', d, 'general'); corre('teselas.py', d, *TESELAS); corre('obras.py', d); obras()
 
 if __name__ == '__main__':
     d = pathlib.Path(sys.argv[1]).resolve()

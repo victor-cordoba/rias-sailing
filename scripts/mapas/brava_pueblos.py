@@ -17,10 +17,13 @@ f.CAJAS = json.loads((pathlib.Path(__file__).parent / 'brava-cajas.json').read_t
 f.APARTE = [(802.6, 2705.6, 9), (3500, -2232, 38), (-3924, 7455, 17)]
 blanco = [0xf4f1e9, 0xf7f4ee, 0xf1ece0, 0xf5f2ea, 0xefe8d9, 0xf6f3ec, 0xefe4cd, 0xf3efe5]
 f.PINTURA = {k: blanco for k in f.CAJAS} | {
-    'tuna': [0xe6d2ac, 0xf1ece0, 0xdcc298, 0xf4f1e9, 0xd6b88e, 0xefe4cd, 0xe2c7a2],
-    'alguer': [0xf4f1e9, 0xe7c98f, 0xf1ece0, 0xc9785a, 0xf4f1e9, 0xa9c3cf, 0xe9d9b4],
+    'calella': [*blanco, *blanco[:4], 0xe9d9ae, 0xe6d3a2, 0xd9a866, 0xdcb49a],
+    'tuna': [0xd6b88e, 0xf1ece0, 0xdcbfa2, 0xf4f1e9, 0xc9a184, 0xf1ece0, 0xefe4cd, 0xf4f1e9],
+    'alguer': [*blanco, 0xefe2c0],
     'riera': [0xf4f1e9, 0xf1ece0, 0xe9d8b8, 0xf5f2ea, 0xe2c9a0],
     'palamos': [0xefe6d2, 0xf3efe5, 0xe6d3b0, 0xe2c79c, 0xf1ece0, 0xdfc3a4, 0xe9ddc6, 0xd9b48c]}
+# Barracas de pescadores de una o dos plantas, bajo las copas.
+f.TOPES = {'alguer': 5}
 f.VISTAS = {k: {} for k in f.CAJAS}
 if __name__ == '__main__':
     osm = [q for p in sorted(d.glob('osm-e*.json')) for q in json.loads(p.read_text())['elements']]

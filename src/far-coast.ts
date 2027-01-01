@@ -236,7 +236,7 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
     for(const m of piers)m.visible=Math.hypot(m.boundingSphere!.center.x-x,m.boundingSphere!.center.z-z)<m.boundingSphere!.radius+(magnified?16000:7000)
     for(const {near,far} of mounds){
       const {center,radius}=near.boundingSphere!,away=Math.hypot(center.x-x,center.z-z)
-      near.visible=away<radius+(magnified?4500:500)
+      near.visible=away<radius+(magnified?4500:brava?200:500)
       far.visible=!near.visible&&away<(magnified?5000:2400)
     }
   }

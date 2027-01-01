@@ -70,8 +70,8 @@ export function costaBrava(scene:T.Scene,height:Height,sky:T.Color,people:People
   }
   { // Les Voltes: round arches of lime under a terrace, a bay to each house.
     const k=kit(),top=4.1,deep=3.6
-    for(let i=1;i<voltes.length;i++){
-      const [a,b]=voltes[i-1],[c,d]=voltes[i],l=Math.hypot(c-a,d-b),turn=Math.atan2(c-a,d-b)-Math.PI/2,x=(a+c)/2,z=(b+d)/2,n=Math.max(1,Math.round(l/3.9)),bay=l/n
+    for(const line of voltes)for(let i=1;i<line.length;i++){
+      const [a,b]=line[i-1],[c,d]=line[i],l=Math.hypot(c-a,d-b),turn=Math.atan2(c-a,d-b)-Math.PI/2,x=(a+c)/2,z=(b+d)/2,n=Math.max(1,Math.round(l/3.9)),bay=l/n
       const y=Math.max(height(a,b)||0,height(c,d)||0,height(x,z+2)||0),wall=new T.Shape([[-l/2,-2.5],[l/2,-2.5],[l/2,top],[-l/2,top]].map(([u,v])=>new T.Vector2(u,v)))
       for(let j=0;j<n;j++){
         const u=-l/2+(j+.5)*bay,r=bay*.5-.42,hole=new T.Path()

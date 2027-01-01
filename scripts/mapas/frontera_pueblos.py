@@ -25,6 +25,8 @@ from plantas import limpia, parte
 
 m, d = MAPAS['creus'], pathlib.Path(sys.argv[1])
 LISTAS = (*TESELAS, '1-0')
+# Alero más alto de un pueblo cuyos pinos tapan los tejados, en metros.
+TOPES = {}
 # x0, z0, x1, z1 de cada pueblo. Las mismas cajas están en src/creus-pueblos-site.ts.
 CAJAS = json.loads((pathlib.Path(__file__).parent / 'frontera-cajas.json').read_text())
 # Iglesia y hotel de Cerbère, estación, iglesia y cementerio de Portbou: src/creus-frontera.ts.
@@ -94,7 +96,7 @@ def pueblo(k, osm):
         h = alto[dentro(p, x0, z0, 1, alto.shape)]; h = h[h > 1.5]
         sube = float(np.percentile(h, 60)) if len(h) > 8 else 3.2 if p.area < 45 else 6
         # Una caseta al pie de un cortado toma la altura de la peña.
-        if p.area < 45: sube = min(sube, 4.5)
+        sube = min(sube, TOPES.get(k, 99), 4.5 if p.area < 45 else 99)
         c = p.representative_point(); f = foto[dentro(p, x0, z0, 2, foto.shape[:2])].astype('f4')
         if not len(f): f = np.array([[170, 130, 100]], 'f4')
         luz = f @ np.array([.3, .6, .1]); f = f[(luz >= np.percentile(luz, 35)) & (luz <= np.percentile(luz, 90))]
