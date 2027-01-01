@@ -130,6 +130,8 @@ De popa hacia las Cíes, con el spinnaker arriba y el sol cayendo detrás.
 | :---: | :---: |
 | Las bateas de **Aldán** | El **Náutico de Vigo** |
 
+**En pruebas junto al puente.** Tras cruzar hacia San Simón, mira a estribor. [Los dos vanos del cargadero del Alemán](docs/revisiones/rande-aleman/#entre-los-árboles-de-redondela) asoman entre los árboles de Redondela.
+
 El relieve y las fotos aéreas de la costa son datos reales. También puedes navegar por Cangas, Aldán, Rande, San Simón, Bouzas, Alcabre, Samil, el río Lagares, Toralla, O Vao, Canido, Panxón y Monteferro.
 
 ## Hasta Arousa, Muros y Noia

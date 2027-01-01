@@ -132,6 +132,8 @@ Downwind to the Cíes islands, spinnaker up and the sun dropping behind them.
 | :---: | :---: |
 | The mussel rafts of **Aldán** | The **Náutico de Vigo** |
 
+**In testing near the bridge.** On the way to San Simón, look to starboard as you clear the bridge. [The two spans of the Alemán ore loader](docs/revisiones/rande-aleman/#entre-los-árboles-de-redondela) stand out among the trees on the Redondela shore.
+
 The terrain and aerial photos are real data. You can also sail around Cangas, Aldán, Rande, San Simón, Bouzas, Alcabre, Samil, the river Lagares, Toralla, O Vao, Canido, Panxón and Monteferro.
 
 ## On to Arousa, Muros and Noia

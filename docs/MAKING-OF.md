@@ -534,6 +534,18 @@ Almost everything was done more than once. These are game screenshots, nearly al
 
 There are many more comparisons, area by area, in [Locations (in Spanish)](localizaciones/README.md).
 
+#### Two openings between the pines
+
+The Alemán ore loader was missing on the way to San Simón, just beyond Rande bridge. [Aerial photographs from 2014 to 2024](revisiones/rande-aleman/medidas.md) gave us the direction of the beams. The view from the water showed how the legs splay out and how daylight passes through both spans.
+
+| Redondela in 2014 | View from the water in the test build |
+| --- | --- |
+| [![The ore loader and the motorway behind it](revisiones/rande-aleman/cargadero-6.jpg)](https://commons.wikimedia.org/?curid=30588901) | [![The same side of the structure with the wider bridge behind it](revisiones/rande-aleman/costado.jpg)](revisiones/rande-aleman/) |
+
+*Photo by [HombreDHojalata](https://commons.wikimedia.org/?curid=30588901), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).*
+
+Looking down on the structure revealed a pine going through the concrete. [The aerial views](revisiones/rande-aleman/#una-rama-sobre-el-hormigón) show how we cleared the beams while keeping the rest of the hillside intact.
+
 ### The sea
 
 ![San Martiño and Rodas before and after: the seabed shows through the water](proceso/antes-mar.jpg)

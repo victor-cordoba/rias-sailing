@@ -43,3 +43,45 @@ node --test tests/rande-aleman.test.mjs tests/rande-cargadero.test.mjs
 ## Superficies
 
 El hormigón, el relieve con rugosidad, el lavado y la oxidación provienen de las [muestras CC0 de Poly Haven empleadas en Coto Wagner](../../ASSETS.md#coto-wagner--superficies-y-señales-de-uso). Los dos cargaderos comparten las mismas texturas. La piedra toma juntas a tresbolillo, verdín en las hiladas bajas y un tono más oscuro que las vigas. El pasamanos lleva hierro al aire. La humedad, las manchas y el color son una interpretación visual de las fotografías. El desgaste de cada piedra concreta se desconoce.
+
+## Entre los árboles de Redondela
+
+| Desde el agua · sin el cargadero | Con los dos vanos y la caseta |
+| --- | --- |
+| [![Los árboles tapan el hueco entre las dos parejas de pilares de la autopista](costado-antes.jpg)](costado-antes.jpg) | [![Dos vigas del cargadero se recortan contra el acceso del puente](costado.jpg)](costado.jpg) |
+| [![Vegetación sobre la escollera tras pasar el puente](entrada-antes.jpg)](entrada-antes.jpg) | [![Las patas se abren al pie y permiten ver la ladera por detrás](entrada.jpg)](entrada.jpg) |
+| [![Vista baja, al nordeste de la escollera, antes de levantar la obra](bote-antes.jpg)](bote-antes.jpg) | [![Desde el bote, baranda, caseta y luz entre los dos largueros](bote.jpg)](bote.jpg) |
+
+En la foto de 2014, la calzada antigua queda al fondo. Hoy hay carriles laterales. La caseta, el paso de luz bajo los dos vanos y el muro escalonado a la izquierda identifican el cargadero. Las rocas a pie de agua siguen siendo aproximadas. El agua y el viento están congelados en el mismo instante en las tres comparaciones. Las [medidas y los cuatro vuelos](medidas.md) explican la incertidumbre sobre las dimensiones.
+
+### Una rama sobre el hormigón
+
+| Foto aérea de 2023 | Primer montaje | Después de despejar las vigas |
+| --- | --- | --- |
+| [![Claros junto a los travesaños y copas al este, en la ortofoto PNOA](cerca.jpg)](cerca.jpg) | [![Un panel de hojas corta el extremo de tierra](vuelo-antes.jpg)](vuelo-antes.jpg) | [![Largueros y abertura central despejados](vuelo.jpg)](vuelo.jpg) |
+
+*Ortofoto PNOA, cartografía cedida por © Instituto de Estudos do Territorio, Xunta de Galicia. [Servicio, coordenadas y créditos](medidas.md#cartografía-y-atribución). Hay follaje sobre el lado oriental en la fotografía. Desde arriba aún se ve de canto parte de la vegetación del juego.*
+
+Los árboles giran para ofrecer su perfil a la cámara. Con la cubierta del cargadero ya montada, uno de los pinos atravesaba el tablero al pasar por encima. Medimos el círculo que recorre cada copa en un giro completo. Dos grupos de árboles pasaron a la ladera, fuera del apoyo y del muro. Dos matas bajas junto a las patas perdieron anchura. De los 6.429 grupos de este sector, los otros 6.425 conservaron su posición y tamaño. Son grupos simulados.
+
+[Una prueba de las dos mallas](../../../tests/rande-aleman.test.mjs) compara el cilindro de cada copa con las cajas de cada triángulo del cargadero. Reproduce los cuatro cruces originales y usa otras cinco muestras de control. El ajuste se hace una vez, tras el reparto de vegetación.
+
+### De vuelta a la ría
+
+| Atardecer · WebGL 2 | Atardecer · WebGPU |
+| --- | --- |
+| [![El sol bajo deja el hueco en sombra y recorta los pinos en WebGL 2](tarde.jpg)](tarde.jpg) | [![La misma ladera y la silueta del cargadero en WebGPU](tarde-gpu.jpg)](tarde-gpu.jpg) |
+
+[La vista de control desde el centro del vano](desde-pila.jpg) conserva los dos fustes y las defensas de Redondela. La diferencia se aprecia mejor navegando hacia San Simón y mirando a estribor.
+
+### Repetir las tomas
+
+Con Node 24 y Chromium, tras instalar las dependencias, ejecuta desde la raíz lo siguiente. Para la segunda serie usa `WEBGPU=1` y otra carpeta.
+
+```sh
+COTO=1 CIMIENTOS=1 ALEMAN=1 CALIDAD=2 SIZE=960x720 ASENTAR=56 PINTADAS=4 WEBGPU=0 \
+  node scripts/qa/rande-referencias.mjs /tmp/aleman-mar \
+  aleman-costado aleman-entrada aleman-bote aleman-vuelo aleman-tarde bajo
+```
+
+Los [cinco ojos de cámara](../../../scripts/qa/rande-aleman-vistas.mjs) se reproducen sobre `0b8e4244` con `RANDE_ROOT` apuntando al árbol anterior. La primera estructura corresponde a `ba6ddec2`. Tras el ajuste de las copas, la serie WebGL 2 se tomó justo antes de guardar el cambio en `851f54fe`. La serie WebGPU se tomó en ese commit. Se revisaron los dos juegos de seis imágenes y las tres vistas iniciales desde el agua. La estructura añade una malla visible de 2.036 triángulos de cerca o 408 de lejos. El resto de las celdas de costa puede terminar de cargar en distinto orden.

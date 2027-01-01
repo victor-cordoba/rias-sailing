@@ -526,6 +526,18 @@ Casi todo se hizo varias veces. Son capturas del juego, casi siempre desde el mi
 
 Hay muchas más comparaciones, zona a zona, en [Localizaciones](localizaciones/README.md).
 
+#### Dos ventanas entre los pinos
+
+A la salida del puente de Rande, hacia San Simón, faltaba el cargadero del Alemán. [Los vuelos de 2014 a 2024](revisiones/rande-aleman/medidas.md) permitieron medir la dirección de los dos largueros. Desde el agua se ve lo que falta en una ortofoto. Las patas se abren hacia los lados y la luz atraviesa los dos vanos.
+
+| Redondela en 2014 | Modelo en pruebas desde el agua |
+| --- | --- |
+| [![El cargadero con la autopista al fondo](revisiones/rande-aleman/cargadero-6.jpg)](https://commons.wikimedia.org/?curid=30588901) | [![El mismo costado recreado con el puente ampliado detrás](revisiones/rande-aleman/costado.jpg)](revisiones/rande-aleman/) |
+
+*Foto de [HombreDHojalata](https://commons.wikimedia.org/?curid=30588901), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).*
+
+Al mirar la estructura desde arriba apareció un pino a través del hormigón. [El vuelo sobre la maqueta y las dos tomas del juego](revisiones/rande-aleman/#una-rama-sobre-el-hormigón) muestran el despeje de las copas sin mover el resto del monte.
+
 ### El mar
 
 ![San Martiño y Rodas, antes y ahora: el agua deja ver el fondo](proceso/antes-mar.jpg)
