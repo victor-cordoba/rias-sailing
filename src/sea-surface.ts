@@ -8,7 +8,7 @@ import {coastAt,seabed} from './seabed.ts'
 import {shipWaves} from './ship-waves.ts'
 import {glintFacets} from './sea-glint.ts'
 import {seaShade} from './sea-shade.ts'
-import {Fn,If,attribute,cameraPosition,cameraViewMatrix,cameraWorldMatrix,float,int,mix,positionLocal,positionView,positionWorld,screenSize,
+import {Fn,If,attribute,cameraPosition,cameraViewMatrix,cameraWorldMatrix,dFdx,dFdy,float,int,mix,positionLocal,positionView,positionWorld,screenSize,
   cameraProjectionMatrix,smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
 
 // Four scales of the same baked spectrum, turned against each other so
@@ -95,9 +95,15 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
     // The finest tile is gone before the long one begins: one read serves both.
     // Ripples that are not read still count as roughness.
     const unread=vec4(.5,.5,1/squares,.5),beyond=range.greaterThan(64)
-    const either=texture(tile,plain?turned[4]:beyond.select(turned[4],turned[3])).bias(float(-.8)).toVar()
+    // A 64 m se pasa de una baldosa de 1,37 m a otra de 233 m. Derivar
+    // las UV por separado antes de elegir para que los cuatro fragmentos
+    // de un bloque no midan el salto entre mapas. Conservar el sesgo de mip.
+    const far=beyond.select(float(1),float(0)).toVar()
+    const gradient=(axis:typeof dFdx)=>mix(axis(turned[3]),axis(turned[4]),far).mul(2**(-.8))
+    const either=(plain?texture(tile,turned[4]).bias(float(-.8)):
+      texture(tile,beyond.select(turned[4],turned[3])).grad(gradient(dFdx),gradient(dFdy))).toVar()
     const maps:Flow[]=[0,1,2].map(i=>texture(tile,turned[i]).bias(float(-.8)))
-    maps.push(plain?unread:beyond.select(unread,either),plain?either:beyond.select(either,unread))
+    maps.push(plain?unread:mix(either,unread,far),plain?either:mix(unread,either,far))
     // Cat's paws: patches of ruffled and smooth water drifting downwind,
     // from a boat length up to the streaks seen across the ría.
     const wide=texture(bubbles(),metres.div(vec2(410,290))).g

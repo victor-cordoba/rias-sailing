@@ -1,14 +1,18 @@
 // Selector de tripulantes sobre dist: abrir, saludar, elegir y volver al barco.
 // Uso, con `npm run preview` en marcha: node scripts/crew.mjs [ancho alto]
-// WEBGPU=1 lo repite con WebGPU por software, lo más parecido a Safari que hay aquí.
+// WEBGPU=1 lo repite con WebGPU por software en Chromium. Safari requiere su propia prueba.
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
+import {photograph} from './qa/rande-imagen.mjs'
 
 const [width=1194,height=834]=process.argv.slice(2).map(Number)
+const gpu=process.env.WEBGPU==='1'
 const browser=await chromium.launch({
   executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',
-  ignoreDefaultArgs:process.env.WEBGPU?['--headless']:[],
-  args:process.env.WEBGPU?['--headless=new','--no-sandbox','--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-webgpu-adapter=swiftshader','--enable-features=Vulkan','--use-vulkan=swiftshader','--use-angle=vulkan']:
+  // La misma ruta sin superficie que la portada y las cámaras. En Chromium
+  // sin pantalla, ANGLE sobre Vulkan perdía el dispositivo al abrir el menú.
+  args:gpu?['--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-angle=swiftshader',
+    '--enable-features=Vulkan','--use-vulkan=swiftshader','--disable-vulkan-surface']:
     ['--enable-unsafe-swiftshader','--disable-webgpu','--use-angle=swiftshader']
 })
 const page=await browser.newPage({viewport:{width,height},hasTouch:true})
@@ -18,7 +22,13 @@ const errors=[],ui=id=>page.locator('#'+id)
 const camera=id=>ui(id).evaluate(n=>n.click())
 page.on('pageerror',e=>errors.push(e.message))
 page.on('console',m=>{if(m.type()==='error'||/GL_INVALID|destroyed|Invalid|validation/i.test(m.text()))errors.push(m.text())})
-const snap=key=>page.screenshot({path:`mar-tripulacion-${width}-${key}.jpg`,type:'jpeg',quality:86,timeout:90000})
+const snap=async key=>{
+  const name=`mar-tripulacion-${width}-${key}`
+  // Conservar la pantalla con sus botones y comprobar por separado los
+  // píxeles de la escena. El texto solo no prueba que se dibuje el patrón.
+  if(gpu)await photograph(page,name+'-3d.jpg')
+  await page.screenshot({path:name+'.jpg',type:'jpeg',quality:86,timeout:90000})
+}
 // Un gesto rápido sobre la persona pasa a la siguiente.
 const flick=way=>page.evaluate(way=>{
   const gui=document.querySelector('#crew-select'),x=innerWidth*.25
@@ -26,8 +36,9 @@ const flick=way=>page.evaluate(way=>{
     gui.dispatchEvent(new PointerEvent(type,{pointerId:7,clientX:x+dx,clientY:innerHeight*.35,bubbles:true}))
 },way)
 const ready=()=>page.waitForFunction(()=>document.querySelector('#crew-wait').hidden)
-await page.goto('http://127.0.0.1:4173/?barco=j80')
+await page.goto(new URL('?barco=j80',process.env.BASE||'http://127.0.0.1:4173/').href)
 await page.waitForFunction(()=>document.querySelector('#splash').hidden)
+assert.match(await ui('device').textContent(),gpu?/^WebGPU/:/^WebGL 2/)
 await ui('pause').tap()
 await ui('skipper').tap()
 await snap('menu')

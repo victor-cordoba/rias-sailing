@@ -255,12 +255,21 @@ Abre **Ajustes → Salida**. Estas opciones corresponden a la rama de desarrollo
 
 ## Bajo Rande desde la rueda
 
-En la rama de pruebas, añade `?experiencia=rande` a la dirección del juego. **El Kraken** llega a vela por el oeste, al atardecer, 77 metros antes del eje del puente. Mantén el rumbo para pasar entre las torres. Puedes cambiar la mayor, girar y salir de la ruta en cualquier momento. Para escuchar el tráfico, activa el sonido del juego.
+[**Navegar bajo Rande**](https://sailing.victorcordoba.com/?experiencia=rande) · [Empezar con mirada libre](https://sailing.victorcordoba.com/?experiencia=rande&mirada=libre)
 
-- Arrastra el aro para gobernar. Toca y desliza por el cielo para mirar. Al tomar el control se interrumpe el movimiento de cámara que acompaña el paso.
-- Usa `?experiencia=rande&mirada=libre` para controlar la vista desde el principio. La opción de reducir movimiento del dispositivo también evita el giro automático.
-- En el Oceanis, **Rueda** te sitúa en el puesto ocupado. `&ojos=1.68` ajusta la referencia de altura en metros sobre la teca, entre 1,51 y 1,76. Con `&ojos=atras` recuperas la cámara anterior. Gaspar conserva su encuadre exterior.
-- El enlace de la experiencia inicia una partida aparte y respeta la travesía guardada. `?vista=rande` sigue abriendo la vista con prismáticos en pausa.
+El Kraken, un Oceanis 34.1, llega desde el oeste con arrancada. Hay 77 m hasta la línea que une los dos pilonos. En mar abierto hay 12 nudos del 175°, por estribor. Al llegar al estrecho, el viento que recibe la vela depende del abrigo de las laderas y de la brisa si tienes esas opciones activadas. Con la rueda centrada, la mirada sube hacia las vigas según la distancia al puente. Puedes tardar más en cruzar si afloja el viento. Prueba a escuchar el tráfico al pasar. La sombra del tablero también se ve en las velas.
+
+- Arrastra el aro para gobernar. Desliza el dedo por el cielo para mirar a un lado. Al tomar el control, la cámara deja de seguir el puente.
+- Si prefieres una vista estable, entra con **mirada libre** o activa **Reducir movimiento** en tu dispositivo.
+- El enlace abre una salida independiente. Al volver a la [dirección sin parámetros](https://sailing.victorcordoba.com/) recuperas la travesía guardada.
+
+[![Fotografía del puente de Rande desde el agua tras la ampliación, con el cargadero al fondo](pruebas/bajo-rande/fotos/rande-cajones.jpg)](https://commons.wikimedia.org/?curid=105304001)
+
+*Fotografía real de HombreDHojalata, mayo de 2021, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Busca los tirantes exteriores de la ampliación y los apoyos del [antiguo cargadero](revisiones/rande-cargadero/).*
+
+### En la rama de pruebas de Rande
+
+En el Oceanis, **Rueda** te sitúa en el puesto ocupado. `&ojos=1.68` ajusta la referencia de altura en metros sobre la teca, entre 1,51 y 1,76. Con `&ojos=atras` recuperas la cámara anterior. Gaspar conserva su encuadre exterior.
 
 ### Una foto de la quilla
 

@@ -237,10 +237,10 @@ export function spinnaker(group:T.Group){
   pos.setUsage(T.DynamicDrawUsage)
   const relief:Partial<Record<'flax'|'nylon',T.Texture>>={}
   const material=new SailMaterial({emissiveIntensity:0,color:0xf4f4f4,side:T.DoubleSide})
-  let worn=locker.design,sheets=cloths(worn)
+  let worn=locker.design
   function bend(){
     const flax=!!sailOf(worn).flax
-    material.map=sheets.map;material.emissiveMap=sheets.through
+    material.print(cloths(worn))
     material.normalMap=relief[flax?'flax':'nylon']??=creases(flax)
     material.roughness=flax?.88:.56
     material.translucence=flax?.42:.62
@@ -285,8 +285,7 @@ export function spinnaker(group:T.Group){
     sea=water
     if(!root.visible)return
     if(worn!==locker.design){
-      sheets.map.dispose();sheets.through.dispose()
-      worn=locker.design;sheets=cloths(worn)
+      worn=locker.design
       bend()
     }
     const {tack,top,clew}=kiteShape(pos.array as Float32Array,k,angle,time,water)

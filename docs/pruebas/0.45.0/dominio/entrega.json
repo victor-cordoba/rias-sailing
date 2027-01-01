@@ -1,0 +1,21 @@
+{
+  "width": 844,
+  "height": 390,
+  "chromium": "156.0.8078.79",
+  "shots": [
+    {
+      "name": "rande",
+      "device": "WebGPU · Modelo experimental",
+      "place": "Puente de Rande",
+      "light": "afternoon",
+      "goal": "Salida · Puente de Rande",
+      "boat": "j80",
+      "pixels": [
+        844,
+        390
+      ],
+      "target": "8"
+    }
+  ],
+  "errors": []
+}

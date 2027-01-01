@@ -19,7 +19,7 @@ Las distancias se miden en metros de la [rejilla del juego](../GEODATA.md), X ha
 - **Mirada.** De pie en la rueda de barlovento, con los ojos a 1,61 m sobre la teca como referencia y un campo inicial de 98° en 16:9. Conservar los antebrazos en el tercio bajo al gobernar. El cuello amortigua parte del movimiento rápido. La escora sigue siendo perceptible. El giro asistido solo se aplica al abrir el enlace de la experiencia. El timón, el arrastre, la vista libre y la preferencia de movimiento reducido lo interrumpen o evitan.
 - **Composición.** Primer plano de aro, pulgares y pedestal. Entre el cielo y la cubierta quedan botavara, obenques y las vigas que pasan por encima. Las laderas enmarcan el agua libre al fondo. La luz lateral debe separar el acero del hormigón incluso por la cara inferior.
 
-La [salida jugable](JUGAR.md#bajo-rande-desde-la-rueda) arranca a −77 m con el estudio de puesta. La serie de comparación comienza antes y permite repetir encuadres con la luz de tarde.
+La [salida jugable](JUGAR.md#bajo-rande-desde-la-rueda) arranca a −77 m con el estudio de puesta. La serie de comparación comienza antes y permite repetir encuadres con la luz de tarde. En la 0.45 se mira desde la cámara de rueda ya publicada. Las manos y la altura de ojos descritas arriba corresponden a la [versión en estudio](pruebas/bajo-rande/).
 
 ### Qué mirar al navegar
 

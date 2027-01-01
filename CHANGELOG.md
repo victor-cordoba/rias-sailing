@@ -1,5 +1,16 @@
 # Historial de cambios
 
+## 0.45.0 · Bajo Rande desde la rueda
+
+- **[Cruza bajo el puente al atardecer](https://sailing.victorcordoba.com/?experiencia=rande)** en el Oceanis 34.1. Sales con las velas trabajando. Toma la rueda o mueve la mirada cuando quieras.
+- **Mira arriba y escucha**. Bajo los carriles se ven las vigas, la sombra pasa por cubierta y los motores de los vehículos cambian de dirección con tu mirada. En el agua se deshace el reflejo de los pilonos.
+- **Desde Cangas hasta Redondela**. Se distinguen la luz del dique, los escalones, el muro y las rampas de Salgueirón, los apoyos del cargadero de Coto Wagner y las casas de la ladera. Una descarga interrumpida ya no deja una manzana vacía al pausar.
+- **Desde Monteferro y Baiona**. Busca las garitas y los lienzos de la muralla de Monterreal y sigue el perfil de las copas en la costa opuesta.
+- **A ras de la borda**. En escora, el agua sigue la altura del costado de cada barco y el interior del ILCA recoge la luz de la bañera.
+- **Al volver a una cala**. Se corrige la pérdida de color al mezclar ortofotos comprimidas y sin comprimir entre las Rías, Ibiza y el cabo de Creus.
+- **En Rodas**. El agua junto al dique deja de parpadear en los planos con cámara quieta. También se corrige el bloqueo que podía aparecer al cambiar varias veces el dibujo de las velas.
+- [Fotografías reales, comparaciones y pruebas](docs/VISUAL_QA.md). La geometría es una recreación para el juego.
+
 ## 0.44.0 · Ibiza entera y Cataluña de Cerbère a las Medes
 
 - **Ibiza, la vuelta completa** con relieve de 2 metros: poniente, tramuntana, levante y el sur. Trece salidas nuevas, de Cala Salada y Cala Tarida a Es Figueral, Cala Llonga y Es Jondal.

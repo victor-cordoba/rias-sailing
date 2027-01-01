@@ -12,6 +12,14 @@ En las fichas, **fotografía** identifica un lugar, un barco o una maniobra docu
 
 Para ilustrar una mejora, escoger una fotografía con un punto de vista pertinente, leer la ficha de origen, verificar los permisos y atribuirla junto a la imagen. Añadir al lado una captura de la misma zona cuando esté disponible. Conservar las dos tomas anteriores al corregir un defecto. Para una foto con reproducción reservada, enlazar la ficha de su titular.
 
+## A ras de la regala
+
+[![Vista por la cubierta del J/80 hacia el puente de Fehmarnsund](pruebas/bajo-rande/fotos/j80-cubierta.jpg)](https://commons.wikimedia.org/?curid=32304389)
+
+*Fehmarnsund 03*, Kresspahl, 2014, [CC BY-SA 3.0][sa3]. El encuadre sirve para reconocer de qué lado de la borda se ve el agua y cómo se apoya la cubierta en el casco.
+
+Conservamos copias reducidas a partir de las miniaturas de Wikimedia Commons con las licencias de los originales. Las fotos ilustran la documentación. No se cargan en la partida.
+
 ## Procedencia
 
 Las copias de [esta carpeta](pruebas/bajo-rande/fotos/) son versiones a escala de Wikimedia Commons descargadas el 1 de enero de 2027. Se conserva la composición completa, sin recolorear ni añadir rótulos. Cada foto mantiene la licencia de su fuente. Son ilustraciones de la documentación. El navegador no las descarga al jugar y no se usan como texturas.
@@ -19,6 +27,7 @@ Las copias de [esta carpeta](pruebas/bajo-rande/fotos/) son versiones a escala d
 | Imagen local | Fotografía, autor y ficha de origen | Licencia |
 | --- | --- | --- |
 | [Rande desde San Simón](pruebas/bajo-rande/fotos/rande-san-simon.jpg) | [Ponte de Rande dende San Simón](https://commons.wikimedia.org/?curid=201448171) · Bene Riobó, 2026 | [CC BY-SA 4.0][sa4] |
+| [Celosía central vista desde abajo](pruebas/0.45.0/dominio/rande-inferior.jpg) | [Puente de Rande](https://commons.wikimedia.org/?curid=456497) · Txo, agosto de 2005, anterior a las calzadas laterales | Dominio público por decisión del autor |
 | [Rande tras la ampliación](pruebas/bajo-rande/fotos/rande-cajones.jpg) | [Ponte de Rande en maio de 2021](https://commons.wikimedia.org/?curid=105304001) · HombreDHojalata, 2021 | [CC BY-SA 4.0][sa4] |
 | [Vano original](pruebas/bajo-rande/fotos/rande-2014.jpg) | [Bajo el puente de Rande](https://commons.wikimedia.org/?curid=41954226) · juantiagues, 2014 | [CC BY-SA 2.0][sa2] |
 | [Chapela y los pilonos](pruebas/bajo-rande/fotos/rande-chapela.jpg) | [Ponte de Rande](https://commons.wikimedia.org/?curid=156108808) · Bene Riobó, 2024 | [CC BY-SA 4.0][sa4] |
@@ -26,6 +35,9 @@ Las copias de [esta carpeta](pruebas/bajo-rande/fotos/) son versiones a escala d
 | [Tormenta en la boca de la ría](pruebas/bajo-rande/fotos/tormenta-cies.jpg) | [Tormenta sobre las islas Cíes y San Martiño](https://commons.wikimedia.org/?curid=50382659) · LANOEL, 2007 | [CC BY-SA 3.0][sa3] |
 | [Playa de Rodas](pruebas/bajo-rande/fotos/rodas.jpg) | [Illas Cíes 16VIII2013 01](https://commons.wikimedia.org/?curid=48695675) · Iago Casabiell González, 2013 | [CC BY-SA 4.0][sa4] |
 | [Bouzas](pruebas/bajo-rande/fotos/bouzas.jpg) | [Panoramica Bouzas](https://commons.wikimedia.org/?curid=9886616) · Edu, 2009 | [CC BY 2.0][by2] |
+| [Láser tumbado en el amarre](pruebas/0.45.0/laser-volcado.jpg), original de 800 × 600 | [parked](https://commons.wikimedia.org/?curid=136168215) · Andy / Andrew Fogg, 2010 | [CC BY 2.0][by2] |
+| [Vela al agua, vista desde popa](pruebas/0.45.0/laser-desde-popa.jpg), reducción de Wikimedia a 960 × 631 | [when you get it wrong](https://commons.wikimedia.org/?curid=136201269) · Andy / Andrew Fogg, 2007 | [CC BY 2.0][by2] |
+| [Gaspar junto al costado](pruebas/0.45.0/gaspar.jpg), original sin recorte. La ficha identifica al delfín, la foto no contiene coordenadas. | [Gaspar (dolphin)](https://commons.wikimedia.org/?curid=4627471) · o_sarinha_o, 2008 | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
 | [Maniquí de rescate en el Atlántico](pruebas/bajo-rande/fotos/rescate.jpg) | [Ejercicio con Oscar](https://commons.wikimedia.org/?curid=8205560) · U.S. Navy, Lithographer 3rd Class Justin S. Webster, 2005 | Dominio público en EE. UU. según la ficha |
 | [Orcas en Lofoten](pruebas/bajo-rande/fotos/orcas.jpg) | [Orca lofoten male female](https://commons.wikimedia.org/?curid=6887218) · Rene en da.wikipedia | Dominio público según la ficha |
 | [ILCA en Malta](pruebas/bajo-rande/fotos/ilca-malta.jpg) | [SailCoach Malta IMG 6401](https://commons.wikimedia.org/?curid=110032051) · Vishnu saravanan22, 2020 | [CC BY-SA 4.0][sa4] |

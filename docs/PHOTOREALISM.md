@@ -2,6 +2,8 @@
 
 [Dirección de seis escenas](CINEMATIC_DIRECTION.md) · [Fotos, encuadres y estudio del movimiento](VISUAL_REFERENCES.md) · [Créditos](ASSETS.md) · [Calidad visual](VISUAL_QA.md) · [Cómo se hizo](COMO-SE-HIZO.md)
 
+El agarre, la postura y la cámara de cine que se documentan aquí pertenecen al estudio de `codex/bajo-rande`. La salida jugable de la 0.45 conserva la vista de rueda de la 0.44.
+
 | Rande desde San Simón, 24 de julio de 2026 | El simulador desde una posición estimada en la ensenada |
 | --- | --- |
 | [![Dos torres detrás de los reflejos del sol sobre la ría](pruebas/bajo-rande/fotos/rande-san-simon.jpg)](https://commons.wikimedia.org/?curid=201448171) | [![El brillo en la nueva superficie y las dos orillas](revisiones/rande-reflejos/ahora.jpg)](revisiones/rande-reflejos/) |

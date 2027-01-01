@@ -440,7 +440,8 @@ export async function makeScene(){
     const cat=s.boat==='cat16'
     catHelm=helm
     const {mainsail,foresail,tiller,group,face:catEye,hiker}=setBoat(s,helm,load,level,crew,aboard,!magnified&&!(cat&&inWater(s)),wind,wave)
-    const atWheel=inspect&&!s.launch&&!lensGate?.detached&&s.boat==='oceanis'&&aboard&&!s.deck&&crew!=='gaspar'&&eyes!=='atras'
+    const wheelView=inspect&&!s.launch&&!lensGate?.detached&&s.boat==='oceanis'&&aboard&&!s.deck
+    const atWheel=wheelView&&crew!=='gaspar'&&eyes!=='atras'
     const captain=sailor.update(s,helm,tiller,aboard&&!cat&&!s.launch,crew,hiker,atWheel)
     if(s.launch&&!calling){
       calling=true
@@ -533,7 +534,7 @@ export async function makeScene(){
     // Increase depth precision for the island ridges at 8–16 km. Leave
     // the close clipping plane inside the cockpit only in first person.
     if(passing){
-      const gaze=atWheel&&Math.abs(helm)<.01&&randeGaze(s)
+      const gaze=wheelView&&Math.abs(helm)<.01&&randeGaze(s)
       if(gaze){orbit=gaze.orbit;pitch=gaze.pitch}
       else passing=false
     }

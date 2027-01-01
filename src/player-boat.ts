@@ -218,10 +218,8 @@ export function boatLocker(root:T.Group){
         for(const [sail,next] of [[mainsail,sailcloth(false,cut.main,mainRelief,worn)],
           [foresail,front?sailcloth(true,front,jibRelief,worn):undefined]] as const){
           if(!sail||!next)continue
-          const {material}=sail
-          next.normal.dispose();material.map?.dispose();material.emissiveMap?.dispose()
-          material.map=next.map;material.emissiveMap=next.through
-          material.needsUpdate=true
+          next.normal.dispose()
+          sail.material.print(next)
         }
       }
       let paid:[number,number]|undefined
