@@ -6,6 +6,7 @@ import {rande,halfSpan} from './navigation.ts'
 import {dolphinPlan} from './bridge-light.ts'
 import {dolphinCrown} from './rande-balizas-site.ts'
 import {portalTop} from './rande-elevacion.ts'
+import {highWater} from './rande-pleamar.ts'
 
 const a=rande.bearing*Math.PI/180,s=Math.sin(a),c=Math.cos(a)
 
@@ -18,6 +19,22 @@ export function bridgeExposure(x:number,z:number,quality:number,fog:number,chop:
   const local=1-T.MathUtils.smoothstep(range,1550,2000)
   const rough=T.MathUtils.smoothstep(chop,.25,1.6)
   return local*(.96-.39*rough)*Math.exp(-((range*fog)**2))
+}
+
+// The existing light for dry concrete includes the colour of the sky.
+// Apply the same linear algae/dry ratio as the stone, once at load time.
+const stone=new T.Vector3(.255,.256,.235)
+const algae=stone.clone().multiply(new T.Vector3(...highWater.algae)).divide(new T.Vector3(...highWater.dry))
+
+// Once the ray is known to cut the footprint, entry is the latest of
+// its arrivals at the four pairs of parallel sides. Measured along the
+// reflected ray, in metres. The diagonals share the shift of the bevels.
+export function dolphinEntry(x:Flow,z:Flow,wide:Flow,shift:Flow,diag:Flow,du:Flow,dv:Flow,iu:Flow,iv:Flow){
+  const along=x.abs().sub(dolphinPlan.half).mul(iu.abs())
+  const across=z.abs().sub(wide).mul(iv.abs())
+  const bevel=(offset:Flow,axis:Flow)=>offset.abs().sub(diag).mul(axis.abs().max(.0001).reciprocal())
+  const centre=x.sub(shift)
+  return along.max(across).max(bevel(centre.add(z),du.add(dv))).max(bevel(centre.sub(z),du.sub(dv))).max(0)
 }
 
 export function randeImage(){
@@ -54,7 +71,7 @@ export function randeImage(){
       // At the waterline the nearest face of a foundation can be
       // metres ahead of its centre, particularly when rounding a corner.
       const inv=(n:Flow)=>n.lessThan(0).select(n.min(-.0001),n.max(.0001)).reciprocal()
-      const iu=inv(du),iv=inv(dv),pz=v.negate().mul(iv),rz=iv.abs().mul(17.5)
+      const iu=inv(du).toVar(),iv=inv(dv).toVar(),pz=v.negate().mul(iv),rz=iv.abs().mul(17.5)
       const farZ=pz.add(rz),nearZ=pz.sub(rz).max(0)
       const topEdge=height.negate().add(4.9).div(dy)
       const pier=(centre:number)=>{
@@ -80,7 +97,7 @@ export function randeImage(){
       const q=vec2(du,dv).mul(height.negate().add(dolphinCrown).mul(.5).div(dy)).toVar()
       const mid=vec2(u,v).add(q).toVar()
       const gap=mid.sub(vec2(bx.mid,bz.mid)).abs().sub(vec2(bx.span,bz.span)).abs().sub(q.abs()).toVar()
-      const concrete=float(0).toVar()
+      const concrete=float(0).toVar(),tint=vec3(stone).toVar()
       If(gap.x.lessThan(bx.radius).and(gap.y.lessThan(bz.radius))
         .and(ray.y.greaterThan(.002)).and(height.lessThan(dolphinCrown)),()=>{
         // One lane per cap. The segment and the polygon must overlap on
@@ -97,11 +114,22 @@ export function randeImage(){
         const radius=wide.mul(aua).add(ava.mul(half)).sub(narrow.abs().mul(cut))
         const side=radius.sub(dx.mul(across).sub(dz.mul(along)).sub(shift.mul(narrow)).abs())
         const d=xEdge.min(zEdge).min(side).min(plus.min(minus).mul(Math.SQRT1_2)).toVar()
-        concrete.assign(smoothstep(-.16,.16,d.x.max(d.y).max(d.z.max(d.w))))
+        const best=(v:Flow)=>v.x.max(v.y).max(v.z.max(v.w))
+        concrete.assign(smoothstep(-.16,.16,best(d)))
+        If(concrete.greaterThan(0),()=>{
+          const entry=dolphinEntry(dx.sub(q.x),dz.sub(q.y),wide,shift,diag,du,dv,iu,iv)
+          const y=entry.mul(ray.y).add(height)
+          // The nearest hit is the wettest. Reject empty lanes before
+          // reducing, using the same edge fade as the octagonal silhouette.
+          const {level,low,high}=highWater
+          const wet=y.negate().add(level+high).mul(1/(high-low))
+          const amount=best(wet.min(d.add(.16).mul(1/.32)))
+          tint.assign(mix(vec3(stone),vec3(algae),smoothstep(0,1,amount)))
+        })
       })
       const posts=pier(-halfSpan).max(pier(halfSpan)).max(concrete)
       const visible=deck.max(posts).mul(active).mul(smoothstep(.002,.018,ray.y))
-      const highlight=mix(vec3(.012,.019,.024),vec3(.255,.256,.235),posts)
+      const highlight=mix(vec3(.012,.019,.024),tint,posts)
       image.assign(vec4(highlight.mul(foamLight),visible))
     })
     return image

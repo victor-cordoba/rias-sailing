@@ -4,6 +4,9 @@ import {rande} from '../../src/navigation.ts'
 import {dolphins} from '../../src/rande-balizas-site.ts'
 
 export const cameras={
+  // Aproximación a la foto de juantiagues del 22/6/2014, antes de la
+  // ampliación. Solo para SIZE=960x720 (25 mm equivalentes, formato 4:3).
+  'contraluz-sur':{ojo:[26.96,2.42,-60],mira:[200,66.25,4.22],fov:54.88},
   bajo:{ojo:[79,2.42,-3],mira:[202,32,0],fov:44},
   // Mirada al hueco entre la zapata y la defensa este desde el lado del vano.
   huella:{ojo:[-141,7.6,-28.5],mira:[-188,1.6,-25.5],fov:39},
@@ -41,4 +44,5 @@ for(const id of ['norte','sur','entrada']){
   vistas['centelleo-'+id]={...base,luz:'night',segundos:27.12}
   vistas['eclipse-'+id]={...base,luz:'night',segundos:27.62}
 }
+vistas['contraluz-sur']={...vistas['contraluz-sur'],luz:'afternoon',marea:0}
 vistas['marca-sol']={...vistas['marca-norte'],luz:'sunset'}

@@ -4,6 +4,7 @@ import {attribute,cameraViewMatrix,materialColor,mix,normalView,normalWorld,posi
 import {skyShare,sunShare,sunward} from './daylight.ts'
 import {rande} from './navigation.ts'
 import {roadY} from './rande-traffic.ts'
+import {highWater} from './rande-pleamar.ts'
 
 // El bisel va en planta. Los extremos quedan horizontales aun en la
 // rasante del acceso y apoyan sin luz sobre el encepado y el dintel.
@@ -58,10 +59,10 @@ function pierFinish(tile:T.DataTexture){
   const plane=select(floor,p.xz,vec2(select(east,p.z,p.x),p.y))
   const sand=texture(tile,plane.div(5.2)),wash=texture(tile,plane.div(23.7))
   // La marca de pleamar queda fija en la piedra, no sube con cada ola.
-  const above=p.y.sub(2.12).add(wash.g.sub(.5).mul(1.52)).add(sand.r.sub(.5).mul(.58))
-  const dry=smoothstep(-.12,.58,above)
+  const above=p.y.sub(highWater.level).add(wash.g.sub(.5).mul(1.52)).add(sand.r.sub(.5).mul(.58))
+  const dry=smoothstep(highWater.low,highWater.high,above)
   const salt=smoothstep(.01,.44,above).mul(smoothstep(.48,1.15,above).oneMinus())
-  const tone=mix(vec3(.17,.235,.155),vec3(1.08,1,.91),dry).add(salt.mul(.28))
+  const tone=mix(vec3(...highWater.algae),vec3(...highWater.dry),dry).add(salt.mul(.28))
   const variation=sand.r.mul(.39).add(wash.g.mul(.55)).add(sand.g.mul(.38)).add(.34)
   m.colorNode=materialColor.rgb.mul(tone).mul(variation)
   m.roughnessNode=dry.mul(.39).add(wash.r.mul(.13)).add(.39)
