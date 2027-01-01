@@ -1,0 +1,102 @@
+{
+  "api": "WebGPU",
+  "comparisons": [
+    {
+      "origin": "Cantil · Oeste do Lago",
+      "name": "Cantil do Lago",
+      "level": 0,
+      "pair": "A/B",
+      "changed": 0,
+      "max": 0,
+      "contrast": 212,
+      "before": "619k triángulos · 125 dibujos · 79 texturas",
+      "after": "416k triángulos · 79 dibujos · 79 texturas",
+      "pixels": []
+    },
+    {
+      "origin": "Cantil · Oeste do Lago",
+      "name": "Cantil do Lago",
+      "level": 1.2,
+      "pair": "A/B",
+      "changed": 0,
+      "max": 0,
+      "contrast": 217,
+      "before": "617k triángulos · 125 dibujos · 79 texturas",
+      "after": "414k triángulos · 79 dibujos · 79 texturas",
+      "pixels": []
+    },
+    {
+      "origin": "Cantil · Oeste do Lago",
+      "name": "Dique do Lago",
+      "level": 0,
+      "pair": "A/B",
+      "changed": 0,
+      "max": 0,
+      "contrast": 216,
+      "before": "670k triángulos · 110 dibujos · 79 texturas",
+      "after": "489k triángulos · 82 dibujos · 79 texturas",
+      "pixels": []
+    },
+    {
+      "origin": "Lago dos Nenos · Oeste",
+      "name": "Dique do Lago",
+      "level": 0,
+      "pair": "A/B",
+      "changed": 0,
+      "max": 0,
+      "contrast": 206,
+      "before": "340k triángulos · 64 dibujos · 83 texturas",
+      "after": "288k triángulos · 54 dibujos · 83 texturas",
+      "pixels": []
+    },
+    {
+      "origin": "Cantil · Oeste do Lago",
+      "name": "Dique do Lago",
+      "level": 0,
+      "pair": "A/A",
+      "changed": 0,
+      "max": 0,
+      "contrast": 216,
+      "before": "670k triángulos · 110 dibujos · 83 texturas",
+      "after": "670k triángulos · 110 dibujos · 83 texturas",
+      "pixels": []
+    },
+    {
+      "origin": "Cantil · Oeste do Lago",
+      "name": "Dique do Lago",
+      "level": 0,
+      "pair": "A/B",
+      "changed": 0,
+      "max": 0,
+      "contrast": 216,
+      "before": "670k triángulos · 110 dibujos · 83 texturas",
+      "after": "489k triángulos · 82 dibujos · 83 texturas",
+      "pixels": []
+    },
+    {
+      "origin": "Cantil · Oeste do Lago",
+      "name": "Dique do Lago",
+      "level": 0,
+      "pair": "B/B",
+      "changed": 0,
+      "max": 0,
+      "contrast": 216,
+      "before": "489k triángulos · 82 dibujos · 83 texturas",
+      "after": "489k triángulos · 82 dibujos · 83 texturas",
+      "pixels": []
+    },
+    {
+      "origin": "Cantil · Oeste do Lago",
+      "name": "Dique do Lago",
+      "level": 0,
+      "pair": "B/A",
+      "changed": 0,
+      "max": 0,
+      "contrast": 216,
+      "before": "489k triángulos · 82 dibujos · 83 texturas",
+      "after": "670k triángulos · 110 dibujos · 83 texturas",
+      "pixels": []
+    }
+  ],
+  "errors": []
+}
