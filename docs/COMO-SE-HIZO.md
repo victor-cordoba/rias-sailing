@@ -205,7 +205,7 @@ Víctor quería un modo medio oculto y gracioso: una lancha para ver toda la cos
 4. **No se rompe.** Ni daños ni averías. Contra la orilla se para, y se sale marcha atrás.
 5. **La lona también es 3D.** El programa deja caer una tela sobre la lancha, la ata con cabos y hace la foto de la tarjeta.
 
-**Desde el volante, en pruebas.** El patrón gira la misma rueda que se ve desde fuera. Los puntos de agarre siguen al aro. Fijamos el centro del gesto hasta levantar el dedo para que una ola no dé un volantazo por ti. El límite de velocidad se elige encima de la palanca y deja libre la vista hacia proa. [Cómo comprobamos el centro y el giro con dos dedos](revisiones/voadora-patron/README.md#el-pulgar-y-el-limitador-con-las-siete-cartas-integradas).
+**Desde el volante, en pruebas.** El patrón gira la misma rueda que se ve desde fuera. Los puntos de agarre siguen al aro. Fijamos el centro del gesto hasta levantar el dedo para que una ola no dé un volantazo por ti. Al pasar el dedo de un lado al otro del eje, dos píxeles bastaban para que el juego interpretara media vuelta. Ahora [el giro se conserva al cruzar el centro](revisiones/voadora-patron/#cuando-el-dedo-cruza-el-centro) y se reanuda sobre el aro. El límite de velocidad se elige encima de la palanca y deja libre la vista hacia proa. [Cómo comprobamos el centro y el giro con dos dedos](revisiones/voadora-patron/README.md#el-pulgar-y-el-limitador-con-las-siete-cartas-integradas).
 
 | [Interboot, 2023](https://commons.wikimedia.org/?curid=139942975) | [La prueba en la ría](revisiones/voadora-patron/acabado/) |
 | --- | --- |

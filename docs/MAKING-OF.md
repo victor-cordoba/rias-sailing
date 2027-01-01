@@ -205,7 +205,7 @@ Víctor wanted a half-hidden, funny mode: a speedboat to see the whole coast qui
 4. **It does not break.** No damage, no failures. It stops against the shore and you back out.
 5. **The tarpaulin is 3D too.** The program drops a cloth over the boat, lashes it down and takes the photo for the card.
 
-**At the helm, in testing.** The skipper steers with the same wheel we see from outside. The handholds rotate with the rim. We keep the centre of each touch fixed until the finger lifts, so a wave cannot turn the wheel for you. The speed limit pops up above the throttle, leaving the water ahead in view. [How we checked the wheel position and two-finger steering](revisiones/voadora-patron/README.md#el-pulgar-y-el-limitador-con-las-siete-cartas-integradas).
+**At the helm, in testing.** The skipper steers with the same wheel we see from outside. The handholds rotate with the rim. We keep the centre of each touch fixed until the finger lifts, so a wave cannot turn the wheel for you. A two-pixel slide across the centre used to register as half a turn. Now [the wheel holds its angle across the hub](revisiones/voadora-patron/#cuando-el-dedo-cruza-el-centro) until you steer on the rim again. The speed limit pops up above the throttle, leaving the water ahead in view. [How we checked the wheel position and two-finger steering](revisiones/voadora-patron/README.md#el-pulgar-y-el-limitador-con-las-siete-cartas-integradas).
 
 | [Interboot, 2023](https://commons.wikimedia.org/?curid=139942975) | [The test build on the ría](revisiones/voadora-patron/acabado/) |
 | --- | --- |

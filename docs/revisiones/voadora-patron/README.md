@@ -107,3 +107,19 @@ En la integración previa `283c49ea`, al navegar en la ventana de 1.194 × 834, 
 AISLAR=1 OUT=/tmp/voadora-mandos node scripts/qa/voadora-mandos.mjs
 node scripts/qa/voadora-patron-mandos.mjs
 ```
+
+### Cuando el dedo cruza el centro
+
+| El buje en la consola real | La zona donde empieza el giro |
+| --- | --- |
+| [![Detalle del aro y el centro de la rueda en Interboot](acabado/pespunte-interboot.webp)](https://commons.wikimedia.org/?curid=139942975) | [![Rueda de la lancha desde el puesto de Patrón](acabado/patron-aro.webp)](acabado/patron-aro.webp) |
+
+*Detalle de la foto de MB-one en Interboot, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Toma completa y crédito](#a-voadora-desde-el-volante).*
+
+En la vista de Patrón, arrastrar del píxel 596 al 598 a la altura del eje pedía todo el timón a estribor. El ángulo de la línea que une el dedo con el centro pasaba de −90° a +90°. Tras el ajuste, la misma prueba a 1.194 × 834 conserva la orden en cero.
+
+La [medición del giro](../../../src/launch-turn.ts) reserva para el buje el cuarto central del diámetro. Sigue el segmento entre dos lecturas táctiles, incluso si la pantalla salta de un lado del aro al otro en una sola actualización. Al cruzar el buje conserva el ángulo que tenías y al salir toma como referencia el nuevo apoyo. Levantar el dedo o cancelar el gesto libera la rueda. El segundo dedo puede seguir acelerando.
+
+[La prueba de navegador](../../../scripts/qa/voadora-patron-mandos.mjs) reproduce el gesto en las ocho ventanas y en las dos vistas. [La de geometría](../../../tests/launch-turn.test.mjs) recorre los cruces desde 72 direcciones y las dos bandas en cinco diámetros de volante. Son pruebas de Chromium y Node. Queda comprobar el tacto en un iPad físico.
+
+El arreglo [`20449f2f`](https://github.com/victor-cordoba/rias-sailing/commit/20449f2f) pasó el chequeo de tipos, las 1.298 pruebas y la compilación. La huella `14ae46fb2ee2` corresponde a la rama de Patrón sobre la 0.46. La toma de nueve segundos es anterior a esta corrección. En ella el dedo permanece en el aro.
