@@ -19,7 +19,7 @@ El de Codex es el que le asignó el propietario. Los archivos de las dos primera
 | Equipo | Especialidad | Archivos |
 | --- | --- | --- |
 | Codex | Fotorrealismo, motor gráfico, océano, atmósfera, geografía, animaciones, materiales, cámara en primera persona y cinemáticas | `src/scene.ts`, `src/cameras.ts`, `src/atmosphere.ts`, `src/daylight.ts`, `src/storm.ts`, `src/sea*.ts`, `src/swell.ts`, `src/wake*.ts`, `src/bow-*.ts`, `src/terrain.ts`, `src/homes.ts`, `src/coast-*.ts`, `src/norte/`, zonas de costa, cascos, velas, `src/skipper.ts`, `src/crew-*.ts`, modelos y texturas de `public/` |
-| Navegación | Reglas de navegación, viento como fuerza, maniobras, regata, escuela, PER, cartas, guardado y previsión real | `src/per*.ts`, `src/carta*.ts`, `src/magnetic.ts`, `src/noche*.ts`, `src/lessons.ts`, `src/course.ts`, `src/lee.ts`, `src/regatta*.ts`, `src/right-of-way.ts`, `src/guide.ts`, `src/anchor.ts`, `src/night-watch.ts`, `src/berth.ts`, `src/engine.ts`, `src/mishaps.ts`, `src/faults.ts`, `src/saved.ts`, `src/logbook.ts`, `src/real-weather.ts`, `servidor/` |
+| Navegación | Reglas de navegación, viento como fuerza, maniobras, regata, escuela, PER, cartas, guardado y previsión real | `src/per*.ts`, `src/carta*.ts`, `src/magnetic.ts`, `src/noche*.ts`, `src/lessons.ts`, `src/course.ts`, `src/lee.ts`, `src/regatta*.ts`, `src/guide.ts`, `src/anchor.ts`, `src/night-watch.ts`, `src/berth.ts`, `src/engine.ts`, `src/mishaps.ts`, `src/faults.ts`, `src/saved.ts`, `src/logbook.ts`, `src/real-weather.ts`, `servidor/` |
 
 ### Archivos compartidos
 
