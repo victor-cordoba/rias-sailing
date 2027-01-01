@@ -41,6 +41,7 @@ import type {Hidden} from './ridge'
 import {dikeCangas,cangasHead,market,landing,shed,marketHillside} from './cangas.ts'
 import {abutment,marketDetails,promenadeDetails,streetBase} from './cangas-front.ts'
 import {buildSalgueiron,salgueironTone} from './cangas-salgueiron.ts'
+import {belowPromenade,dressCantil} from './cangas-cantil.ts'
 import {salgueironCoats,type Coating} from './cangas-salgueiron-acabado.ts'
 import {northArm,platform,approaches,rampSet,promenadeRow,plot} from './cangas-marina.ts'
 import {buildCangasQuay} from './cangas-quay.ts'
@@ -907,7 +908,9 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   const street=area(promenadeRow.x,promenadeRow.z,promenadeRow.angle)
   streetBase(street.put,height)
   const salgueironFinish=salgueironCoats()
+  const firstStone=batches.wall.length
   buildSalgueiron(area)
+  const cantil=new WeakSet(batches.wall.slice(firstStone).filter(belowPromenade))
   const tones=[0xf1e4cf,0xfff8e6,0xead3b7,0xd6e1dd,0xc0b8ad,0xe0c6b9,0xebb794]
   for(let i=0;i<34;i++){
     const home=plot(i,height)
@@ -1436,7 +1439,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       const m=part.matrix.elements
       const cell=kind==='fitting'||kind==='cleat'?180:kind==='balcony'?760:5000
       const sector=cells&&kind!=='cleat'?Math.floor(m[12]/cells)+','+Math.floor(m[14]/cells):districtName!=='Puerto'&&kind!=='cleat'?districtName:Math.floor((m[12]+2500)/cell)+','+Math.floor((m[14]+2700)/cell)
-      const key=sector+(part.floating?'/float':'')+(part.coat??'')
+      const key=sector+(part.floating?'/float':'')+(part.coat??'')+(kind==='wall'&&cantil.has(part)?'/cantil':'')
       if(!groups.has(key))groups.set(key,[])
       groups.get(key)!.push(part)
     }
@@ -1449,6 +1452,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       if(list[0].floating)floaters.push(mesh)
       if(list[0].coat)salgueironFinish(mesh,list[0].coat)
       mesh.name=districtName+' · '+kind
+      if(kind==='wall'&&cantil.has(list[0]))dressCantil(mesh,list,finish.level)
       list.forEach(({matrix,color:tint},i)=>{
         mesh.setMatrixAt(i,matrix)
         mesh.setColorAt(i,color.setHex(tint))

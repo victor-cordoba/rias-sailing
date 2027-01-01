@@ -96,3 +96,11 @@ El [mapa de cobertura de Vigo](../public/geodata/rias-ladera.webp) se genera a p
 [Cangas. Galiza-55](https://commons.wikimedia.org/wiki/File:Cangas._Galiza-55.jpg), Luis Miguel Bugallo Sánchez (Lmbuga), 12 de junio de 2013, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Imagen reducida. El detalle del muro se reproduce recortado con la misma licencia en [Las dos caídas](revisiones/cangas-salgueiron/desagues/). Ahí están también las ortofotos PNOA de 2014, 2017 y 2023 del Instituto de Estudos do Territorio y sus condiciones. La foto documenta una descarga histórica. La espuma y su movimiento se calculan en el juego.
 
 [Plastered Wall 03](https://polyhaven.com/a/plastered_wall_03), de Rob Tuytel, y [Corrugated Iron 02](https://polyhaven.com/a/corrugated_iron_02), de Sergej Majboroda y Jenelle van Heerden, [CC0](https://polyhaven.com/license). En `public/geodata/salgueiron-*.webp` se guardan cuatro mapas derivados, 63.470 bytes en total. [Tratamiento, escala y capturas](revisiones/cangas-salgueiron/acabado/). El [generador](../scripts/costa/cangas-salgueiron.mjs) conserva la huella de cada original.
+
+## Fábrica del muelle de Salgueirón
+
+[![Piedra húmeda, mortero rojizo y friso junto a la rampa de Salgueirón](revisiones/cangas-salgueiron/rampa/rampa-real.webp)](https://commons.wikimedia.org/wiki/File:Cangas._Galiza-55.jpg)
+
+*Recorte de la fotografía de Luis Miguel Bugallo Sánchez (Lmbuga), 12 de junio de 2013. [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). El cotejo de la [rampa](revisiones/cangas-salgueiron/rampa/) explica el punto de vista.*
+
+La textura del juego deriva de [Medieval Wall 02](https://polyhaven.com/a/medieval_wall_02) de Rob Tuytel, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Se reutilizan las dos fuentes de Monterreal para obtener [una copia de 512 × 512 con luminancia y dos componentes de la normal](../public/geodata/cangas-cantil.webp). Se puede verificar con `node scripts/qa/cangas-cantil-textura.mjs --check`. El mortero, la reparación y la humedad son interpretaciones locales. La fotografía del dique permanece aparte de las texturas de juego.
