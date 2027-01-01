@@ -725,3 +725,5 @@ Pruebas: 1.024 de Node, tipos y compilación, huella `53ff70ff72a7`.
 - **Ensayo nuevo**: `scripts/anchor.mjs` fondea obedeciendo los avisos.
 - **Arreglado en las pruebas**: `scripts/palanca/probar.mjs` no distinguía la palanca del velero de la de la lancha.
 - **Sin probar**: iPhone, iPad y fluidez.
+
+Publicada a las 16:27 UTC en `c94742aa`. `/version.json` da 0.43.0 y `53ff70ff72a7`. De los 1.216 archivos de `dist`, 1.213 se sirven iguales; los otros tres son los iconos que el servidor recomprime. En la web publicada, con WebGL y en móvil simulado, la tarjeta de la lona se destapa, se embarca en la lancha y «Volando» pasa de 300 nudos.
