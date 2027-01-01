@@ -77,6 +77,7 @@ Valen en local y en la web publicada. Un enlace con parámetros abre siempre lo 
 | --- | --- | --- |
 | `?barco=` | `j80`, `oceanis`, `ilca`, `cat16`, `lancha` | Ese barco. `lancha` es A Voadora, la escondida |
 | `?tripulante=` | `capitan`, `gabi`, `infiesta`, `patoso`, `nemo`, `gaspar` y los que añada [skipper.ts](../src/skipper.ts) | Ese patrón |
+| `?experiencia=rande` | | [Bajo Rande](JUGAR.md). Entra gobernando el Oceanis al atardecer, con la cámara en Rueda |
 | `?vista=` | `barco`, `aparejo`, `tripulante`, y las de costa: `vigo`, `lonja`, `rande`, `rodas`, `faro`, `baiona`, `pinta`, `monteferro`, `guixar`, `avenidas`, `samil`, `toralla`, `coruxo`… La lista entera está en [chart-sight.ts](../src/chart-sight.ts) | Una salida en pausa mirando a esa referencia. Una vista desconocida abre Vigo |
 | `?modo=` | `regata`, `vuelco`, `farina` | Regata, práctica de vuelco o Fariña Express |
 | `?trapecio=doble` | | El Cat 16 con los dos al trapecio |
@@ -98,6 +99,9 @@ Se combinan con `&`: `?barco=j80&vista=barco&calidad=cine`.
 
 | Para | Guion |
 | --- | --- |
+| Comprobación táctil de [Bajo Rande](pruebas/bajo-rande/) | `node scripts/qa/rande-juego.mjs` con `BASE=http://127.0.0.1:4173/` en la compilación o el servidor de desarrollo por defecto. Admite `SIZE=390x844`, `OUT`, `WEBGPU=1` y `LANCHA=1` para probar también los mandos de A Voadora |
+| WebGPU antes de publicar | Con la vista previa activa, `node scripts/qa/rande-entrega.mjs`. Acepta nombres sueltos como `noche gaspar san-simon`. Sin argumentos recorre 15 paradas y guarda los lienzos con `entrega.json`. Admite `BASE`, `OUT`, `SIZE` y `CHROME_PATH`. [Ejemplos y fotografías reales](pruebas/0.45.0/) |
+| Versión y ficheros servidos | Tras compilar, `node scripts/qa/entrega-web.mjs` lee el dominio público. Con `BASE=http://127.0.0.1:4173/` comprueba la vista previa. Se pueden añadir rutas del paquete sin red como argumentos, sin consulta de versión. Compara el contenido con `dist` y comprueba la versión al principio y al final |
 | Galería | `scripts/galeria/fotos.mjs`, `juego.mjs` e `indice.mjs`. Pasos en [PUBLICAR](PUBLICAR.md#galería) |
 | Amanecer, niebla y tormenta | `scripts/tiempo/video.mjs` saca los fotogramas de cada cielo con cámara libre; `WEBGPU=1` lo pasa con WebGPU. `TOMAS=archivo.json` da a `fotos.mjs` otra lista de tomas para pruebas. `CLOCK=41.8` empieza la toma en ese segundo del reloj, para caer en un rayo. `BANCO=1` echa encima el banco de niebla súbita (de 0 a 1) sobre ese cielo. `scripts/tiempo/sonido.mjs` calcula en un WAV el sonido del juego para esos mismos segundos, con sus truenos |
 | Astrolabio | `scripts/per/astrolabio.mjs` pasa las cinco pruebas con un alumno simulado (`DESDE=`, `SOLO=1`, `MEDIDAS=1`, `FALLOS=1`, `CAPTURAS=`, `WEBGPU=1`); `scripts/per/astrolabio-video.mjs carpeta leccion` graba una medida |
