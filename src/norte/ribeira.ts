@@ -182,7 +182,7 @@ function works(area:Area,height:Ground){
   for(const a of armour)stones(area,height,a)
   // The slipway of Corrubedo runs down into the harbour.
   const ramp=run([-28352,-36614],[-28240,-36573]),slip=area(ramp.x,ramp.z,ramp.angle+Math.PI/2)
-  slip.slope(0xb4b0a4,0,ramp.length/2,9,1.6,ramp.length,-1.4,2.9)
+  slip.slope(0xb4b0a4,0,ramp.length/2,9,1.6,ramp.length,2.9,-1.4)
   area(ramp.x,ramp.z,ramp.angle).solid(ramp.length/2,0,ramp.length,9)
   for(const s of sheds)shed(area,height,s)
   clubhouse(area,height)
@@ -348,9 +348,9 @@ function yacht(boat:Site,size:number,i:number){
 function boatyard(area:Area,height:Ground){
   const {x,z,angle,length}=run([-23822,-30962],[-23776,-30858]),site=area(x,z,angle+Math.PI/2)
   const top=Math.max(3,height(x,z))
-  site.slope(0xa29c8e,0,length/2,13,.7,length,-.9,top+.1)
+  site.slope(0xa29c8e,0,length/2,13,.7,length,top+.1,-.9)
   area(x,z,angle).solid(length/2,0,length,13)
-  for(const side of [-1,1])site.slope(0x59483d,side*1.7,length/2,.24,.2,length,-.3,top+.6)
+  for(const side of [-1,1])site.slope(0x59483d,side*1.7,length/2,.24,.2,length,top+.6,-.3)
   const u=34,y=top*(1-u/length)
   const q=site.at(0,u)
   const boat=area(q.x,q.z,angle+Math.PI/2)

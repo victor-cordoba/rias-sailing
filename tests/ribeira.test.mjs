@@ -10,7 +10,7 @@ const {height}=await sheetField(await buffer(norte.relief),await Promise.all(nor
 
 // The brushes of port.ts, keeping only what each one is given.
 function build(){
-  const solids=[],drawn=[]
+  const solids=[],drawn=[],ramps=[]
   const area=(x0,z0,a)=>{
     const c=Math.cos(a),s=Math.sin(a),at=(u,v)=>({x:x0+u*c+v*s,z:z0-u*s+v*c})
     const solid=(u,v,w,d)=>{
@@ -21,15 +21,15 @@ function build(){
       }
     }
     const put=(...p)=>drawn.push([x0,z0,a,...p])
-    return {put,solid,at,beam:(c,b,e,w)=>put(c,...b,...e,w),quay:(u,v,w,d,top)=>{solid(u,v,w,d);put(0,u,top,v,w,top,d)},slope:put}
+    return {put,solid,at,beam:(c,b,e,w)=>put(c,...b,...e,w),quay:(u,v,w,d,top)=>{solid(u,v,w,d);put(0,u,top,v,w,top,d)},slope:(c,u,v,w,t,run,h0,h1)=>{put(c,u,v,w,t,run,h0,h1);ramps.push({land:{...at(u,v-run/2),y:h0},sea:{...at(u,v+run/2),y:h1},run})}}
   }
   ribeira.works(area,height)
-  return {solids,drawn}
+  return {solids,drawn,ramps}
 }
-const {solids,drawn}=build()
+const {solids,drawn,ramps}=build()
 
 test('Ribeira · las dos pasadas hacen lo mismo y todo son números',()=>{
-  assert.deepEqual(build(),{solids,drawn})
+  assert.deepEqual(build(),{solids,drawn,ramps})
   assert.ok(drawn.flat().every(v=>typeof v==='string'||v===undefined||Number.isFinite(v)))
   assert.ok(solids.every(o=>o.radius>0))
 })
@@ -63,4 +63,13 @@ test('Ribeira · se entra navegando en los puertos, sin atravesar muelles',()=>{
     assert.ok(reach(from,to),name)
   // The mole closes the basin from the east: the way in is round its head.
   assert.ok(near.has(key(Math.round(-21363/cell),Math.round(-35060/cell))))
+})
+
+test('Ribeira · las rampas bajan de la tierra al mar',()=>{
+  const long=ramps.filter(r=>r.run>60)
+  assert.equal(long.length,4)
+  for(const {land,sea} of long){
+    assert.ok(land.y>2&&sea.y<0,land.y+' '+sea.y)
+    assert.ok(height(land.x,land.z)>0&&height(sea.x,sea.z)===0)
+  }
 })
