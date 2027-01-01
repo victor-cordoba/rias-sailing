@@ -28,7 +28,7 @@ export function moleGeometry(a:P,b:P,width:number,top:number,tip:number,deep=1.6
   for(let i=0;i<rows;i++){
     // The last rows close the tip, rounded by the sea.
     const t=Math.min(1,i/n),shrink=i>n?(i===n+1?.86:0):1,u=t*long+(i>n?(i===n+1?.28:.4):0),y1=top+(tip-top)*t*t
-    ring.forEach(([v,h],n)=>{
+    ring.forEach(([v,h])=>{
       const k=same(q=>q[0]===v&&q[1]===h),r=rnd(i*1.7+a[0],k*3.1+a[1])-.5,s=rnd(Math.floor(i/3)+a[1],k<8?1:2)-.5,y=h>0?y1*h+r*.04+(h>=.9?s*.06:0):h===-1?-deep:-.1
       const side=v*width*shrink+(Math.abs(v)>.4?(r*.07+s*.16)*shrink:0)
       pos.push(a[0]+dx*u-dz*side,y*(i===n+2&&h>0?.72:1),a[1]+dz*u+dx*side);st.push(u/2.4+r*.03,(v*width+(h<.9?h*y1:0))/2.4)
@@ -90,6 +90,9 @@ export function agaveGeometry(){
 
 export function calasVida(scene:T.Scene,height:Height,cove:ReturnType<typeof coveKit>,moored:ReturnType<typeof mooredFleet>,people:People,obstacles:Obstacle[]){
   const {pads,site,plain,lime,worn,grey,dark,clay,old,rubble}=cove,ground=(x:number,z:number)=>height(x,z)||0
+  // Walls of small stones, the same size on every face.
+  const tan=rubble.clone();tan.colorNode=(rubble.colorNode as ReturnType<typeof vec3>).mul(vec3(1.16,1,.82));tan.emissiveNode=(rubble.emissiveNode as ReturnType<typeof vec3>).mul(vec3(1.16,1,.82))
+  const courses=(w:number,h:number,d:number)=>{const g=new T.BoxGeometry(w,h,d),q=g.getAttribute('uv');for(let i=0;i<q.count;i++)q.setXY(i,q.getX(i)*(i<8?d:w)/3,q.getY(i)*h/3);return g}
   const post=(x:number,z:number,r:number)=>pads.push({x,z,r})
   {
     // Moles, apron and spur of Cala Salada.
@@ -124,22 +127,21 @@ export function calasVida(scene:T.Scene,height:Height,cove:ReturnType<typeof cov
     // Wall of the bank, with the doors of two stores.
     for(let i=1;i<terrace.length;i++){
       const [a,b]=terrace[i-1],[c,d]=terrace[i],long=Math.hypot(c-a,d-b),turn=Math.atan2(b-d,c-a)
-      k.add(new T.BoxGeometry(long+.25,4.1,.5),rubble,(a+c)/2,1.15,(b+d)/2,turn)
+      k.add(courses(long+.25,4.1,.5),tan,(a+c)/2,1.15,(b+d)/2,turn)
       k.add(new T.BoxGeometry(long+.3,.16,.75),worn,(a+c)/2,3.25,(b+d)/2,turn)
-      if(i<4)k.add(new T.BoxGeometry(2.2,1.9,.1),i===2?dark:old,(a+c)/2-.27*Math.sin(turn),1.9,(b+d)/2-.27*Math.cos(turn),turn)
+      if(i<4)k.add(new T.BoxGeometry(2.2,1.9,.1),old,(a+c)/2-.27*Math.sin(turn),1.9,(b+d)/2-.27*Math.cos(turn),turn)
     }
     group.add(k.done('Estacas y muro'));site(group,-9640,-9918,2600)
   }
   {
     // The pink house on its rock, the stone terrace of the garden, the deck.
     const k=kit(),rose=plain(0xd9828a,.92),faded=plain(0xdd9c9e,.94),boards=plain(0x9c8f80,.9),water=plain(0x55b4c4,.15),cream=plain(0xd9b58d,.95)
-    const tan=rubble.clone();tan.colorNode=(rubble.colorNode as ReturnType<typeof vec3>).mul(vec3(1.16,1,.82));tan.emissiveNode=(rubble.emissiveNode as ReturnType<typeof vec3>).mul(vec3(1.16,1,.82))
     const base=Math.max(...pink.south.map(([x,z])=>ground(x,z))),low=Math.min(...[...pink.south,...pink.garden,...pink.deck].map(([x,z])=>ground(x,z)))-1.5
     const g=Math.min(base,low+4.5),lip=(plan:readonly P[],y:number,m:T.Material)=>plan.forEach(([a,b],i)=>{const [c,d]=plan[(i+1)%plan.length],l=Math.hypot(c-a,d-b);k.add(new T.BoxGeometry(l+.3,.55,.3),m,(a+c)/2,y+.22,(b+d)/2,Math.atan2(b-d,c-a))})
     const part=(plan:readonly P[],top:number,m:T.Material,roof=faded)=>{k.prism(plan,low,top,m);k.prism(plan,top,top+.06,roof);lip(plan,top,m)}
     part(pink.south,g+5.6,rose);part(pink.middle,g+7.6,rose);part(pink.porch,g+7.9,rose,cream);part(pink.tower,g+9.6,rose)
     k.prism(pink.deck,low,g+5.4,rubble);k.prism(pink.deck,g+5.4,g+5.5,boards);k.prism(pink.pool,g+5.5,g+5.54,water)
-    k.prism(pink.garden,low,g+3.3,tan,5.5);lip(pink.garden,g+3.2,worn)
+    k.prism(pink.garden,low,g+3.3,tan,3.6);lip(pink.garden,g+3.2,worn)
     // Openings: a slit, a small square and a door on the face to the cove.
     const hole=(a:P,b:P,t:number,y:number,w:number,h:number)=>{const turn=Math.atan2(a[1]-b[1],b[0]-a[0]);k.add(new T.BoxGeometry(w,h,.5),dark,a[0]+(b[0]-a[0])*t,g+y,a[1]+(b[1]-a[1])*t,turn)}
     const [s0,s1,s2]=pink.south,[,,,m3]=pink.middle,m0=pink.middle[0]
@@ -175,7 +177,7 @@ export function calasVida(scene:T.Scene,height:Height,cove:ReturnType<typeof cov
     }
     for(const line of walls)for(let i=1;i<line.length;i++){
       const [a,b]=line[i-1],[c,d]=line[i],l=Math.hypot(c-a,d-b),n=Math.ceil(l/3.5)
-      for(let j=0;j<n;j++){const t=(j+.5)/n,x=a+(c-a)*t,z=b+(d-b)*t;k.add(new T.BoxGeometry(l/n+.2,2.9,.45),rubble,x,ground(x,z)+.35,z,Math.atan2(b-d,c-a))}
+      for(let j=0;j<n;j++){const t=(j+.5)/n,x=a+(c-a)*t,z=b+(d-b)*t;k.add(courses(l/n+.2,2.9,.45),rubble,x,ground(x,z)+.35,z,Math.atan2(b-d,c-a))}
     }
     site(k.done('Casetas y muros de Cala Gració'),-10390,-8000,2600)
   }
