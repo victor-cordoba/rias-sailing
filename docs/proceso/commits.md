@@ -2,9 +2,31 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 983 commits hasta el 1 de enero de 2027, con la 0.40.0 publicada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 993 commits hasta el 1 de enero de 2027, con la 0.41.0 publicada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 983 commits up to 1 January 2027, with 0.40.0 released, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 993 commits up to 1 January 2027, with 0.41.0 released, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+
+## La 0.41.0 · Version 0.41.0
+
+Los 10 commits de los mercantes y ferris, los montes del norte y los puertos más ligeros. Los dos primeros cierran la 0.40.0.
+
+The 10 commits behind the cargo ships and ferries, the northern hills and the lighter harbours. The first two wrap up 0.40.0.
+
+<details>
+<summary><strong>0.41.0</strong> · 10 commits · 01/01 06:16 → 01/01 08:54</summary>
+
+- `06:16` [`dcf5d91`](https://github.com/victor-cordoba/rias-sailing/commit/dcf5d91b79ca72b775980013ddd514283abd430a) ⚓ Completa el diario de commits y apunta las pruebas de la 0.40.0
+- `06:19` [`b5cfc33`](https://github.com/victor-cordoba/rias-sailing/commit/b5cfc33fc35993dc40127eee2fdafcc49dc0fd8b) ⚓ Apunta la publicación de la 0.40.0
+- `06:30` [`3527283`](https://github.com/victor-cordoba/rias-sailing/commit/352728329c93d6d06382a7862a5c2b33dc496093) ⚓ Comprime las fotos en la tarjeta gráfica, aligera lo lejano y despeja los prismáticos en horizontal
+- `06:37` [`cea8895`](https://github.com/victor-cordoba/rias-sailing/commit/cea88956e73fad8faea26c992617dbb6a20e9b65) ⚓ Montes del norte con bosque, islas con su color y espuma natural en los diques
+- `06:37` [`a6e94d0`](https://github.com/victor-cordoba/rias-sailing/commit/a6e94d058ac2ce3c93d44df86ad17a16ae5ca626) ⚓ Pone modelos reales en mercantes, ferris rápidos, yate grande y barcas varadas
+- `07:06` [`6b6ec17`](https://github.com/victor-cordoba/rias-sailing/commit/6b6ec1764a858210e0e17dbd0077ed7f02f0fe5f) ⚓ Une w18f81 para la 0.41.0
+- `07:06` [`05d52f1`](https://github.com/victor-cordoba/rias-sailing/commit/05d52f17359fa8ad0cd4419fa786f43e4a435da8) ⚓ Une u2qpey para la 0.41.0
+- `07:06` [`17decb5`](https://github.com/victor-cordoba/rias-sailing/commit/17decb517452007f25c829414f891f6ca078ad5f) ⚓ Une huvg3l para la 0.41.0
+- `07:13` [`9808200`](https://github.com/victor-cordoba/rias-sailing/commit/980820019e1f93dfc7e3f7f25732e4000394ddef) ⚓ Numera la 0.41.0 y pone al día localizaciones, README y «Cómo se hizo»
+- `08:54` [`7e3da27`](https://github.com/victor-cordoba/rias-sailing/commit/7e3da27f77df1d17191e93da38315445f59cf50f) ⚓ Arregla las grúas lejanas con WebGPU: los puntos pasan a decimales
+
+</details>
 
 ## La 0.40.0 · Version 0.40.0
 

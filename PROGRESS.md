@@ -647,3 +647,36 @@ Pruebas: 935 de Node, tipos y compilación, huella `b6fa4f5ef9a1` antes de cambi
 Antes de publicar se pasaron sobre la compilación final, huella `51aa7f05241b`, las 935 de Node y el resto de las suites con WebGL: mandos, tableta, travesía, flota, rescate, tripulación, inicio y cámaras. `crossing.mjs` se para en la línea 65, como en las versiones anteriores; sin esa línea pasa entera. Con WebGPU por software: los cuatro barcos, regata, vuelco, Fariña, Gaspar, Vigo, Baiona, tripulación e inicio, sin errores. Sin probar: iPhone, iPad y fluidez.
 
 Publicada a las 06:18 UTC en `dcf5d91`. `/version.json` da 0.40.0 y `51aa7f05241b`. De los 1.201 archivos de `dist`, 1.198 se sirven iguales; los otros tres son los iconos que el servidor recomprime. En la web publicada, con WebGL y en móvil simulado, abren los mapas de Ibiza y de Cap de Creus.
+
+### 1 de enero de 2027 · 0.41.0 · Mercantes y ferris de verdad, montes con su verde y puertos más ligeros
+
+Preparada en `leon/project-thread-cqnp8z` sobre la 0.40.0 publicada (`main` en `b5cfc33`, huella `51aa7f05241b`), que es la versión a la que se vuelve. Une:
+
+- **Mercantes, ferris, yate grande y barcas varadas** (`leon/project-thread-w18f81`, `a6e94d0`).
+- **Montes, islas y diques de Galicia** (`leon/project-thread-u2qpey`, `cea8895`).
+- **Puertos más ligeros y prismáticos en horizontal** (`leon/project-thread-huvg3l`, `3527283`).
+
+No chocó ningún archivo. Los modelos nuevos se comprimen solos, porque pasan por `model()`.
+
+Memoria de texturas y triángulos de la peor vista, con el mismo medidor y el mismo recorrido en las dos versiones (WebGL por software, 390×844, ocho rumbos; los puertos de cada mapa, uno detrás de otro). Son medidas de contenedor, no de fluidez:
+
+| Sitio | Texturas 0.40.0 | Texturas 0.41.0 | Triángulos 0.40.0 | Triángulos 0.41.0 |
+| --- | ---: | ---: | ---: | ---: |
+| Vigo, Náutico | 402 MB | 248 MB | 885.000 | 703.000 |
+| Sanxenxo | 468 MB | 275 MB | 886.000 | 893.000 |
+| Marín | 482 MB | 280 MB | 596.000 | 646.000 |
+| Portosín | 484 MB | 281 MB | 681.000 | 691.000 |
+| Sant Antoni | 447 MB | 265 MB | 910.000 | 768.000 |
+| Puerto de Ibiza | 491 MB | 277 MB | 785.000 | 785.000 |
+| Barbaria | 476 MB | 279 MB | 532.000 | 532.000 |
+
+Marín y Portosín llevan más triángulos por el bosque nuevo. El trabajo del procesador por fotograma queda casi igual, entre 9 y 14 ms en el contenedor.
+
+**Un fallo que solo salía con WebGPU.** Las grúas lejanas de Guixar dejaban cada vértice en 6 bytes. WebGL lo acepta; WebGPU rechaza el objeto y anula el fotograma entero, que en un iPhone se habría visto congelado. Ahora los puntos pasan a decimales (`faceted()` en `src/port-models.ts`, con prueba en `tests/lejos.test.mjs`).
+
+Pruebas: 941 de Node, tipos y compilación, huella `906e6757d5f2`.
+
+- **WebGL, antes de ese arreglo** (huella `05fe723618cc`): mandos en móvil, escritorio y apaisado, tableta, islas, travesía, flota, rescate, tripulación, inicio, carta de salida, cámaras y cambio de mapa. `crossing.mjs` pasa entera por primera vez desde la 0.37.0. `tableta` se pasó en dos tandas porque no cabía en su límite de 25 minutos, y la flota se repitió con esperas de 120 s: con las de 30 se agotó al abrir Fariña por segunda vez.
+- **WebGL, después del arreglo**: travesía, `crossing.mjs` y las vistas de Guixar y Marín.
+- **WebGPU por software**: los cuatro barcos, regata, vuelco, Fariña, Gaspar, Vigo, Baiona, inicio, el cambio de mapa, Guixar de día y de noche, Marín, Combarro, Ons, Porto do Son, Ibiza, la Savina y Portlligat. El selector de tripulación pasa con esperas de 400 s; con las de 90 se agotan, y a la 0.40.0 le ocurre lo mismo en esta máquina.
+- **Sin probar**: iPhone, iPad y fluidez.
