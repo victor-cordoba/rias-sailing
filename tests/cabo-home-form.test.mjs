@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {readFile} from 'node:fs/promises'
-import {Mesh,Raycaster,Vector3} from 'three/webgpu'
+import {Mesh,Raycaster,Scene,Vector3} from 'three/webgpu'
+import {caboHomeScene} from '../src/cabo-home.ts'
 import {caboHomeForm} from '../src/cabo-home-form.ts'
 import {caboHome as site,homePoint} from '../src/cabo-home-site.ts'
-import {riaBeacons} from '../src/beacons.ts'
+import {vistas} from '../scripts/qa/cabo-home-vistas.mjs'
+import {riaBeacons,shining} from '../src/beacons.ts'
 import {coastField} from '../src/height-field.ts'
 
 const load=name=>readFile(new URL('../src/'+name+'.b64',import.meta.url),'utf8')
@@ -107,5 +109,36 @@ test('Cabo Home · superficies orientadas, formatos alineados y un lote por dist
       assert.ok(b.lengthSq()>1e-16,'Triángulo nulo '+i/3)
       assert.ok(b.dot(n.fromBufferAttribute(r,j))>0,'Normal invertida '+i/3)
     }
+  }
+})
+
+test('Cabo Home · una torre visible en la enfilación aunque Rodas quede fuera de alcance',()=>{
+  const scene=new Scene(),move=caboHomeScene(scene,height)
+  const visible=()=>scene.children.filter(o=>o.visible)
+  move(0,0)
+  assert.equal(scene.children.length,0,'sin mallas en Vigo')
+  const [x,,z]=vistas['home-eje'].ojo
+  assert.ok(Math.hypot(x+14300,z-2400)>4700)
+  move(x,z)
+  const [outline]=visible()
+  assert.equal(outline.geometry.index.count,far.index.count)
+  for(const distance of [1450,645,623]){move(site.x+distance,site.z);assert.deepEqual(visible(),[outline])}
+  move(site.x+600,site.z)
+  const [gallery]=visible()
+  assert.equal(gallery.geometry.index.count,near.index.count)
+  for(const distance of [120,640,705]){move(site.x+distance,site.z);assert.deepEqual(visible(),[gallery])}
+  for(const distance of [733,1420,3900]){move(site.x+distance,site.z);assert.deepEqual(visible(),[outline])}
+  move(0,0)
+  assert.equal(visible().length,0)
+  move(x,z)
+  assert.equal(scene.children.length,2)
+  assert.deepEqual(visible(),[outline])
+})
+
+test('Cabo Home · los tres instantes nocturnos del visor respetan el ritmo existente de cada foco',()=>{
+  const pair=['04760','04761'].map(code=>riaBeacons.find(light=>light.code===code))
+  for(const [shot,expected] of [['home-eje',[true,true]],['home-subrido',[false,true]],['home-oscuro',[false,false]]]){
+    const seen=pair.map(b=>shining(b.rhythm,vistas[shot].segundos)>.5)
+    assert.deepEqual(seen,expected,shot)
   }
 })
