@@ -131,6 +131,7 @@ export const creus:Far={
     {name:'montjoi',x:-4928,z:3488,w:1088,d:1056,beach:true},{name:'joncols',x:-2752,z:3392,w:1024,d:896,beach:true},
     {name:'grifeu',x:-10784,z:-10912,w:448,d:608,beach:true,hill:true},{name:'castellar',x:-10016,z:-9856,w:256,d:256},
     {name:'colera',x:-10720,z:-13760,w:800,d:704,beach:true,hill:true},{name:'portbou',x:-10304,z:-16224,w:768,d:704,beach:true,hill:true},
+    {name:'cerbere',x:-9888,z:-17664,w:352,d:384,beach:true,hill:true},
     // Limestone of the Montgrí: pale cliffs, ochre where they broke.
     {name:'castell',x:-7584,z:22016,w:1152,d:1728,small:true,stone:{pale:[.44,.385,.30],warm:[.37,.25,.155]}},
     {name:'barra',x:-6752,z:24192,w:928,d:1664,small:true,stone:{pale:[.44,.385,.30],warm:[.37,.25,.155]}},
