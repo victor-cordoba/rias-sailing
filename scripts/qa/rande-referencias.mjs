@@ -13,6 +13,7 @@ const {COTO,INMERSION,WEBGPU,CHROME_PATH='/usr/bin/chromium',CALIDAD='2',PINTADA
 const points=new URL(COTO==='1'?'rande-cargadero-vistas.json':'../../docs/pruebas/bajo-rande/puntos.json',import.meta.url)
 const shots=JSON.parse(await readFile(points,'utf8'))
 if(process.env.MONTERREAL==='1')Object.assign(shots,(await import('./rande-monterreal.mjs')).vistas)
+if(process.env.SALGUEIRON==='1')Object.assign(shots,(await import('./cangas-salgueiron.mjs')).vistas)
 if(INMERSION==='1'){
   assert.notEqual(COTO,'1')
   const {sumergida:under}=shots
