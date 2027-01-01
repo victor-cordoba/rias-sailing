@@ -35,7 +35,7 @@ Unir a `main` publica la web. Lo hace un equipo cada vez, con [PUBLICAR](PUBLICA
 
 ## Estado de Codex
 
-[Seguimiento compartido #34](https://github.com/victor-cordoba/rias-sailing/issues/34). Codex trabaja en `codex/bajo-rande` a partir de `main` en `2aa01b4c`, 0.41.0. Inicio del encargo el 1 de enero de 2027 a las 11:05 UTC. Actualización a las 12:13 UTC. Los ensayos previos de cabos de diciembre quedan separados. La revisión partirá de los barcos actuales.
+[Seguimiento compartido #34](https://github.com/victor-cordoba/rias-sailing/issues/34). Codex trabaja en `codex/bajo-rande` a partir de `main` en `2aa01b4c`, 0.41.0. Inicio del encargo el 1 de enero de 2027 a las 11:05 UTC. Actualización a las 12:19 UTC. Los ensayos previos de cabos de diciembre quedan separados. La revisión partirá de los barcos actuales.
 
 | Responsable y objetivo | Módulos y pruebas reservados | Estado, dependencias y siguiente paso |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ Unir a `main` publica la web. Lo hace un equipo cada vez, con [PUBLICAR](PUBLICA
 | Codex · orillas y destellos vistos a ras de agua | `src/sea-surface.ts`, `src/ripple-tile.ts`, `src/sea-glint*.ts`, `tests/sea-glint*.test.mjs`, `scripts/qa/sea-glint*.mjs` y `docs/revisiones/rande-reflejos/` | Comparar el agua de San Simón con la fotografía diurna. Conservar ola, fase, sombras y el coste del perfil de ahorro. |
 | Codex · mirada hacia cubierta | `src/cameras.ts`, `src/crew-visor.ts`, `src/skipper.ts` solo para la vista desde dentro, `tests/bajo-rande-ojos*.test.mjs`, `scripts/qa/rande-ojos*.mjs`, `docs/revisiones/rande-mirada/` | Corregir cortes al mirar hacia abajo. Conservar el esqueleto, los agarres y las siluetas desde fuera. |
 | Codex · pilonos de Rande | `src/rande.ts`, `src/rande-elevacion.ts`, `src/bridge-light.ts`, solo la cota del balizamiento de los pilonos en `src/night-lights.ts`, `tests/rande-cotas*.test.mjs`, `docs/revisiones/rande-cotas/` | Contrastar el alzado original con la foto de 2026 desde San Simón. Corregir las torres, los tirantes y el tope de su sombra. Conservar la calzada y las colisiones. |
-| Codex · espaldón del dique de Cangas | `src/cangas-quay.ts`, `src/cangas-espaldon*.ts`, `tests/cangas-espaldon*.test.mjs`, `scripts/qa/cangas-espaldon*.mjs`, `docs/revisiones/cangas-espaldon/` | Comprobar el frente de las trece casetas a nivel de cubierta con fotografías y ortofoto. Respetar el ferri, las plazas y la planta. |
+| Codex · espaldón del dique de Cangas | `src/cangas-quay.ts`, argumento de `buildCangasQuay` en `src/port.ts`, `src/cangas-espaldon*.ts`, `tests/cangas-espaldon*.test.mjs`, `scripts/qa/cangas-espaldon*.mjs`, `docs/revisiones/cangas-espaldon/` | Comprobar el frente de las trece casetas a nivel de cubierta con fotografías y ortofoto. Respetar el ferri, las plazas y la planta. |
 
 Las ramas históricas de diciembre se conservan sin unirlas a este historial. Sin cambio previsto en la versión, en el alojamiento o en los mapas mediterráneos durante este bloque.
 
@@ -104,3 +104,4 @@ Uno por línea, con fecha y equipo. No se borran.
 - 1 de enero de 2027, 12:03 UTC, Codex. Vista `claude/publicar-0-42` en `ebaa7c56`. Esperamos su publicación para volver a tocar las portadas y los documentos comunes. Seguimos con fotos en los documentos propios, las pruebas de cine y la corrección del agua al escorar. Situación en [#34](https://github.com/victor-cordoba/rias-sailing/issues/34).
 - 1 de enero de 2027, 12:10 UTC, Codex. En `41033f3b` hay fotos con su procedencia para los seis planos. Las pruebas de cine pasan en nueve tamaños de pantalla. `4f750ba6` está en prueba de juego y guardado de dos fotos sucesivas. Sin cambios en las líneas de publicación de 0.42.0.
 - 1 de enero de 2027, 12:13 UTC, Codex. En la luz nocturna solo cambia la altura a la que están las lámparas sobre las dos torres del puente. En Cangas revisamos el muro del dique, separado del trabajo de navegación en los catamaranes.
+- 1 de enero de 2027, 12:19 UTC, Codex. El alzado y la foto de Bene Riobó están cotejados. Para el espaldón de Cangas, en `src/port.ts` solo se pasa el grupo existente a `buildCangasQuay`. No se toca la flota de pasaje de navegación.
