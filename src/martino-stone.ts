@@ -100,7 +100,9 @@ export function scannedRocks(){
   return library
 }
 
-export type Stone={x:number,y:number,z:number,r:number,yaw:number,tilt:number,roll:number,kind:number,tone:number}
+export type Stone={x:number,y:number,z:number,r:number,yaw:number,tilt:number,roll:number,kind:number,tone:number,
+  /** Linear colour of its coast, where the grey of the scans does not fit. */
+  tint?:[number,number,number]}
 export const jetty={x:-14419,z:4800,angle:.36,length:11}
 export function martinoRocks(f:MartinoField,pieces:T.BufferGeometry[]){
   let seed=4711

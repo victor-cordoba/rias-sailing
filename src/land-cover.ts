@@ -65,5 +65,5 @@ export function landCover(photo:typeof materialColor.rgb,wall?:Scalar){
   // Never let it turn away from the eye: that leaves a white rim at sunset.
   const bent=normalView.add(cameraViewMatrix.mul(vec4(push,0)).xyz).normalize()
   const normal=bent.add(positionViewDirection.mul(bent.dot(positionViewDirection).oneMinus().sub(.85).max(0))).normalize()
-  return {colour,normal}
+  return {colour,normal,push}
 }

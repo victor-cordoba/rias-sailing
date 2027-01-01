@@ -1,8 +1,8 @@
 import * as T from 'three/webgpu'
-import {attribute,cameraViewMatrix,materialColor,max,mix,normalLocal,normalView,positionLocal,positionView,positionViewDirection,smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
+import {attribute,materialColor,max,mix,normalLocal,positionLocal,smoothstep,texture,uniform,vec2,vec3} from 'three/tsl'
 import {decode,type Grid} from './height-field.ts'
 import {landTile} from './land-cover.ts'
-import {photoTile} from './martino-land.ts'
+import {bentNormal,rockFace} from './rock-face.ts'
 import {skyShare} from './daylight.ts'
 import {stamped} from './assets.ts'
 import {geodata,type Far} from './world.ts'
@@ -113,8 +113,8 @@ const datum=uniform(0)
 function limestone(map:T.Texture,place:FinePlace,sky:T.Color){
   const m=new T.MeshStandardNodeMaterial({map,roughness:.96})
   const q=positionLocal,n=normalLocal,photo=materialColor.rgb
-  const light=photo.dot(vec3(.3,.6,.1)),away=positionView.length()
-  const roca=landTile('roca'),monte=landTile('monte'),slabs=photoTile('granito')
+  const light=photo.dot(vec3(.3,.6,.1))
+  const roca=landTile('roca'),monte=landTile('monte')
   const side=smoothstep(.35,.65,n.x.abs().div(n.x.abs().add(n.z.abs()).add(.001))),flat=smoothstep(.62,.86,n.y)
   type Coordinate=typeof q.x
   const wall=(map:T.Texture,size:number,tall:number,lean=0)=>{
@@ -123,26 +123,13 @@ function limestone(map:T.Texture,place:FinePlace,sky:T.Color){
     return mix(at(q.x),at(q.z),side)
   }
   const ground=(map:T.Texture,size:number)=>texture(map,vec2(q.x.mul(.8).add(q.z.mul(.6)),q.z.mul(.8).sub(q.x.mul(.6))).div(size))
-  // Flutes run down the walls: the same scan, stretched upright.
-  const flutes=wall(roca,34,120,.06).b,joints=mix(wall(roca,17,21,.3),ground(roca,19),flat).b,chips=mix(wall(roca,8.3,7.4,-.4),ground(roca,8.9),flat).b,broad=mix(wall(roca,190,240,-.2),ground(roca,170),flat).b
-  const scan=mix(wall(slabs,7.5,9),ground(slabs,7.5),flat).rgb.dot(vec3(.33)).mul(4.2).add(.28)
-  const grain=mix(1,scan,smoothstep(950,120,away))
+  const broad=mix(wall(roca,190,240,-.2),ground(roca,170),flat).b
   const steep=smoothstep(.84,.50,n.y)
-  const stain=smoothstep(.34,.66,broad.add(flutes.sub(.5).mul(.5)))
-  // Small scans repeat in rows when seen from far: larger ones take over.
-  const blocks=mix(wall(roca,71,83,.55),ground(roca,67),flat).b,by=smoothstep(350,1500,away)
-  const jointed=mix(joints,joints.mul(.35).add(blocks.mul(.65)),by),chipped=mix(chips,chips.mul(.2).add(.336),by)
-  const rock=mix(vec3(...place.pale),vec3(...place.warm),stain)
-    .mul(flutes.mul(.8).add(.72).mul(steep).add(steep.oneMinus()))
-    .mul(jointed.mul(1.6).add(.20)).mul(chipped.mul(1.3).add(.46)).mul(smoothstep(.31,.18,jointed.min(chipped.add(.03))).mul(.45).oneMinus()).mul(grain)
-  // Relief of the same scans as a tilt of the normal, fading far away.
-  const bump=(t:ReturnType<typeof wall>,f:ReturnType<typeof ground>)=>{
-    const a=t.rg.mul(2).sub(1),b=f.rg.mul(2).sub(1)
-    return mix(vec3(a.x.mul(side.oneMinus()),a.y.negate(),a.x.mul(side)),vec3(b.x,0,b.y),flat)
-  }
-  const push=bump(wall(roca,34,120,.06),ground(roca,34)).mul(.55).add(bump(wall(roca,17,21,.3),ground(roca,19)).mul(smoothstep(2600,500,away)).mul(.5))
-  const bent=normalView.add(cameraViewMatrix.mul(vec4(push,0)).xyz).normalize()
-  m.normalNode=bent.add(positionViewDirection.mul(bent.dot(positionViewDirection).oneMinus().sub(.85).max(0))).normalize()
+  // Blocks and joints of a photographed limestone wall, never flutes.
+  const {tint,bend,mass,blotch}=place.sand?rockFace('esquisto',{broad:17,fine:4.6,dip:.03}):rockFace('caliza',{broad:42,fine:8.5,dip:.24})
+  const stain=smoothstep(.36,.66,broad.mul(.5).add(blotch.mul(.5)).add(mass.sub(.5).mul(.4)))
+  const rock=mix(vec3(...place.pale),vec3(...place.warm),stain).mul(tint).mul(.86)
+  m.normalNode=bentNormal(bend)
   // The photograph knows the gentle ground: its light and where scrub grows.
   // On a wall it is a smear or a shadow, so scrub follows the ledges.
   const tuft=mix(wall(monte,46,46),ground(monte,46),flat).b,small=mix(wall(monte,15,15),ground(monte,15),flat).b

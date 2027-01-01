@@ -5,7 +5,8 @@ import {cragMeshes} from './far-crags.ts'
 import {drawFine,loadFine} from './far-fine.ts'
 import {dredge} from './formentera-site.ts'
 import {landCover,landTile} from './land-cover.ts'
-import {graniteColour,heathColour} from './martino-land.ts'
+import {bentNormal,rockFace} from './rock-face.ts'
+import {heathColour} from './martino-land.ts'
 import {reliefShade} from './relief.ts'
 import {ridgeScreen} from './ridge.ts'
 import {stamped} from './assets.ts'
@@ -56,7 +57,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   const relieved=texture(shade,vec2(positionLocal.x.sub(x0).div(step).add(.5).div(width),positionLocal.z.sub(z0).div(step).add(.5).div(rows))).r
   const gain=mix(1,relieved,smoothstep(520,1380,positionView.length()))
   // Schist in Creus, pale limestone in Ibiza, both bare at the waterline.
-  const bare=far.id==='creus'?vec3(.235,.20,.163):vec3(.55,.475,.37)
+  const bare=far.id==='creus'?vec3(.235,.20,.163):vec3(.41,.335,.24)
   function ground(map:T.Texture){
     const m=new T.MeshStandardNodeMaterial({map,roughness:1}),q=positionLocal
     const photo=materialColor.rgb,cover=landCover(photo),light=photo.dot(vec3(.3,.6,.1))
@@ -68,26 +69,32 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     const foot=smoothstep(3.5,9,q.y.add(ragged)).oneMinus().mul(smoothstep(.004,.03,rise)).mul(green.mul(.6).oneMinus())
     // Hardly any tide: a narrow dark belt of weed at the very edge.
     const damp=smoothstep(.05,.75,q.y.sub(datum).add(ragged.mul(.07))).oneMinus()
-    const stone=bare.mul(broad.mul(.9).add(.45)).mul(fine.mul(1.05).add(.42)).mul(mix(vec3(1),vec3(.40,.39,.33),damp))
+    const wet=mix(vec3(1),vec3(.40,.39,.33),damp)
+    const stone=bare.mul(broad.mul(.9).add(.45)).mul(fine.mul(1.05).add(.42)).mul(wet)
     const grain=fine.mul(.16).add(.92)
     const beach=mix(vec3(.80,.74,.62),vec3(.55,.49,.38),damp).mul(grain)
     // Flown at noon, the photograph is paler than the hills seen from a boat.
     const deep=mix(vec3(light),cover.colour,.92).max(.004).mul(mix(.66,.90,smoothstep(.25,.6,light)))
     // Close by, the photograph only says what grows where: scrub and bare
     // rock come from scans, tinted to the stone of each coast.
-    const scan=graniteColour(false).colour.dot(vec3(.33)).mul(far.id==='creus'?vec3(.98,.84,.68):vec3(1.95,1.68,1.30))
+    // Creus is dark foliated schist. The low coasts of Ibiza and Formentera
+    // are flat beds of marès, grey on top and orange where they break.
+    const creus=far.id==='creus',face=rockFace('esquisto',creus?{broad:23,fine:5.2,dip:.62,lean:true}:{broad:17,fine:4.6,dip:.03,lean:true})
+    const rusty=smoothstep(.50,.72,face.blotch.add(face.mass.sub(.5).mul(.5)))
+    const south=smoothstep(7500,10500,q.z),buff=mix(vec3(.325,.265,.190),vec3(.36,.195,.085),south.mul(.6).add(.2).mul(smoothstep(.02,.16,rise)).add(rusty.mul(.35)).min(1))
+    const scan=(creus?mix(vec3(.155,.128,.102),vec3(.30,.19,.10),rusty.mul(.6)):buff).mul(face.tint)
     const steep=smoothstep(.05,.20,rise.add(ragged.mul(.02)))
     const wild=max(green,steep).max(smoothstep(.22,.10,light))
     const scrub=heathColour().mul(far.id==='creus'?vec3(1.05,1.12,.86):vec3(1.0,1.16,.80))
     const nearby=smoothstep(1500,260,positionView.length()).mul(wild)
-    const living=mix(scrub,scan,steep.max(smoothstep(.25,.38,light).mul(.7)).mul(green.mul(.45).oneMinus()))
+    const showing=steep.max(smoothstep(.25,.38,light).mul(.7)).mul(green.mul(.45).oneMinus()),living=mix(scrub,scan,showing)
     // Roads and roofs smear on steep ground; joints of the rock hide it.
     const close=smoothstep(.5,2.2,fwidth(q.x).add(fwidth(q.z))).oneMinus()
     const textured=deep.mul(mix(1,fine.mul(.5).add(.75),close.mul(green.oneMinus())))
-    const wet=mix(vec3(1),vec3(.40,.39,.33),damp)
-    const body=mix(mix(textured,living,nearby.mul(.82)),mix(stone,scan.mul(wet),smoothstep(900,200,positionView.length())),foot)
+    const body=mix(mix(textured,living,nearby.mul(.82)),mix(stone,scan.mul(wet),smoothstep(1500,350,positionView.length())),foot)
+    const rocky=showing.mul(nearby).max(foot).mul(sand.oneMinus())
     m.colorNode=mix(body,beach,sand).mul(gain)
-    m.normalNode=cover.normal
+    m.normalNode=bentNormal(cover.push.mul(rocky.mul(.8).oneMinus()).add(face.bend.mul(rocky)))
     m.roughnessNode=damp.mul(foot).mul(.5).oneMinus()
     return m
   }

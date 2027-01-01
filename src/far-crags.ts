@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
-import {fwidth,materialColor,max,mix,normalLocal,positionLocal,positionView,smoothstep,texture,vec2,vec3} from 'three/tsl'
-import {landCover,landTile} from './land-cover.ts'
-import {graniteColour} from './martino-land.ts'
+import {fwidth,materialColor,max,mix,normalLocal,positionLocal,smoothstep,texture,vec3} from 'three/tsl'
+import {landTile} from './land-cover.ts'
+import {bentNormal,rockFace} from './rock-face.ts'
 import {stamped} from './assets.ts'
 import {geodata} from './world.ts'
 import type {Grid} from './height-field.ts'
@@ -14,37 +14,36 @@ const side=128
 
 function rock(map:T.Texture,built:boolean,datum:ReturnType<typeof import('three/tsl')['uniform']>){
   const m=new T.MeshStandardNodeMaterial({map,roughness:1}),q=positionLocal
-  const photo=materialColor.rgb,cover=landCover(photo),light=photo.dot(vec3(.3,.6,.1))
-  const broad=texture(landTile('roca'),q.xz.div(61)).b,fine=texture(landTile('roca'),q.xz.div(13)).b
-  const rise=normalLocal.y.oneMinus(),distance=positionView.length()
+  const photo=materialColor.rgb,light=photo.dot(vec3(.3,.6,.1))
+  const rise=normalLocal.y.oneMinus()
   const green=smoothstep(-.004,.022,photo.g.sub(max(photo.r,photo.b)))
   // The same tone as the hills around (far-land.ts), with a little more
   // contrast between the dark schist and the pale veins of pegmatite.
   const tone=mix(vec3(light),photo,.84).mul(vec3(.98,1.0,.94)).max(.004).mul(mix(.60,1.02,smoothstep(.16,.52,light)))
-  // Cracks from a scan of real rock, only where a pixel can show them.
-  const scan=graniteColour(false).colour.dot(vec3(.33)).mul(4.6).clamp(.35,1.9)
-  const close=smoothstep(1100,160,distance).mul(green.mul(.55).oneMinus())
-  // Right under the cliff the photograph is a blur: foliated schist, in two
-  // upright projections leaning with the strata, takes over.
-  const side=smoothstep(.35,.65,normalLocal.x.abs().div(normalLocal.x.abs().add(normalLocal.z.abs()).add(.001)))
-  const leaf=(size:number)=>mix(texture(landTile('roca'),vec2(q.x.add(q.y.mul(.7)),q.y.mul(1.9)).div(size)),texture(landTile('roca'),vec2(q.z.sub(q.y.mul(.7)),q.y.mul(1.9)).div(size)),side).b
-  const beds=smoothstep(.22,.74,leaf(9)).mul(.95).add(.5).mul(smoothstep(.2,.75,leaf(2.7)).mul(.85).add(.55))
-  const under=smoothstep(330,60,distance).mul(smoothstep(.05,.22,rise))
-  const joints=fine.mul(.9).add(.55).mul(broad.mul(.5).add(.75))
-  const sharp=smoothstep(.5,2.2,fwidth(q.x).add(fwidth(q.z))).oneMinus()
-  const stone=tone.mul(mix(1,scan,close.mul(.62))).mul(mix(1,joints,sharp.mul(.6))).mul(mix(1,beds,under.mul(.85)))
-  // Faces are seen from the boat, not from the plane: warmer and darker.
-  const face=mix(vec3(1),vec3(.80,.755,.70),smoothstep(.12,.45,rise).mul(green.oneMinus()))
   // Quays and streets of a harbour keep their flat photograph.
   if(built){
+    const fine=texture(landTile('roca'),q.xz.div(13)).b,sharp=smoothstep(.5,2.2,fwidth(q.x).add(fwidth(q.z))).oneMinus()
     m.colorNode=tone.mul(mix(1,fine.mul(.3).add(.85),sharp))
     return m
   }
-  const edge=broad.sub(.5).mul(.9)
+  // Foliated schist, photographed: thin beds that dip with the cape.
+  const {tint,bend,mass,blotch}=rockFace('esquisto',{broad:23,fine:5.2,dip:.62})
+  const bare=green.mul(.7).oneMinus()
+  // From above the photograph sees heath and light; the faces seen from the
+  // boat are blackish brown, rusty in patches and pale along the veins.
+  const face=smoothstep(.05,.34,rise).mul(bare)
+  const schist=mix(vec3(.088,.076,.068),vec3(.165,.132,.100),smoothstep(.34,.62,mass))
+  const rust=smoothstep(.56,.74,blotch.add(mass.sub(.5).mul(.5)))
+  const vein=smoothstep(.34,.56,light)
+  const wall=mix(mix(schist,vec3(.33,.185,.085),rust.mul(.62)),vec3(.37,.31,.235),vein.mul(.7))
+  // At its foot the photograph is a violet smear of surf.
+  const low=smoothstep(11,4,q.y).mul(smoothstep(.015,.08,rise))
+  const stone=mix(tone,wall,face.mul(.82).max(low)).mul(mix(vec3(1),tint,bare))
+  const edge=blotch.sub(.5).mul(.9)
   const splash=smoothstep(.5,2.6,q.y.sub(datum).add(edge)).oneMinus()
   const damp=smoothstep(.05,.7,q.y.sub(datum).add(edge.mul(.4))).oneMinus()
-  m.colorNode=stone.mul(face).mul(mix(vec3(1),vec3(.66,.63,.58),splash)).mul(mix(vec3(1),vec3(.48,.46,.38),damp))
-  m.normalNode=cover.normal
+  m.colorNode=stone.mul(mix(vec3(1),vec3(.70,.67,.62),splash)).mul(mix(vec3(1),vec3(.48,.46,.38),damp))
+  m.normalNode=bentNormal(bend.mul(bare))
   m.roughnessNode=damp.mul(.55).oneMinus()
   return m
 }
