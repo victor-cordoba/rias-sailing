@@ -42,6 +42,9 @@ Las copias de [esta carpeta](pruebas/bajo-rande/fotos/) son versiones a escala d
 | [Monteferro y la bahía de Baiona](pruebas/bajo-rande/fotos/monteferro-baiona.jpg) | [Monte Ferro y Baiona](https://commons.wikimedia.org/?curid=54207119) · farrangallo, 2011 | [CC BY-SA 3.0][sa3] |
 | [Reflejo y refracción vistos desde el agua en San Luis](pruebas/bajo-rande/fotos/ventana-snell.jpg) | [Snell’s window edge](https://commons.wikimedia.org/?curid=22507263) · Hellbus, 2012 | [CC BY-SA 3.0][sa3] |
 | [Luz y burbujas en Bahamas](pruebas/bajo-rande/fotos/sol-sumergido.jpg) | [Bubble Ring in Sunlight](https://commons.wikimedia.org/?curid=1836861) · Joe Burch, 2005 | [CC BY-SA 3.0][sa3] |
+| [Línea de la muralla de Baiona](pruebas/bajo-rande/fotos/monterreal.jpg) | [Panoramica Castillo de Baiona](https://commons.wikimedia.org/?curid=54907094) · joselomba, 2012 | [CC BY-SA 3.0][sa3] |
+| [Fortaleza desde el puerto](pruebas/bajo-rande/fotos/baiona-puerto.jpg) | [Fortaleza de baiona dende o porto](https://commons.wikimedia.org/?curid=94869033) · Jose Antonio Gil Martínez, 2007 | [CC BY 2.0][by2] |
+| [Monteferro desde Baiona](pruebas/bajo-rande/fotos/monteferro.jpg) | [Castle of Monterreal, Baiona 14](https://commons.wikimedia.org/?curid=170672364) · Joseolgon, 2025 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Oceanis 35.1](pruebas/bajo-rande/fotos/oceanis-35.jpg) | [Beneteau Oceanis 35.1 sailboat 5774](https://commons.wikimedia.org/?curid=110464670) · Ahunt, 2021 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
 Para la bañera y las ruedas del **Oceanis 34.1**, consultar las [fotos de Beneteau y las medidas del puesto](revisiones/rande-consola/). El 35.1 sirve de referencia de la familia en navegación. Sus dimensiones y herrajes son distintos.
