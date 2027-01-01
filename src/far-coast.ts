@@ -15,6 +15,9 @@ import {calas} from './calas.ts'
 import {inCove} from './calas-site.ts'
 import {creusNorte} from './creus-norte.ts'
 import {creusFrontera} from './creus-frontera.ts'
+import {creusPueblos} from './creus-pueblos.ts'
+import {coleraPort,inTown} from './creus-pueblos-site.ts'
+import {creusVias} from './creus-vias.ts'
 import {loadTown,town} from './eivissa-town.ts'
 import {port} from './eivissa-port.ts'
 import {santAntoni} from './antoni.ts'
@@ -34,7 +37,8 @@ export const worksOf=async():Promise<Work[]>=>{
   try{
     const r=await fetch(stamped(geodata+'obras.json'))
     if(!r.ok)throw Error(String(r.status))
-    return await r.json() as Work[]
+    const works=await r.json() as Work[]
+    return chosen?.id==='creus'?[...works,...coleraPort]:works
   }catch{console.warn('Sin muelles en este mapa');return []}
 }
 
@@ -176,11 +180,11 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
 
   const heritage=monuments(scene,far,height,works),known=places(scene,far,height,sky),sur=far.id==='eivissa'?south(scene,far,height,sky):undefined
   const pueblo=far.id==='creus'?cadaques(scene,height,sky,moored):undefined,north=far.id==='creus'?creusNorte(scene,height,sky):undefined
-  const border=far.id==='creus'?creusFrontera(scene,height):undefined
+  const border=far.id==='creus'?creusFrontera(scene,height):undefined,towns=far.id==='creus'?creusPueblos(scene,height,sky):undefined,railway=far.id==='creus'?creusVias(scene,height):undefined
   const coves=far.id==='creus'?calas(scene,height,sky):undefined
   const levante=far.id==='eivissa'?norteEste(scene,far,height,sky):undefined
-  const built=[...levante?.pads??[],...lights.pads,...heritage.pads,...known.pads,...sur?.pads??[],...north?.pads??[],...border?.pads??[],...freus?cleared:[]],local=far.id==='eivissa'?[town(scene,height,sky,built),port(scene,height,sky,obstacles,built,moored),santAntoni(scene,height,sky)]:[]
-  const casario=homes(scene,height,sky,far.tiles,built,pueblo&&((x,z)=>inQuarter(x,z)||inCove(x,z))),rocks=coastRocks(scene,height)
+  const built=[...levante?.pads??[],...lights.pads,...heritage.pads,...known.pads,...sur?.pads??[],...north?.pads??[],...border?.pads??[],...railway?.pads??[],...freus?cleared:[]],local=far.id==='eivissa'?[town(scene,height,sky,built),port(scene,height,sky,obstacles,built,moored),santAntoni(scene,height,sky)]:[]
+  const casario=homes(scene,height,sky,far.tiles,built,pueblo&&((x,z)=>inQuarter(x,z)||inCove(x,z)||inTown(x,z))),rocks=coastRocks(scene,height)
   // Grey heath and mastic on the schist of Creus, juniper and pine on Ibiza.
   const heath=scrub(scene,height,far.tiles,far.id==='creus'?[0xd6bf9c,0xb9a98a,0xe6cda6,0xc2ab86]:[0xc8b892,0xaba382,0xdac698,0xb5ad86])
   const skyline:Skyline[]=[...levante?.skyline??[],...lights.skyline,...heritage.skyline,...known.skyline,...sur?.skyline??[],...pueblo?.skyline??[],...north?.skyline??[],...border?.skyline??[],...coves?.skyline??[],...freus?.skyline??[]]
@@ -195,6 +199,8 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
     sur?.update(x,z,magnified)
     north?.update(x,z,magnified)
     border?.update(x,z,magnified)
+    towns?.update(x,z,magnified)
+    railway?.update(x,z,magnified)
     coves?.update(x,z,magnified,level)
     levante?.update(x,z,magnified)
     for(const l of local)l.update(x,z,magnified,level)

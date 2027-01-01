@@ -12,12 +12,14 @@ export type House={
   /** Direction of the ridge, in radians from east to south. */
   ridge:number,tile:number,
   /** For each side: 0 party wall, 1 street, 2 open to the sea. */
-  sides:string,plan:P2[]
+  sides:string,plan:P2[],
+  /** Colour of the front, where it is not the white of Cadaqués. */
+  wall?:number
 }
 type Height=(x:number,z:number)=>number
-export type Packed=[top:number,roof:Roof,ridge:number,tile:number,sides:string,plan:number[]]
-export const unpack=([top,roof,ridge,c,sides,p]:Packed):House=>({top:top/10,roof,ridge:ridge*Math.PI/180,
-  tile:Math.round((c>>11)*8.2)<<16|Math.round((c>>5&63)*4.05)<<8|Math.round((c&31)*8.2),sides,
+export type Packed=[top:number,roof:Roof,ridge:number,tile:number,sides:string,plan:number[],wall?:number]
+export const unpack=([top,roof,ridge,c,sides,p,wall]:Packed):House=>({top:top/10,roof,ridge:ridge*Math.PI/180,
+  tile:Math.round((c>>11)*8.2)<<16|Math.round((c>>5&63)*4.05)<<8|Math.round((c&31)*8.2),sides,wall,
   plan:Array.from({length:p.length/2},(_,i)=>[p[2*i]/10,p[2*i+1]/10])})
 
 const fract=(v:number)=>v-Math.floor(v)
@@ -113,7 +115,7 @@ export function balcony(kit:Kit,x:number,y:number,z:number,n:P2,w:number,deep:nu
 
 export function house(kit:Kit,h:House,height:Height){
   const {plan,sides}=h,n=plan.length,out=signed(plan)>0?1:-1,[x0,z0]=plan[0],own=dice(x0,z0)
-  const wall=white[Math.floor(dice(x0,z0,1)*white.length)],roof=shell(kit,h,height,wall)
+  const wall=h.wall??white[Math.floor(dice(x0,z0,1)*white.length)],roof=shell(kit,h,height,wall)
   const paint=paints[Math.floor(dice(x0,z0,2)*paints.length)],taste=dice(x0,z0,3)
   // Es Baluard keeps its few small windows in a blank white front.
   const bare=Math.hypot(x0+643,z0+288)<20
