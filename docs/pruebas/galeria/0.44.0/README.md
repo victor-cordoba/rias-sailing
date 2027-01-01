@@ -18,3 +18,11 @@ En el primer par mira el color de las nubes y la franja de sol a estribor del J/
 - [Créditos y tratamientos de las referencias](../../../ASSETS.md).
 
 Esta carpeta conserva las imágenes sustituidas de [la galería que acompañaba a la 0.44.0](https://github.com/victor-cordoba/rias-sailing/tree/ffb74752/docs/galeria). Proceden de distintas versiones. La columna de la derecha se rodó el 1 de enero de 2027 con Chromium y WebGL 2 por software a 1600 × 900. [Cómo repetir las tomas](../../../galeria/TOMAS.md).
+
+## Cuando habla Nico
+
+Las diez pantallas de inicio, tripulación y Fariña que se veían en la 0.44 procedían de la 0.26. Se conservan aquí. Al repetirlas con la 0.45, el nombre de Nico apareció mucho antes que el final de la primera frase. Ahora [la cámara](../../../../scripts/galeria/juego.mjs) espera a que se complete el texto. Para ensayar solo ese momento se puede ejecutar `node scripts/galeria/juego.mjs farina-carguero` con el servidor de la [galería](../../../PUBLICAR.md#galería) en marcha.
+
+| Primera toma de la 0.45 | Con el diálogo completo |
+| --- | --- |
+| [![El saludo se corta al aparecer el nombre de Nico](../../0.45.0/nico-incompleto.jpg)](../../0.45.0/nico-incompleto.jpg) | [![Nico termina de saludar al patrón en el carguero](../../../galeria/farina-carguero.jpg)](../../../galeria/farina-carguero.jpg) |

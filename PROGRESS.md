@@ -748,11 +748,23 @@ Pruebas: 1.065 de Node, tipos y compilación, huella `ac59fb9fd026`.
 
 Publicada a las 16:38 UTC en `8000a9d8`. `/version.json` da 0.44.0 y `ac59fb9fd026`. De los 1.486 archivos de `dist`, 1.483 se sirven iguales; los otros tres son los iconos que el servidor recomprime. En la web publicada, con WebGL y en móvil simulado, abren Ibiza y Cadaqués.
 
+### 1 de enero de 2027 · 0.45.0 · Bajo Rande desde la rueda
+
+En `codex/publicar-0-45` se unieron sobre `ffb74752` las ramas `codex/costa-vigo` hasta `be4daea2` y `codex/estabilidad-ria` hasta `ec6f3f2b`. Las integraciones son `969a6ded` y `4a89f978`. El punto de retorno es la 0.44.0 en `8000a9d8`, huella `ac59fb9fd026`.
+
+- **La salida**. [Bajo Rande](https://sailing.victorcordoba.com/?experiencia=rande) entra con el Oceanis a vela, de cara a San Simón al atardecer. En `e089155c` se gobierna desde la rueda y el sonido sigue la mirada. [Puente real y reflejo en el mar](docs/revisiones/rande-espejo/), [mandos](docs/JUGAR.md#bajo-rande-desde-la-rueda) y [cambios en la costa y las velas](docs/COMO-SE-HIZO.md#0450--bajo-rande-desde-la-rueda).
+- **Versión comprobada**. Node 24.22.3, `npm ci`, `npm run check`, 1.201 pruebas, tipos, Vite y huella `5b067e8f97d6`. Las dos compilaciones de la entrega y de la rama de estabilidad coinciden fichero por fichero. En la vista previa, [49 rutas y dos lecturas de versión](scripts/qa/entrega-web.mjs) coinciden con `dist`. Se conservan los mapas de Ibiza y Formentera, Cataluña y las Rías. [Viaje entre mapas](docs/revisiones/rande-integracion/mapas/).
+- **WebGL 2**. Pasaron las once suites de navegador de [PUBLICAR](docs/PUBLICAR.md). Generaron 308 imágenes, incluidas las 48 cámaras de los cuatro barcos. La travesía simulada recorrió 17,208 millas en 550.769 pasos, cruzó nueve teselas y cargó dieciséis texturas de detalle. En el recorrido táctil se pudo continuar desde Rodas al faro, volver y reiniciar el tramo. [El Láser, desde la alarma hasta volver a bordo](docs/pruebas/0.45.0/#volcar-y-volver-a-bordo).
+- **Geografía y paso**. [Prueba local](scripts/geo/passage.mjs) con 192 salidas, 88 arrancadas con tráfico durante 120 s, 3.275 muestras del paso bajo el puente y 111.234 registros de casas en 35 teselas. Es una comprobación de la simulación.
+- **Galería**. [Fotos reales comparadas con dos versiones](docs/pruebas/galeria/0.44.0/). Vuelven a tomarse 61 fotos de cámara libre y 10 de las pantallas del juego. Las 71 imágenes sustituidas se conservaron y se cotejaron con `ffb74752`.
+- **WebGPU**. Verificados el arranque, 48 vistas, seis pasos del selector de tripulación y [15 escenarios con tres fotografías reales](docs/pruebas/0.45.0/costa/) a 844 × 390. El ensayo guarda el lienzo 3D sin depender de que Chromium lo incluya en la captura de botones. A 390 × 844, en ambos motores, se pudo pausar, elegir Amura y continuar en A Voadora con la palanca en punto muerto. Chromium 156 por software. Falta comprobar los dispositivos Apple reales.
+- **Siguiente paso**. Contrastar la huella y los recursos de la web después de publicar. Pasar el turno de publicación a navegación para la 0.46.0. En `codex/bajo-rande` se revisan [dos encuadres del ILCA](docs/pruebas/0.45.0/), el salto sobre la proa y el retrato con la vela cruzada. El nuevo volante, el limitador y la postura de las manos quedan en [la rama de Patrón](https://github.com/victor-cordoba/rias-sailing/tree/codex/voadora-patron/docs/revisiones/voadora-patron) a la espera del visto bueno del propietario.
+
 ### 0.46.0 · De la Costa Brava a Barcelona, y gente en las playas de Galicia
 
-Ramas unidas: `vida-galicia` (`308fe694`), `creus-sur-palamos` (`57cd043b`) `costa-brava-blanes` (`0bc6d377`) y `maresme-barcelona` (`e7592b31`), sobre la 0.45.0.
+Ramas unidas: `vida-galicia` (`308fe694`), `creus-sur-palamos` (`57cd043b`), `costa-brava-blanes` (`0bc6d377`) y `maresme-barcelona` (`e7592b31`), sobre la 0.45.0.
 
-- **Node**: 1.260 pruebas, tipos y compilación, con la 0.45.0 en `293ef046`.
+- **Node**: 1.260 pruebas, tipos y compilación, con la 0.45.0 ya publicada, `128f3a8d`.
 - **WebGL por software**: diez suites de navegador enteras sobre la unión con Galicia y Palamós, y la salida desde la carta, `islas`, `cameras` y `fleet` repetidas con Blanes, el Maresme, Barcelona y los últimos cambios de velas y mar. `fleet.mjs` falla en este equipo al tocar la entrada de Fariña, que termina antes del toque; con la entrada pulsada desde el guion, pasa entera sobre la versión final.
 - **WebGPU por software**: Llafranc, Aiguablava, Cala s'Alguer, Rodas y Moaña con cámara libre, y el arranque de los cuatro mapas nuevos y de Vigo, sin errores.
 - **Sin probar**: iPhone, iPad y fluidez. Moaña es la vista que más sube de peso.

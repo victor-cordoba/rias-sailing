@@ -5,6 +5,7 @@
 //   node scripts/galeria/juego.mjs                          todo
 //   node scripts/galeria/juego.mjs farina                   solo inicio, selector o farina
 //
+//   node scripts/galeria/juego.mjs farina-carguero         solo la frase de Nico
 // Variables: RIA_DEV_PORT (5191), SIZE (1600x900), OUT, CHROME_PATH.
 // WebGL 2 por software: Fariña va a cámara lenta y sus esperas son largas.
 import {mkdir} from 'node:fs/promises'
@@ -47,20 +48,30 @@ const takes={
     }
     await page.context().close()
   },
-  async farina(){
+  async 'farina-carguero'(){await takes.farina(true)},
+  async farina(cargoOnly=false){
     const {page,ui,snap}=await open('?modo=farina')
     await ui('express-intro').waitFor({state:'visible'})
-    await page.waitForTimeout(8000)
-    await snap('farina-entrada')
+    if(!cargoOnly){
+      await page.waitForTimeout(8000)
+      await snap('farina-entrada')
+    }
     // La primera vez la entrada se reproduce entera y se quita sola.
     await ui('express-intro').tap({timeout:5000}).catch(()=>{})
     await ui('express-start').waitFor({state:'visible'})
-    await page.waitForTimeout(6000)
-    await snap('farina-patron')
+    if(!cargoOnly){
+      await page.waitForTimeout(6000)
+      await snap('farina-patron')
+    }
     await ui('express-start').tap()
     await ui('briefing').waitFor({state:'visible'})
-    await page.waitForFunction(()=>document.querySelector('#briefing .speech b').textContent.includes('Nico'),null,{timeout:300000})
+    // El nombre se ve desde la primera letra. Esperar a que el bocadillo
+    // se haya escrito entero, incluso con un renderizador por software.
+    const line=page.locator('#briefing .speech.done[data-tone="nico"]:not([hidden])')
+    await line.waitFor({state:'visible',timeout:300000})
     await snap('farina-carguero')
+    if(!await line.isVisible())throw Error('La frase de Nico cambió durante la toma')
+    if(cargoOnly)return page.context().close()
     if(await ui('skip-scene').isVisible())await ui('skip-scene').tap()
     await ui('turbo').waitFor({state:'visible'})
     await page.keyboard.down('Space')
@@ -74,6 +85,6 @@ const takes={
   }
 }
 for(const name of want){
-  try{await takes[name]()}catch(e){console.log(name,'FALLO',e.message.slice(0,300))}
+  try{await takes[name]()}catch(e){process.exitCode=1;console.log(name,'FALLO',e.message.slice(0,300))}
 }
 await browser.close()

@@ -224,7 +224,7 @@ And 0.44.0, with both Mediterranean maps much larger:
 
 ### 0.45.0 · At the helm under Rande
 
-[**Sail under the bridge at sunset**](https://sailing.victorcordoba.com/?experiencia=rande). You have 77 metres to go before you cross the line between the towers. Hold your course and the camera will tilt up to follow the girders. Drag across the sky or turn the wheel to take over the view. You stay at the helm throughout.
+[**Sail under the bridge at sunset**](https://sailing.victorcordoba.com/?experiencia=rande). You have 77 metres to go before you cross the line between the towers. Hold your course and the camera will tilt up to follow the girders. The angle depends on how far you are from the bridge. Even if the hills shelter your sails and you slow down, you’ll still be looking straight up as the girders pass overhead. Drag across the sky or turn the wheel to take over the view. You stay at the helm throughout.
 
 | From the water in 2014 | In the simulator |
 | --- | --- |

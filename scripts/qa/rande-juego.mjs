@@ -22,6 +22,18 @@ page.on('console',m=>{
 page.on('pageerror',e=>{console.error(e.message);errors.push(e.message)})
 page.on('response',r=>{if(r.status()>=400)console.error('HTTP',r.status(),r.url())})
 const ui=id=>page.locator('#'+id)
+// En SwiftShader es posible que cambie el estado de la pausa y que
+// Playwright siga esperando que el compositor presente ese fotograma.
+// Comprobar el destino del dedo y la respuesta de cada botón por separado.
+async function touch(button){
+  await button.waitFor({state:'visible'})
+  const {x,y}=await button.evaluate(el=>{
+    const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2
+    if(el.disabled||!el.contains(document.elementFromPoint(x,y)))throw Error('Control tapado '+el.id)
+    return {x,y}
+  })
+  await page.touchscreen.tap(x,y)
+}
 const snap=name=>photograph(page,OUT+'/'+name+'.jpg')
 try{
   await page.goto(BASE+'?experiencia=rande',{waitUntil:'domcontentloaded'})
@@ -40,12 +52,13 @@ try{
   assert.equal(status.light,'sunset')
   assert.equal(status.view,'Rueda')
   assert.equal(status.pause,'Pausa')
-  await ui('pause').tap()
+  await touch(ui('pause'))
   await page.waitForFunction(()=>document.getElementById('pause').textContent==='Seguir')
-  await ui('view').tap()
+  await touch(ui('view'))
+  await page.waitForFunction(()=>document.getElementById('view').textContent!=='Rueda')
   await snap('amura')
-  await ui('pause').tap()
-  assert.equal(await ui('pause').textContent(),'Pausa')
+  await touch(ui('pause'))
+  await page.waitForFunction(()=>document.getElementById('pause').textContent==='Pausa')
   // Run only in a combined worktree that actually contains the motor launch.
   if(process.env.LANCHA==='1'){
     assert.equal(await ui('launch-wheel').isVisible(),false)
@@ -62,9 +75,11 @@ try{
     const limit=ui('launch-limit')
     if(await limit.count()){
       assert.equal(await fast.isVisible(),false)
-      await limit.tap()
+      await touch(limit)
+      await page.waitForFunction(()=>document.getElementById('launch-limit').getAttribute('aria-expanded')==='true')
     }
-    await fast.tap()
+    await touch(fast)
+    await page.waitForFunction(()=>document.querySelector('#launch-pad button[data-gear="2"]').getAttribute('aria-pressed')==='true')
     if(await limit.count())assert.equal(await limit.getAttribute('aria-expanded'),'false')
     assert.equal(await fast.getAttribute('aria-pressed'),'true')
     await page.keyboard.press('PageUp')

@@ -1,0 +1,201 @@
+{
+  "width": 844,
+  "height": 390,
+  "chromium": "156.0.8078.79",
+  "shots": [
+    {
+      "name": "regata",
+      "device": "WebGPU · Modelo experimental",
+      "place": "Vigo · Náutico",
+      "light": "afternoon",
+      "goal": "Salida en 9 s · J/80",
+      "boat": "j80",
+      "pixels": [
+        844,
+        390
+      ]
+    },
+    {
+      "name": "vuelco",
+      "device": "WebGPU · Modelo experimental",
+      "place": "Vigo · Náutico",
+      "light": "afternoon",
+      "goal": "Sin arrancada",
+      "boat": "ilca",
+      "pixels": [
+        844,
+        390
+      ]
+    },
+    {
+      "name": "gaspar",
+      "device": "WebGPU · Modelo experimental",
+      "place": "Vigo · Náutico",
+      "light": "afternoon",
+      "goal": "Salida · Vigo · Náutico",
+      "boat": "j80",
+      "pixels": [
+        717,
+        331
+      ],
+      "pilot": "Gaspar"
+    },
+    {
+      "name": "noche",
+      "device": "WebGPU · Modelo experimental",
+      "place": "Puente de Rande",
+      "light": "night",
+      "goal": "Salida · Puente de Rande",
+      "boat": "j80",
+      "pixels": [
+        844,
+        390
+      ],
+      "target": "8"
+    },
+    {
+      "name": "rande",
+      "device": "WebGPU · Modelo experimental",
+      "place": "Puente de Rande",
+      "light": "afternoon",
+      "goal": "Salida · Puente de Rande",
+      "boat": "j80",
+      "pixels": [
+        844,
+        390
+      ],
+      "target": "8"
+    },
+    {
+      "name": "lonja",
+      "device": "WebGPU · Modelo experimental",
+      "place": "Cangas",
+      "light": "afternoon",
+      "goal": "Salida · Cangas",
+      "boat": "j80",
+      "pixels": [
+        844,
+        390
+      ],
+      "target": "6"
+    },
+    {
+      "name": "dique",
+      "device": "WebGPU · Modelo experimental",
+      "place": "Cangas",
+      "light": "afternoon",
+      "goal": "Salida · Cangas",
+      "boat": "j80",
+      "pixels": [
+        844,
+        390
+      ],
+      "target": "5"
+    },
+    {
+      "name": "paseo-cangas",
+      "device": "WebGPU · Modelo experimental",
+      "place": "Cangas",
+      "light": "afternoon",
+      "goal": "Salida · Cangas",
+      "boat": "j80",
+      "pixels": [
+        844,
+        390
+      ],
+      "target": "37"
+    },
+    {
+      "name": "san-simon",
+      "device": "WebGPU · Modelo experimental",
+      "place": "Illas de San Simón",
+      "light": "afternoon",
+      "goal": "Salida · Illas de San Simón",
+      "boat": "j80",
+      "pixels": [
+        844,
+        390
+      ],
+      "target": "38"
+    },
+    {
+      "name": "san-anton",
+      "device": "WebGPU · Modelo experimental",
+      "place": "Illas de San Simón",
+      "light": "afternoon",
+      "goal": "Salida · Illas de San Simón",
+      "boat": "j80",
+      "pixels": [
+        844,
+        390
+      ],
+      "target": "40"
+    },
+    {
+      "name": "lazareto",
+      "device": "WebGPU · Modelo experimental",
+      "place": "Illas de San Simón",
+      "light": "afternoon",
+      "goal": "Salida · Illas de San Simón",
+      "boat": "j80",
+      "pixels": [
+        844,
+        390
+      ],
+      "target": "39"
+    },
+    {
+      "name": "vigo",
+      "device": "WebGPU · Modelo experimental",
+      "place": "Vigo · Náutico",
+      "light": "afternoon",
+      "goal": "Salida · Vigo · Náutico",
+      "boat": "j80",
+      "pixels": [
+        844,
+        390
+      ],
+      "target": "0"
+    },
+    {
+      "name": "rodas",
+      "device": "WebGPU · Modelo experimental",
+      "place": "Cíes · Rodas",
+      "light": "afternoon",
+      "goal": "Salida · Cíes · Rodas",
+      "boat": "j80",
+      "pixels": [
+        844,
+        390
+      ],
+      "target": "9"
+    },
+    {
+      "name": "monteferro",
+      "device": "WebGPU · Modelo experimental",
+      "place": "Monteferro",
+      "light": "afternoon",
+      "goal": "Salida · Monteferro",
+      "boat": "j80",
+      "pixels": [
+        844,
+        390
+      ],
+      "target": "35"
+    },
+    {
+      "name": "baiona",
+      "device": "WebGPU · Modelo experimental",
+      "place": "Baiona · Monterreal",
+      "light": "afternoon",
+      "goal": "Salida · Baiona · Monterreal",
+      "boat": "j80",
+      "pixels": [
+        844,
+        390
+      ],
+      "target": "32"
+    }
+  ],
+  "errors": []
+}

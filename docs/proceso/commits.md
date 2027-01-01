@@ -2,9 +2,121 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 1124 commits hasta el 1 de enero de 2027, con la 0.44.0 publicada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 1224 commits hasta el 1 de enero de 2027, con la 0.45.0 preparada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 1124 commits up to 1 January 2027, with 0.44.0 released, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 1224 commits up to 1 January 2027, with 0.45.0 ready, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+
+## La 0.45.0 · Version 0.45.0
+
+Los 100 commits de [Bajo Rande](../revisiones/rande-espejo/), las orillas de la ría y las pruebas de navegación. Incluye el cierre de la 0.44.0. Los dos trabajos coincidieron en la tarde del día 1.
+
+The 100 commits behind [the passage under Rande](../revisiones/rande-espejo/), the shoreline and the sailing tests. The last two commits for 0.44.0 overlap with this work on the afternoon of 1 January.
+
+<details>
+<summary><strong>0.45.0</strong> · 100 commits · 01/01 14:01 → 01/01 20:08</summary>
+
+- `14:01` [`c44cebf`](https://github.com/victor-cordoba/rias-sailing/commit/c44cebfe21ae76b3c4d89f8ce6a3f677285e66d9) Separa las correcciones para la versión pública del ensayo de Rande
+- `14:02` [`4b03465`](https://github.com/victor-cordoba/rias-sailing/commit/4b034658e6b751107c2d43b958d10e294058b1c9) Prepara las lecturas de imagen y acredita las tres fotos reales de la borda
+- `14:02` [`d08c568`](https://github.com/victor-cordoba/rias-sailing/commit/d08c568c46e4335d332ca06e5a72ee2a74a86ca9) Cierra el hueco al escorar el Láser, conserva el embarque de agua y agiliza la consulta de olas cercanas
+- `14:02` [`04e6706`](https://github.com/victor-cordoba/rias-sailing/commit/04e67064fa6b49bbf446d5ebbea43e96ffec37f5) Compara la escora por las dos bandas con fotos del Láser y del J/80 y espera al proel en la prueba del Cat 16
+- `14:02` [`6e3abec`](https://github.com/victor-cordoba/rias-sailing/commit/6e3abec8df69e71ea1ea2573286e29192091613b) Separa el préstamo de ortofotos ASTC y RGBA por tamaño y niveles para evitar reutilizar otra costa
+- `14:02` [`a8888c1`](https://github.com/victor-cordoba/rias-sailing/commit/a8888c13938f7e6f05960bd97203132f47fe111f) Compara la foto real de Rande con el contenido de la tarjeta tras volver de Baiona
+- `14:02` [`5a81cf5`](https://github.com/victor-cordoba/rias-sailing/commit/5a81cf5502ff60c0d59dcaac4fe62ee841c636d5) Libera seis ortofotos lejanas cuando llegan tras cambiar de zona sin perder la carta ni el detalle al regresar
+- `14:02` [`4f62ec4`](https://github.com/victor-cordoba/rias-sailing/commit/4f62ec4a62af5a1e6382f02503255450041b810b) Restaura las normales que faltaban en la bañera del J/80 y la auxiliar
+- `14:06` [`42e02d9`](https://github.com/victor-cordoba/rias-sailing/commit/42e02d9a0d403d6a18eedcbfa584ab074ab44b54) Deja libre la declaración de show para unir el formato de las fotos de Ibiza
+- `14:25` [`6907170`](https://github.com/victor-cordoba/rias-sailing/commit/690717076a18fd30065bb5c391852b3699653d6f) Incorpora la 0.42.0 de navegación, conserva los avisos de ambos equipos y las pruebas de la ría
+- `14:33` [`54714ee`](https://github.com/victor-cordoba/rias-sailing/commit/54714ee97b8797831b6f65238049979dc38c4468) Recoge el cierre de la 0.42.0 de navegación en main
+- `14:37` [`a6c090b`](https://github.com/victor-cordoba/rias-sailing/commit/a6c090b8ce367faf407b467d9011095223aa66f8) Reserva la validación definitiva de las ortofotos y la escora para después de navegación
+- `15:41` [`89d6523`](https://github.com/victor-cordoba/rias-sailing/commit/89d652372f4a6333639525af1fb22a2153f56f03) Separa la entrega de costa y estabilidad de las vistas y los mandos en revisión
+- `15:42` [`5c3f805`](https://github.com/victor-cordoba/rias-sailing/commit/5c3f8058b94f25e1c9c07e1203840162df9ce689) Abre el entramado de Rande, modela las pilas y comprueba la travesía desde el agua
+- `15:42` [`0dba876`](https://github.com/victor-cordoba/rias-sailing/commit/0dba87612bcf601a0c632cc9b070c5f04ca1dc84) Retira 160 faldones de las casas de referencia sin afectar al relieve, los muelles ni los reflejos
+- `15:42` [`ddf47ea`](https://github.com/victor-cordoba/rias-sailing/commit/ddf47ea47c37c6305a5d1d7f51086f18a7b6a220) Proyecta las vigas de Rande sobre cubierta y mar con la misma luz, marea y huecos
+- `15:42` [`d6543ac`](https://github.com/victor-cordoba/rias-sailing/commit/d6543ac59ca76932bc407ce9738a5fc8bac47b62) Verifica la travesía con el relieve por hojas y la flota actual de Vigo, Cangas y Baiona
+- `15:42` [`88c8219`](https://github.com/victor-cordoba/rias-sailing/commit/88c8219cd905a1860995cafc20d9e0937674142d) Recupera 673 grupos de copas medidos entre las casas de Redondela sin invadir los aleros
+- `15:42` [`12c6c02`](https://github.com/victor-cordoba/rias-sailing/commit/12c6c027315e244273ec6b8aa3385a5896ab8f97) Apoya 205 viviendas de Redondela en el relieve con oclusión en las bases y sombra en la cal
+- `15:42` [`bdb5fe4`](https://github.com/victor-cordoba/rias-sailing/commit/bdb5fe45cf2b31426a93b95b9bb64a68ececca46) Mide los pilonos de Rande desde la zapata y alinea los pórticos, los tirantes, las luces y su sombra
+- `15:42` [`03b2ca4`](https://github.com/victor-cordoba/rias-sailing/commit/03b2ca41cc26784306308a4bd67468e79aa8e2fb) Cierra las juntas del dique de Cangas y dibuja el hormigón húmedo sin alterar el paso de los ferris
+- `15:42` [`ba519b3`](https://github.com/victor-cordoba/rias-sailing/commit/ba519b3c2facc88ee9dd4edefc9d721a0bf49b6c) Mide Coto Wagner sobre PNOA y fija cinco cámaras con dos fotografías reales antes de modelar
+- `15:42` [`76511cc`](https://github.com/victor-cordoba/rias-sailing/commit/76511cc179606affdc47a256c4af5d02917f1809) Alinea el color del espaldón de Cangas a cuatro bytes y comprueba el muro en ambos motores
+- `15:42` [`4e29d12`](https://github.com/victor-cordoba/rias-sailing/commit/4e29d12173b1f2cb4c69728269cf757331c4e58e) Coloca la señal roja 04840 de Cangas sobre su rellano y ajusta el halo a la distancia
+- `15:42` [`e4d47fb`](https://github.com/victor-cordoba/rias-sailing/commit/e4d47fb0467e24210b68df8201129a17d7a17c5f) Modela Coto Wagner a escala, contrasta la silueta en Blender y separa el paso de casco y aparejo
+- `15:42` [`a32f147`](https://github.com/victor-cordoba/rias-sailing/commit/a32f14732847abe96b4a5c979d1c793c88333a82) Ajusta los bloques de Cangas al perfil del dique y al nivel de marea sin alterar las otras escolleras
+- `15:42` [`ffc91eb`](https://github.com/victor-cordoba/rias-sailing/commit/ffc91ebdf43c82efd3b132f35f62959d73fd069e) Prepara cinco mapas fotográficos de hormigón y acero con sus originales CC0 comprobados
+- `15:42` [`04d64cb`](https://github.com/victor-cordoba/rias-sailing/commit/04d64cb1438ecc4d55e3019889d2ae2d723fc44a) Sustituye la pasarela de Rande por Coto Wagner y carga los mapas de superficie solo desde cerca
+- `15:42` [`0e5f6a2`](https://github.com/victor-cordoba/rias-sailing/commit/0e5f6a2e89dd1422cd4cceb5966d87fe07685282) Proyecta carriles y cinta sobre las pilas y rompe la repetición en la línea de marea de Rande
+- `15:42` [`4f0bec8`](https://github.com/victor-cordoba/rias-sailing/commit/4f0bec8f7052ad2fd11d10e96515cc887a6caca2) Abre el acceso interior del dique de Cangas y asienta dieciséis peldaños entre las piedras
+- `15:42` [`5710a1d`](https://github.com/victor-cordoba/rias-sailing/commit/5710a1d767ebc8b9252a7a7a824872ece4647443) Adelanta los primeros edificios de la orilla opuesta en Vigo, Cangas y Rande sin alterar la geometría final
+- `15:42` [`2487741`](https://github.com/victor-cordoba/rias-sailing/commit/2487741f18c7f74855584aa0a0a6d256024b2984) Separa las laderas de los barrios de Vigo y Cangas con el arbolado y las cubiertas del vuelo de la Xunta
+- `15:42` [`e2b368c`](https://github.com/victor-cordoba/rias-sailing/commit/e2b368ce3cd683f996af71f2affe9d5295984b63) Separa el giro de las rocas de Rodas de los troncos que aparecen después en Monteferro y Cangas
+- `15:42` [`bc08796`](https://github.com/victor-cordoba/rias-sailing/commit/bc08796c4a3ee1520e30ead72c7e7c75f311fc82) Lleva la piedra de la muralla de Monterreal a las mirillas, las ménsulas y las juntas de la garita
+- `15:42` [`8ad19af`](https://github.com/victor-cordoba/rias-sailing/commit/8ad19af6a5df86685e3c2b17ed10a236bc7a8ebe) Fija tres posiciones de inspección a la altura del Peirao de Salgueirón
+- `15:42` [`90146e2`](https://github.com/victor-cordoba/rias-sailing/commit/90146e240985252aeca4df147017329598d675e0) Asienta las almenas de Monterreal en la pendiente y recupera el matorral de la ortofoto en Baiona
+- `15:42` [`82b8918`](https://github.com/victor-cordoba/rias-sailing/commit/82b8918f696d074ffc93200f2909b1c02b685109) Recupera el muelle, las naves y las cuatro puertas azules de Salgueirón a la salida de Cangas
+- `15:42` [`31b643e`](https://github.com/victor-cordoba/rias-sailing/commit/31b643e4d290bef4d213642352bb41c3c37bd782) Retira la copa sobre el bloque granate de Salgueirón identificada en dos vuelos PNOA
+- `15:42` [`0e602e7`](https://github.com/victor-cordoba/rias-sailing/commit/0e602e726c4a83e01541d91fdb05e71c4becb63e) Abre terrazas en los bloques granate de Cangas y une la barandilla al mirador ocre de Salgueirón
+- `15:42` [`082e7e3`](https://github.com/victor-cordoba/rias-sailing/commit/082e7e3132032f8ab4b0fe3c30d36eaee4b54c02) Da relieve fotográfico al revoco y a las cubiertas de Salgueirón al llegar desde el mar
+- `15:49` [`70cd373`](https://github.com/victor-cordoba/rias-sailing/commit/70cd37348135964a9f92f13dbe706cdedc73fbb0) Distingue el aviso de las 35 teselas en la travesía de un posible corte de carga en el juego
+- `15:54` [`42d369b`](https://github.com/victor-cordoba/rias-sailing/commit/42d369beb128bfbc0749b15d2bbb7bd4eb8f90c2) Anota el 503 real en los prismáticos y delimita las llamadas que necesita el caserío en pausa
+- `15:54` [`6d00872`](https://github.com/victor-cordoba/rias-sailing/commit/6d00872c04b42e91f192f031f60cdb622166cd93) Incorpora las bocas, el talud y las caídas a distintas mareas ya contrastados en 0b4bb609
+- `15:54` [`02a9395`](https://github.com/victor-cordoba/rias-sailing/commit/02a9395a6b715c5b6cdcb8a23d38f7db19c5f26a) Lee en la travesía las 35 teselas reales de casas y comprueba las viviendas visibles en Vigo y Cangas
+- `15:55` [`7b9ae00`](https://github.com/victor-cordoba/rias-sailing/commit/7b9ae0099a22b8e8435e4bf9b4a61a2eb7c7bc5d) Completa también en pausa las fachadas que llegan con retraso a los prismáticos de Vigo y Rande
+- `15:58` [`742a37f`](https://github.com/victor-cordoba/rias-sailing/commit/742a37f17696b34255d34a6ded91c083dbcc8ab7) Recupera las casas de la ría tras un corte sin quitar la pausa ni repetir las descargas correctas
+- `16:06` [`d812992`](https://github.com/victor-cordoba/rias-sailing/commit/d812992ed601eaa207cfe2bc4a74222bec506e33) Documenta la recuperación de la lonja con la foto de Cangas y las dos pruebas de conexión
+- `16:10` [`8d1b55c`](https://github.com/victor-cordoba/rias-sailing/commit/8d1b55c3922b70999736f4c026e46a6838895638) Mide la tesela de carta y el nivel de terreno que siguen en pantalla al volver al Mediterráneo
+- `16:27` [`dfb7016`](https://github.com/victor-cordoba/rias-sailing/commit/dfb7016dd838b7888c0d0df2ff0d9fd0c24d1612) Incorpora la 0.43.0 de navegación, conserva los avisos de ambos equipos y las pruebas de la rama
+- `16:35` [`8000a9d`](https://github.com/victor-cordoba/rias-sailing/commit/8000a9d81053ae55b4e6d8d2abacf2dc961d8554) ⚓ Añade la 0.44.0 al diario de commits
+- `16:40` [`ffb7475`](https://github.com/victor-cordoba/rias-sailing/commit/ffb747521012f13dad330f82843aae065987e7eb) ⚓ Anota la publicación de la 0.44.0 y deja libre main
+- `16:43` [`6489e50`](https://github.com/victor-cordoba/rias-sailing/commit/6489e50d129de857e2976d6282da5a6d35df19a2) Integra la 0.44 con la limpieza de roca mediterránea y la huella de Salgueirón en Cangas
+- `16:43` [`0bf9902`](https://github.com/victor-cordoba/rias-sailing/commit/0bf9902c89c71ad8f42b6805f83fa446290e24e7) Incorpora la 0.44 de navegación y conserva el registro de ambos equipos
+- `16:43` [`98f0975`](https://github.com/victor-cordoba/rias-sailing/commit/98f097512e0e773efdab240c940efffa22c1fcb9) Coordina la siguiente revisión de costa y anota las pruebas de las 16:43 UTC
+- `16:47` [`6d1bd60`](https://github.com/victor-cordoba/rias-sailing/commit/6d1bd60efc3f2e6051f0ae6502e6689c6de6a82b) Separa las ortofotos de distinta compresión en Ibiza y el cabo de Creus y reduce las que llegan tarde
+- `16:48` [`e7e2535`](https://github.com/victor-cordoba/rias-sailing/commit/e7e253586269eaac090a6159465254624419316c) Coordina la siguiente revisión de costa y anota las pruebas de las 16:48 UTC
+- `16:48` [`2c0b196`](https://github.com/victor-cordoba/rias-sailing/commit/2c0b1962aa86ce5633e0e35812529ba17fa155b2) Coordina la siguiente revisión de costa y anota las pruebas de las 16:48 UTC
+- `16:48` [`d77c12c`](https://github.com/victor-cordoba/rias-sailing/commit/d77c12c53fb0520fb52ebaa6d9592499db9b1287) Integra la rampa y la cota del cantil de Cangas de 214f241d
+- `16:48` [`7b66080`](https://github.com/victor-cordoba/rias-sailing/commit/7b6608025bcc503d815c7b45f6d7b51e9055d3bb) Coteja la rampa del Salgueirón con la toma de Lmbuga y las dos alturas de marea
+- `16:48` [`a32168a`](https://github.com/victor-cordoba/rias-sailing/commit/a32168ae5c8bfda8612369a47295d9eab2648973) Añade el aparejo húmedo del Salgueirón y su procedencia según 007c570a
+- `16:48` [`8e804a1`](https://github.com/victor-cordoba/rias-sailing/commit/8e804a135b9fbb4fff51ff76cd65cefb271543d9) Compara a ras de agua el brillo de los paños con la fotografía de Salgueirón
+- `16:51` [`e089155`](https://github.com/victor-cordoba/rias-sailing/commit/e089155cc96a2a7f5606428ab12e7533513b808d) Abre a vela el paso bajo Rande, con el eco desde la cámara de rueda y el control del rumbo en manos del patrón
+- `16:51` [`9ddb8c4`](https://github.com/victor-cordoba/rias-sailing/commit/9ddb8c48a130bdfc5996d4185368b94cf6a43c21) Distingue los coches y las cabinas de los camiones de Rande sin desfasar la pasada de sus motores
+- `16:51` [`bc23539`](https://github.com/victor-cordoba/rias-sailing/commit/bc235392cdba41b0ab1cf15d769e41a01a622e32) Acerca el sombreado de Rande a las velas y a la cubierta siguiendo el sol y la marea
+- `16:51` [`f291c09`](https://github.com/victor-cordoba/rias-sailing/commit/f291c09c18e748586079692af8409f23c0ace1f9) Refleja Rande sobre la normal de la ola en calidad estándar y separa la sombra del tablero
+- `16:51` [`726aaaa`](https://github.com/victor-cordoba/rias-sailing/commit/726aaaae1e23882a0df2416619429e1f0e9eacd4) Recupera destellos de las olas a ras de agua y conserva la fase, el sombreado físico y el perfil Ahorro
+- `16:56` [`f8fd105`](https://github.com/victor-cordoba/rias-sailing/commit/f8fd105dbe1db3db2332d72f2efa821162350c3b) Fija los encuadres de contraste entre las Cíes, Cangas y el paso bajo el puente
+- `17:01` [`7928fde`](https://github.com/victor-cordoba/rias-sailing/commit/7928fde33c76678d78e717d12432260a079b06f7) Ilustra las seis escenas, el oleaje, el tráfico y los puertos con fotos reales y pruebas reproducibles
+- `17:01` [`be4daea`](https://github.com/victor-cordoba/rias-sailing/commit/be4daea28acb3fb71f9a5de57a789df9e22845ad) Da a las dos bocas del Salgueirón la misma piedra y la humedad del muro
+- `17:02` [`969a6de`](https://github.com/victor-cordoba/rias-sailing/commit/969a6deda027605f4070020ff2a0b4e21ca386d9) Reúne Rande y la costa viguesa sobre la 0.44 sin cambiar los mandos ni la flota
+- `17:07` [`e180feb`](https://github.com/victor-cordoba/rias-sailing/commit/e180feb12072d0f46518352931634eead9082ef0) Documenta los dinteles de las dos salidas al agua de Cangas frente a la fotografía
+- `17:07` [`35047b8`](https://github.com/victor-cordoba/rias-sailing/commit/35047b8ceca24241863bf6a08bd993ad2ae52acc) Separa la sombra del reflejo y compara siete siluetas con la malla del puente
+- `17:07` [`dcef820`](https://github.com/victor-cordoba/rias-sailing/commit/dcef82042101a79728ca85857f15f75d934ff85f) Enlaza la comparación de reflejos y la prueba estéreo de la travesía sin vídeo
+- `17:08` [`ba5f05d`](https://github.com/victor-cordoba/rias-sailing/commit/ba5f05d07f9a3f7db196c77eab6605db1177e5ee) Prepara la 0.45.0 y enlaza la travesía bajo Rande desde las dos portadas
+- `17:09` [`6880533`](https://github.com/victor-cordoba/rias-sailing/commit/6880533b09a1f97a979d8d65045bb7111811161c) Añade las comparaciones del reflejo en Rande y los umbrales de Cangas a la revisión de costa
+- `17:14` [`10bf487`](https://github.com/victor-cordoba/rias-sailing/commit/10bf4879e3088b4a38a3a4d62b39afcc37f7a935) Explica cómo soltar la mirada al gobernar bajo Rande y conservar la partida de cada mapa
+- `17:16` [`6088953`](https://github.com/victor-cordoba/rias-sailing/commit/608895367339f2b72c49c53403a20a288b848f8a) Cuenta con fotos cómo viajan el reflejo y el primer eco bajo Rande y cuánto se ve del dique en Cangas
+- `18:03` [`8b12c6a`](https://github.com/victor-cordoba/rias-sailing/commit/8b12c6a3f6425867b6cbfb8baf57a4568a9509c4) Comprueba el regreso de las Medes y Sa Caleta a las Cíes en la misma partida con ocho vistas y tres fotos reales
+- `18:06` [`ae6f0c3`](https://github.com/victor-cordoba/rias-sailing/commit/ae6f0c3420e4ec9201060cbacab64c3fe1813cd0) Conserva las texturas al cambiar de paño entre el J/80, El Kraken y Fariña y verifica el reverso
+- `18:06` [`79c6a5b`](https://github.com/victor-cordoba/rias-sailing/commit/79c6a5bb17c57d5c2d9332664ffee458277715b7) Detiene la galería si falla el dibujo o el compositor entrega la imagen de otro barco
+- `18:18` [`9e2b170`](https://github.com/victor-cordoba/rias-sailing/commit/9e2b170ba21ac9197c2c0c62a0dac4090c8143dd) Documenta con fotos los doce cambios de vela y verifica el regreso a cada diseño
+- `18:18` [`3140ccf`](https://github.com/victor-cordoba/rias-sailing/commit/3140ccfc0c4b1df479471c5ac3325fe240c8697b) Filtra el agua al cruzar los 64 metros sin derivar el salto de escala entre ondas
+- `18:27` [`ec6f3f2`](https://github.com/victor-cordoba/rias-sailing/commit/ec6f3f2b2873814b125811c183f50961ccdb0356) Repite los encuadres de Cíes en ambos sentidos y descarta lecturas negras del oleaje
+- `18:46` [`4a89f97`](https://github.com/victor-cordoba/rias-sailing/commit/4a89f9785bc9dea7dc9d25647a8e3e29587cd9f7) Conserva el pañol en los cambios de barco y corrige el centelleo de las Cíes para la 0.45.0
+- `18:49` [`2ab9530`](https://github.com/victor-cordoba/rias-sailing/commit/2ab9530d0faf17366858663fdabde7f393aec9cf) Lleva el crédito de la portada Ocaso al original que se archivó con Regata
+- `18:51` [`6860e41`](https://github.com/victor-cordoba/rias-sailing/commit/6860e41994b9aae2aa2df98085dd72453ee46522) Cuenta la prueba del pañol y la del agua en Rodas con sus fotos y las 1.201 pruebas de la 0.45
+- `18:56` [`293ef04`](https://github.com/victor-cordoba/rias-sailing/commit/293ef04633881f4b0d966f1931910ce64762b395) Vuelve a fotografiar los 61 planos de la ría y compara Rande, Cangas y Rodas con fotos reales
+- `19:19` [`9f5d8ec`](https://github.com/victor-cordoba/rias-sailing/commit/9f5d8ec3ee87fc8b753606b6a10e118ca941a8e3) Coordina la siguiente revisión de costa y anota las pruebas de las 19:19 UTC
+- `19:29` [`1b28852`](https://github.com/victor-cordoba/rias-sailing/commit/1b28852a702efcd74254c4f073684fefa98f42cd) Documenta dos encuadres que tapan al patrón o el salto con la foto de Gaspar y seis pruebas
+- `19:33` [`e73f63f`](https://github.com/victor-cordoba/rias-sailing/commit/e73f63f5bbf08f936d2985ad634a6c30dc40854b) Contrasta el vuelco y el adrizado del Láser con dos fotos de Andrew Fogg y el recorrido táctil
+- `19:35` [`ae8e57b`](https://github.com/victor-cordoba/rias-sailing/commit/ae8e57b745d0dcc49c28087c67f9b21dac578778) Coordina la siguiente revisión de costa y anota las pruebas de las 19:35 UTC
+- `19:45` [`954213e`](https://github.com/victor-cordoba/rias-sailing/commit/954213e35714226a29cd321f21e43070b48d6df5) Renueva las diez pantallas de la galería y deja a Nico acabar la frase
+- `19:45` [`b10f5a5`](https://github.com/victor-cordoba/rias-sailing/commit/b10f5a56e7da4b5ef723df7d045e72552c4d01c0) Coordina la siguiente revisión de costa y anota las pruebas de las 19:45 UTC
+- `19:48` [`6918a7c`](https://github.com/victor-cordoba/rias-sailing/commit/6918a7c5343a9bde689746c6761c1b842c4467d5) Comprueba el destino de los toques y el lienzo WebGPU en la regata, el vuelco, Fariña y la costa
+- `19:49` [`a62ad4b`](https://github.com/victor-cordoba/rias-sailing/commit/a62ad4b742c84330b8c0ca2f2a5e03b11ff0d584) Contrasta el dominio y la vista previa con la versión, los tres mapas y los modelos compilados
+- `19:58` [`ae046c9`](https://github.com/victor-cordoba/rias-sailing/commit/ae046c9e0f0d93cf21cbc9026f349f5e204d2ceb) Explica cómo el abrigo de las laderas cambia la duración del paso bajo Rande
+- `20:04` [`67fe689`](https://github.com/victor-cordoba/rias-sailing/commit/67fe6894d313712c097dd7f5486419534ba68501) Contrasta otros tres perfiles de costa con fotos reales y guarda las 15 comprobaciones WebGPU
+- `20:08` [`709a2ba`](https://github.com/victor-cordoba/rias-sailing/commit/709a2ba558d190d0417dfdef13e27b04951bdab7) Comprueba el patrón a bordo aunque Chromium solo capture los botones en WebGPU
+- `20:08` [`5bbd571`](https://github.com/victor-cordoba/rias-sailing/commit/5bbd57100ba2725bdc29cd5ef5d600d16f508a60) Deja la hoja de pruebas de la 0.45 y separa los mandos en revisión
+- `20:08` [`56e0623`](https://github.com/victor-cordoba/rias-sailing/commit/56e0623219b3166674491e0aaaeed60a7113928f) Coordina la siguiente revisión de costa y anota las pruebas de las 20:08 UTC
+
+</details>
 
 ## La 0.44.0 · Version 0.44.0
 
