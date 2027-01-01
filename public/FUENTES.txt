@@ -67,3 +67,7 @@ https://xeocatalogo.intecmar.gal/geonetwork/srv/api/records/GLG_INTECMAR_BATIMET
 Ritmo y alcance de los faros · Autoridad Portuaria de Vigo · https://www.apvigo.es/es/paginas/balizamiento
 Posición de los faros · Ortofoto PNOA de máxima actualidad, CC BY 4.0 scne.es · IGN y Xunta de Galicia
 Declinación magnética · World Magnetic Model 2025, NOAA/NCEI y British Geological Survey
+
+Cap de Creus e Ibiza · Relieve MDT05 y MDT02 y ortofoto PNOA de máxima actualidad, CC BY 4.0 scne.es · IGN. Recortados, fusionados, remuestreados y comprimidos.
+Cap de Creus e Ibiza · Línea de costa, edificios, arbolado, muelles, murallas, boyas y faros: © colaboradores de OpenStreetMap, disponible bajo la Open Database License (ODbL) · https://www.openstreetmap.org/copyright
+Cap de Creus e Ibiza · Fondo: EMODnet Bathymetry Consortium, CC BY 4.0, modificado. Perfil estimado junto a la orilla. Sin validez para navegación real.

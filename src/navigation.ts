@@ -68,7 +68,7 @@ export function departureState(boat:BoatId,site:typeof starts[number]){
     s.heading=site.course
     const wind=defaults()
     // Start on the new tack without a spurious gybe in the first frames.
-    s.boom=-Math.sign(signed(wind.from-s.heading))*wind.sheet
+    s.boom=-Math.sign(signed((far?.wind.from??wind.from)-s.heading))*wind.sheet
   }
   return s
 }

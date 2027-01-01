@@ -92,7 +92,7 @@ export function shoreStones(data:ArrayBuffer,key:string,height:Height,pieces:T.B
     x=dry.x;z=dry.z
     const a=Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453)%1,b=a*7919%1,c=a*104729%1
     const kind=r<2.2?rubble+(a<.5?0:1):distant+(a<.6?0:1),yaw=6.283*b,tilt=-.25+.4*c,roll=(a-.5)*.5
-    list.push({x,y:seat(pieces[kind],x,z,r,yaw,tilt,roll,height,.5),z,r,yaw,tilt,roll,kind,tone:.72+.3*b})
+    list.push({x,y:seat(pieces[kind],x,z,r,yaw,tilt,roll,height,.5),z,r,yaw,tilt,roll,kind,tone:galicia?.72+.3*b:1.02+.3*b})
   }
   return list
 }

@@ -10,18 +10,18 @@ export const creus:Far={
   // Tramontana, kept to a pleasant breeze: the player sets the gale.
   wind:{from:350,knots:13},
   starts:[
-    {name:'Cadaqués',x:-124,z:164,look:314},
-    {name:'Portlligat',x:500,z:-980,look:289},
-    {name:'Cala Nans',x:572,z:1776,look:295},
-    {name:'Port de la Selva',x:-7240,z:-6452,look:135},
-    {name:'Roses',x:-8204,z:4660,look:329},
-    {name:'S’Encalladora',x:2712,z:-4728,look:187},
-    {name:'Tudela · Cala Culip',x:820,z:-5340,look:211},
-    {name:'Cala Guillola',x:1892,z:-2116,look:323},
-    {name:'Cala Montjoi',x:-4332,z:4536,look:335},
-    {name:'Cala Jóncols',x:-1728,z:4112,look:342},
-    {name:'Llançà',x:-9628,z:-10120,look:219},
-    {name:'Ante el Cap de Creus',x:4596,z:-2704,look:297}
+    {name:'Cadaqués',x:-124,z:164,look:314,course:285},
+    {name:'Portlligat',x:500,z:-980,look:289,course:55},
+    {name:'Cala Nans',x:572,z:1776,look:295,course:55},
+    {name:'Port de la Selva',x:-7240,z:-6452,look:135,course:45},
+    {name:'Roses',x:-8204,z:4660,look:329,course:285},
+    {name:'S’Encalladora',x:2712,z:-4728,look:187,course:285},
+    {name:'Tudela · Cala Culip',x:820,z:-5340,look:211,course:55},
+    {name:'Cala Guillola',x:1892,z:-2116,look:323,course:55},
+    {name:'Cala Montjoi',x:-4332,z:4536,look:335,course:105},
+    {name:'Cala Jóncols',x:-1728,z:4112,look:342,course:70},
+    {name:'Llançà',x:-9628,z:-10120,look:219,course:55},
+    {name:'Ante el Cap de Creus',x:4596,z:-2704,look:297,course:285}
   ],
   zones:[
     {name:'Cadaqués',places:[

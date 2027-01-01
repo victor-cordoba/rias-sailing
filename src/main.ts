@@ -1630,8 +1630,9 @@ async function launch(){
   get('try-cat').onclick=tryCat
   get('drill').onclick=capsizeDrill
   if(far){
-    c.wind=far.wind.knots
-    c.from=far.wind.from
+    // Each departure puts the controls back to their defaults.
+    get('wind').defaultValue=get('wind').value=String(far.wind.knots)
+    get('wind-from').defaultValue=get('wind-from').value=String(far.wind.from)
     sync()
   }
   const key=new URLSearchParams(location.search).get('vista')
