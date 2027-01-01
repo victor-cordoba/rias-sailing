@@ -1,6 +1,7 @@
 // Mismo encuadre de 960 por 640 en la arcilla de Blender y en el simulador.
 // En la cuadrícula local del puente, +X va hacia Chapela y +Z hacia Vigo.
 import {rande} from '../../src/navigation.ts'
+import {dolphins} from '../../src/rande-balizas-site.ts'
 
 export const cameras={
   bajo:{ojo:[79,2.42,-3],mira:[202,32,0],fov:44},
@@ -22,6 +23,18 @@ export const vistas=Object.fromEntries(Object.entries(cameras).map(([key,view])=
   return [key,{luz:'noon',segundos:27,mar:.35,desde:175,viento:4.2,
     ojo:world(view.ojo),mira:world(view.mira),fov:view.fov,barco:[ship[0],ship[2]]}]
 }))
+
+// Con ESPEJO=1 también existe una vista llamada «canal» en medio del
+// vano. Proporcionar un nombre estable al hueco de Domaio en las dos series.
+vistas['hueco-domaio']=vistas.canal
+// Misma distancia y lente a cada cara. Mirar ligeramente por debajo
+// del agua para que el reflejo y el propio hormigón compartan el plano.
+for(const {x,z,id} of dolphins){
+  const dx=30*Math.sign(x),dz=12*Math.sign(z)
+  const [bx,,bz]=world([x-1.8*dx,0,z+1.8*dz])
+  vistas['espejo-'+id.toLowerCase()]={luz:'afternoon',segundos:27,mar:.16,desde:175,viento:1.92,
+    ojo:world([x-dx,2.42,z+dz]),mira:world([x,-1,z]),fov:35,barco:[bx,bz]}
+}
 
 for(const id of ['norte','sur','entrada']){
   const base=vistas['marca-'+id]

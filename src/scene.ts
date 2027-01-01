@@ -683,7 +683,7 @@ export async function makeScene(){
     harbour.update(s.x,s.z,magnified,level,occlusion?ridge(camera.position):undefined)
     tideOfFleet=level
     const range=Math.hypot(cx-rande.x,cz-rande.z)
-    const shadow=galicia&&range<2000?bridgeLight(key,scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.23:1,level):undefined
+    const shadow=galicia&&range<2000?bridgeLight(key,scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.23:1,level,pixelCap<=1):undefined
     const blend=T.MathUtils.smoothstep(range,1550,2000)
     const mainLight=pixelCap>1&&!s.launch?planeOf(mainsail,direct,finishRig.main):undefined
     const jibLight=pixelCap>1&&!s.launch&&foresail?planeOf(foresail,direct,finishRig.jib):undefined
