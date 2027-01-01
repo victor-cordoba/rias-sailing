@@ -427,9 +427,14 @@ function steering(parent:T.Group,side:number,grip:T.Mesh){
   function spoke(a:number,b:number,r0:number,r1:number,w0:number,w1:number){
     const x=r0*Math.cos(a),y=r0*Math.sin(a)
     const dx=r1*Math.cos(b)-x,dy=r1*Math.sin(b)-y,length=Math.hypot(dx,dy)
-    helm.loft([0,.14,.8,1].map(t=>Array.from({length:8},(_,j):Point=>{
+    // The outer fork flattens into a 2.7 mm tongue. Bring it into the
+    // aft side of the leather, between the thumb and curled fingertips.
+    const fork=r1>.4,stations=fork?[0,.32,.73,1]:[0,.14,.8,1]
+    helm.loft(stations.map(t=>Array.from({length:8},(_,j):Point=>{
       const angle=j*Math.PI/4,d=(w0+t*(w1-w0))*Math.cos(angle)/length
-      return [x+dx*t-d*dy,y+dy*t+d*dx,-.01*Math.sin(angle)-.018*(1-(r0+(r1-r0)*t)/.435)]
+      const tip=fork&&t>=.73
+      const z=tip?.00775:-.018*(1-(r0+(r1-r0)*t)/.435)
+      return [x+dx*t-d*dy,y+dy*t+d*dx,z-(tip?.00135:.01)*Math.sin(angle)]
     })),carbon)
   }
   for(let i=0;i<3;i++){

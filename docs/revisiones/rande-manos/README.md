@@ -56,3 +56,30 @@ node scripts/qa/rande-manos.mjs "$salida/gl" juego $tomas
 WEBGPU=1 node scripts/qa/rande-manos.mjs "$salida/gpu" juego $tomas
 OJOS=1.76 SIZE=390x844 node scripts/qa/rande-manos.mjs "$salida/manga" arcilla alCostado gabiCostado infiestaCostado
 ```
+
+## El espacio entre el cuero y los radios
+
+| Mano en un volante real | Puesto de estribor en el juego |
+| --- | --- |
+| [![El patrón sujeta el aro por encima del radio](../../pruebas/bajo-rande/fotos/patron-rueda.jpg)](https://commons.wikimedia.org/?curid=105000140) | ![Ciclo desde la mano apoyada hasta soltar el volante](relevo.webp) |
+
+*[Sadarama, Gegenan bei Schietwetter](https://commons.wikimedia.org/?curid=105000140), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). La imagen del juego corresponde al ensayo de movimiento previo al ajuste de las horquillas.*
+
+Un dedo puede descansar en el cuero y atravesar el carbono por el otro lado. Con la rueda centrada, los dos índices del Capitán se metían 1,18 y 1,23 mm en el radio. Al girar, un punto del dedo medio del Grumete Patoso llegó a entrar 8,59 mm. La bifurcación termina ahora en una pletina de 2,7 mm que se une al aro hacia popa, en el hueco entre los dedos curvados y el pulgar. Las medidas del remate son un ajuste del modelo. La foto de navegación permite contrastar el gesto pero no da el espesor de esa pieza.
+
+En estribor, al recorrer el mando de −100 a 100 por enteros, el cálculo de intersecciones encontró las siguientes posiciones con al menos un triángulo de piel cortado por el carbono.
+
+| Patrón | Antes de ajustar la horquilla | Tras el ajuste |
+| --- | ---: | ---: |
+| Capitán | 43 | 0 |
+| Gabi | 61 | 0 |
+| Infiesta | 63 | 0 |
+| Grumete Patoso | 63 | 0 |
+| Pirata | 63 | 0 |
+| Nemo | 10 | 0 |
+
+El [ensayo automático](../../../tests/oceanis-radios.test.mjs) carga los dedos articulados y prueba cada cara de las horquillas por sus dos lados. El control rápido recorre cinco posiciones en las dos ruedas. Con `BARRIDO_RADIOS=1` comprobamos 2.412 combinaciones en babor y estribor sin cruces. Los 48 vértices de las puntas siguen dentro del cuero en cada volante, con un margen medido entre 4,9 y 7,6 mm. Cada lote conserva sus 1.080 triángulos. El fotograma estático y el [rodaje con el mando centrado](../rande-video/abrigo/) solo comprueban una postura.
+
+```sh
+BARRIDO_RADIOS=1 node --test tests/oceanis-radios.test.mjs
+```
