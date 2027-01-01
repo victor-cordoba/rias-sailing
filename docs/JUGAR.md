@@ -253,6 +253,20 @@ Abre **Ajustes → Salida**. Estas opciones corresponden a la rama de desarrollo
 - En **O Vao · Coruxo** busca **Praia do Vao**. La caseta azul y la pasarela central marcan el fondo del arenal. Para probar el banco, acércate desde el norte hacia el sur. Con el viento del norte aumenta la espuma. Si tocas arena, sube la orza del ILCA, cambia la altura del agua o pide ayuda. Aquí la ayuda te lleva al norte y en Samil al oeste. La franja rayada solo representa el banco del juego.
 - En **Coruxo · A Fontaíña**, usa los prismáticos para buscar **Praia da Fontaíña** entre dos puntas de roca. El barco sale a 285°, hacia el oeste. Para acercarte al arenal, gobierna hacia el sur. El rayado de la carta indica dónde el barco podría tocar el banco de arena del juego.
 
+## Bajo Rande desde la rueda
+
+[**Navegar bajo Rande**](https://sailing.victorcordoba.com/?experiencia=rande) · [Empezar con mirada libre](https://sailing.victorcordoba.com/?experiencia=rande&mirada=libre)
+
+El Kraken, un Oceanis 34.1, llega desde el oeste con arrancada. Hay 77 m hasta la línea que une los dos pilonos. Soplan 12 nudos del 175°, por estribor. Si dejas la rueda en el centro, la vista sube hacia las vigas. Prueba a escuchar el tráfico al pasar. La sombra del tablero también se ve en las velas.
+
+- Arrastra el aro para gobernar. Desliza el dedo por el cielo para mirar a un lado. Al tomar el control, la cámara deja de seguir el puente.
+- Si prefieres una vista estable, entra con **mirada libre** o activa **Reducir movimiento** en tu dispositivo.
+- El enlace abre una salida independiente. Al volver a la [dirección sin parámetros](https://sailing.victorcordoba.com/) recuperas la travesía guardada.
+
+[![Fotografía del puente de Rande desde el agua tras la ampliación, con el cargadero al fondo](pruebas/bajo-rande/fotos/rande-cajones.jpg)](https://commons.wikimedia.org/?curid=105304001)
+
+*Fotografía real de HombreDHojalata, mayo de 2021, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Busca los tirantes exteriores de la ampliación y los apoyos del [antiguo cargadero](revisiones/rande-cargadero/).*
+
 ## Por Rande hasta San Simón y las Cíes
 
 1. Abre **Logo → Paseos con piloto** y toca **Vigo → Rande → San Simón**. Puedes enlazar este tramo al volver de Cangas o Rodas con **Continuar a San Simón**. El piloto usa viento simulado de 165° y 12 kn. Pulsa **▶▶** junto al reloj para acelerar o toca la caña para gobernar.

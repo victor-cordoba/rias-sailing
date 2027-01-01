@@ -21,6 +21,7 @@ import {windDial,viewBearing} from './wind-dial'
 import {breakers} from './breakers'
 import {waterGrid} from './water-grid'
 import {samilSurf} from './samil-surf'
+import {salgueironWater} from './cangas-desagues.ts'
 import {vaoBeach,coruxoBeach} from './beach-profile'
 import {rodeira} from './rodeira'
 import {waterOptics} from './water-optics'
@@ -46,6 +47,8 @@ import {raceView} from './rivals.ts'
 import {ghostBoat} from './ghost.ts'
 import type {GhostPose} from './logbook.ts'
 import {countdown,type Regatta} from './regatta.ts'
+import {randeGaze} from './bajo-rande.ts'
+import {randeLighting} from './bajo-rande-luz.ts'
 import {boatLocker,placeHull,type Cloth} from './player-boat'
 import {fleet,wheelDelta,type BoatId} from './fleet'
 import {lens,pinchRatio} from './lens'
@@ -132,6 +135,7 @@ export async function makeScene(){
   let surf:ReturnType<typeof breakers>|undefined
   let samil:ReturnType<typeof samilSurf>|undefined,vao:typeof samil,coruxo:typeof samil
   const beach=galicia?rodeira(scene,land):undefined
+  const drains=galicia?salgueironWater(scene,land):undefined
   const harbour=far?buildFar(scene,far,land,sky,await worksOf(),portObstacles):buildPort(scene,land,sky)
   // Chosen by the eye that draws, also when a capture moves the camera last.
   let tideOfFleet=0
@@ -143,6 +147,12 @@ export async function makeScene(){
   hoist(6)
   await painted()
   const bridge=galicia?buildRande(scene,portObstacles):undefined
+  let roadCasting=false
+  function castRoad(on:boolean){
+    if(roadCasting===on)return
+    roadCasting=on
+    bridge?.structure.traverse(part=>{if(part instanceof T.Mesh)part.castShadow=on})
+  }
   const fixedCount=portObstacles.length
   dredge(portObstacles)
   const {water,pos,stride,footprint,cell,surfaceY,raiseWakes,lines}=waterGrid(),updateSea=tide.grid(lines)
@@ -251,7 +261,9 @@ export async function makeScene(){
     return true
   }
   let orbit=0,pitch=0,looking=false,drag:number|undefined,lastX=0,lastY=0
-  function orient(angle=0,elevation=0){orbit=angle*rad;pitch=elevation*rad;drag=undefined}
+  let passing=false
+  function lookUnderBridge(){passing=!calm}
+  function orient(angle=0,elevation=0){passing=false;orbit=angle*rad;pitch=elevation*rad;drag=undefined}
   const seatOffset=(id:BoatId)=>id==='cat16'?.86:id==='ilca'?.44:id==='oceanis'?.99:.76
   const chaseDistance=(id:BoatId)=>Math.max(20,12/camera.aspect)*(id==='cat16'?.758:id==='ilca'?.6:id==='oceanis'?1.36:1)
   const viewOffset=(id:BoatId,onboard:boolean)=>onboard?0:Math.atan2(5,chaseDistance(id))
@@ -322,6 +334,7 @@ export async function makeScene(){
     }
     // Off the tiller or the wheel, the same finger looks around.
     // In the tacking lesson the tiller is behind the eye.
+    passing=false
     looking=!inspect||lesson||!touchHelm(e)
     if(target){
       target=undefined
@@ -428,7 +441,11 @@ export async function makeScene(){
     const direct=scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.15:1
     sunward.value.copy(key)
     sunShare.value=direct*skyShare.value
-    finishRig.attach(group,sky,s.boat,key,s.time,level,direct,pixelCap>1&&direct>.5)
+    const mapped=pixelCap>1&&direct>.5&&!magnified
+    const cover=bridge?randeLighting(s.x,s.z,level,key):undefined
+    const lightReach=cover?.reach??40
+    castRoad(mapped&&lightReach>40)
+    finishRig.attach(group,sky,s.boat,key,s.time,level,direct,mapped,cover?.ambient,cover?.beam)
     sea.position.set(cx,0,cz)
     const caps=pixelCap>1?T.MathUtils.smoothstep(s.chop,.62,1.3):0
     surface.update(cx,cz,s.rippleX,s.rippleZ,s.chopFrom,s.chop,s.time,sun,direct,level,caps)
@@ -460,6 +477,7 @@ export async function makeScene(){
     ground?.(s,boat,level)
     if(s.capsize&&!person)person=swimmer(scene)
     const swell=(x:number,z:number)=>surfaceY(x-cx,z-cz)??wave(x,z,s.time,s.chop)
+    drains?.(cx,cz,s.time,swell,weather.stormy)
     if(s.overboard&&!astern)astern=overboardView(scene)
     astern?.(s,boat,crew,swell)
     const first=swimPose(s,boat,swell),partner=swimPose(s,boat,swell,true)
@@ -495,6 +513,11 @@ export async function makeScene(){
     const buoyY=mark?surfaceY(mark.x-cx,mark.z-cz):undefined
     marker.visible=buoyY!==undefined
     if(mark&&buoyY!==undefined)marker.position.set(mark.x,buoyY,mark.z)
+    if(passing){
+      const gaze=inspect&&s.boat==='oceanis'&&!s.launch&&!s.deck&&Math.abs(helm)<.01&&randeGaze(s)
+      if(gaze){orbit=gaze.orbit;pitch=gaze.pitch}
+      else passing=false
+    }
     // Increase depth precision for the island ridges at 8–16 km. Leave
     // the close clipping plane inside the cockpit only in first person.
     const near=s.capsize ? .12 :portrait?.06:rigView?.035:magnified?2:onboard?(active==='j80'?.16:.07):closeUp?.28:1.4
@@ -638,7 +661,7 @@ export async function makeScene(){
     harbour.update(s.x,s.z,magnified,level,occlusion?ridge(camera.position):undefined)
     tideOfFleet=level
     const range=Math.hypot(cx-rande.x,cz-rande.z)
-    const shadow=galicia&&range<2000?bridgeLight(sun,scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.23:1,level):undefined
+    const shadow=galicia&&range<2000?bridgeLight(key,scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.23:1,level):undefined
     const blend=T.MathUtils.smoothstep(range,1550,2000)
     const mainLight=pixelCap>1&&!s.launch?planeOf(mainsail,direct,finishRig.main):undefined
     const jibLight=pixelCap>1&&!s.launch&&foresail?planeOf(foresail,direct,finishRig.jib):undefined
@@ -655,7 +678,10 @@ export async function makeScene(){
     if(shadow||coves)for(let i=0;i<pos.count;i++){
       const x=cx+pos.getX(i),z=cz+pos.getZ(i)
       let shade=1-.51*coves*(coves?underSpan(x,z):0)
-      if(shadow){
+      if(shadow&&pixelCap>1&&!cinematic){
+        const dark=shadow(x,z)
+        shade*=dark+(1-dark)*blend
+      }else if(shadow){
         eye.fromBufferAttribute(pos,i).add(sea.position).sub(camera.position).normalize()
         const fresnel=.02+.98*(1-Math.min(1,Math.abs(eye.y)))**5
         eye.y=-eye.y
@@ -673,7 +699,7 @@ export async function makeScene(){
     night.update(nightfall.value>0,camera,s,boat,s.time,level,scene.fog instanceof T.FogExp2?scene.fog.density:0,buoyY===undefined?undefined:marker.position)
     // Close views need finer texels on the deck and the faces.
     const reach=portrait||inspect||rigView?4.2:closeUp||onboard?8.5*scale:shadowReach*scale
-    day.follow(boat,key,reach,portrait||inspect||rigView?1.2:reach*.55,pixelCap>1&&direct>.5&&boat.visible)
+    day.follow(boat,key,reach,portrait||inspect||rigView?1.2:reach*.55,mapped&&boat.visible,lightReach)
     // Our own RAF (and QA's manual draws) may make multiple renders
     // between the renderer's animation ticks. Report only this view.
     renderer.info.reset()
@@ -685,5 +711,8 @@ export async function makeScene(){
   }
   let triangles=0,calls=0
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
-  return {renderer,scene,seaGrid:{water,surfaceY},draw,onScreen,seen,heavens,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,finer,land,photos,orient,ferry,nearby,mist:weather.bank,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
+  // The echo belongs to the camera, including its height above the water.
+  const listener={get x(){return camera.position.x},get y(){return camera.position.y},
+    get z(){return camera.position.z},get waterLevel(){return tide.level}}
+  return {renderer,scene,listener,lookUnderBridge,seaGrid:{water,surfaceY},draw,onScreen,seen,heavens,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,finer,land,photos,orient,ferry,nearby,mist:weather.bank,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
 }

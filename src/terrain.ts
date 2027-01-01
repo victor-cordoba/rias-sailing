@@ -13,6 +13,7 @@ import {bentNormal,rockFace} from './rock-face.ts'
 import {capes} from './coast-rocks.ts'
 import {strandMap} from './strand.ts'
 import {groundContact} from './ground-shade.ts'
+import {randeContact} from './rande-contacto.ts'
 import toralla from './toralla.b64?raw'
 import {torallaSand} from './toralla-site.ts'
 import {vaoSand,vaoDune} from './vao-site.ts'
@@ -36,7 +37,7 @@ import monterreal from './baiona.b64?raw'
 import headlands from './cabos.b64?raw'
 import harbours from './harbours.b64?raw'
 import {coastField,joinSheets,sheetField,type Grid} from './height-field'
-import {PhotoLoader,packed,sheetOf,show,type Sheet as Photograph} from './photo-pack.ts'
+import {PhotoLoader,packed,sheetOf,tilePrinter,type TilePrint} from './photo-pack.ts'
 
 // Equirectangular local grid shared by rendering and chart queries.
 // Coordinates in metres, east +x, south +z. Each map has its own origin.
@@ -512,19 +513,7 @@ export async function loadTerrain(scene:T.Scene,sky:T.Color):ReturnType<typeof l
   const datum=waterDatum()
   // Full photographs, handed from tile to tile. three 0.180 breaks materials
   // that share a shader when one of their textures is disposed: never do it.
-  type Print={map:T.Texture,size:number,free:boolean}
-  const wide=({picture,levels}:Photograph)=>levels?.[0].width??picture.width
-  const prints:Print[]=[]
-  function print(photo:Photograph){
-    let s=prints.find(s=>s.free&&s.size===wide(photo))
-    if(!s){
-      s={map:prints[0].map.clone(),size:wide(photo),free:false}
-      prints.push(s)
-    }
-    s.free=false
-    show(s.map,photo)
-    return s
-  }
+  const print=tilePrinter()
   const photos:Photo[]=fields.map(({sheet:{x,z,width,depth},atlas})=>({x,z,width,depth,image:sheetOf(atlas).picture as HTMLImageElement}))
   const tiles:Array<{cx:number,cz:number,update:(distance:number)=>void}>=[]
   let loaded=0
@@ -673,13 +662,12 @@ export async function loadTerrain(scene:T.Scene,sky:T.Color):ReturnType<typeof l
     // Preserve the narrow headlands on the horizon, even at 15 km.
     const isles=sheet===vigo&&col<=span*2&&col>=span&&row>=span*3&&row<=span*5
     const groups=new Map<number,T.Mesh<T.BufferGeometry,T.MeshStandardNodeMaterial>>()
-    let level=0,requested=false,photo:{image:HTMLImageElement,near?:Print,far:T.Texture}|undefined,wanted=false,asked=false
+    let level=0,requested=false,photo:{image:HTMLImageElement,near?:TilePrint,far:T.Texture}|undefined,wanted=false,asked=false
     // A tile left behind keeps a small copy and lends its sheet to the next
     // one, so that a long passage does not pile up photographs in a phone.
     function sharpen(distance:number){
-      if(!photo)return
       wanted=distance<6800
-      if(wanted===!!photo.near||asked)return
+      if(!photo||wanted===!!photo.near||asked)return
       const hang=(map:T.Texture)=>{tileMaterial.map=map;repaint(map)}
       if(photo.near){
         photo.near.free=true
@@ -719,6 +707,7 @@ export async function loadTerrain(scene:T.Scene,sky:T.Color):ReturnType<typeof l
         for(const mesh of groups.values())mesh.visible=mesh===next
         if(d===1&&!fine.length)for(const patch of inserts){
           const mesh=harbourSurface(patch,tileMaterial,datum,light,sheet,wild)
+          if(name==='6-2'&&patch.x0===4320)randeContact(scene,patch,mesh)
           if(tileMaterial.map!==atlas)localUV(mesh.geometry,west,north)
           fine.push(mesh)
           scene.add(mesh)
@@ -740,15 +729,16 @@ export async function loadTerrain(scene:T.Scene,sky:T.Color):ReturnType<typeof l
       if(requested||distance>4900||!sheet.photos.includes(name))return
       requested=true
       void loadOrtho(loader,name).then(fresh=>{
-        fresh.colorSpace=T.SRGBColorSpace
-        fresh.anisotropy=4
-        const sheet=sheetOf(fresh),image=sheet.picture as HTMLImageElement
-        // A new tile also takes the sheet of one left behind, before the
-        // graphics card hears of its own: a passage to Corrubedo would
-        // otherwise pile up 12 MB for each tile on the way.
-        const own=prints.some(s=>s.free&&s.size===wide(sheet))?print(sheet):{map:fresh,size:wide(sheet),free:false}
-        if(!prints.includes(own))prints.push(own)
-        const map=own.map
+        const image=sheetOf(fresh).picture as HTMLImageElement
+        image.dataset.tile=tileName(name)
+        const small=document.createElement('canvas')
+        small.width=small.height=384
+        small.getContext('2d')!.drawImage(image,0,0,384,384)
+        const far=new T.CanvasTexture(small)
+        far.colorSpace=T.SRGBColorSpace
+        // A late arrival still belongs on the chart. Only borrow a full
+        // texture if the boat is still close when the photograph is ready.
+        const own=wanted?print(fresh):undefined,map=own?.map??far
         // The two near LODs share this UV attribute.
         local=true
         for(const g of pages)localUV(g,west,north)
@@ -758,12 +748,6 @@ export async function loadTerrain(scene:T.Scene,sky:T.Color):ReturnType<typeof l
           localUV(mesh.geometry,west,north)
         }
         repaint(map,true)
-        image.dataset.tile=tileName(name)
-        const small=document.createElement('canvas')
-        small.width=small.height=384
-        small.getContext('2d')!.drawImage(image,0,0,384,384)
-        const far=new T.CanvasTexture(small)
-        far.colorSpace=T.SRGBColorSpace
         photo={image,near:own,far}
         photos.push({x:west,z:north,width:4096,depth:4096,image})
         loaded++

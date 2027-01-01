@@ -2,6 +2,8 @@ import {skyShare} from './daylight.ts'
 import * as T from 'three/webgpu'
 import {attribute,cameraPosition,cameraViewMatrix,floor,mix,mod,positionGeometry,step,texture,uv,varying,vec2,vec3,vec4} from 'three/tsl'
 import {landImage} from './land-cover.ts'
+import {galicia} from './world.ts'
+import {distantCrown} from './rias-horizonte-monte.ts'
 
 // Stands of maritime pine, eucalyptus and oak rendered from modelled trees
 // (scripts/costa/arboles.py): albedo with its own occlusion, and relief.
@@ -25,7 +27,8 @@ function leaves(atlas:Atlas){
   const st=vec2(u,v).mul(.98).add(.01).add(vec2(mod(index,2),floor(index.div(2)).negate().add(rows-1))).div(vec2(2,rows))
   const leaf=texture(map,st),bump=texture(relief,st).rgb.mul(2).sub(1)
   const material=new T.MeshStandardNodeMaterial({alphaTest:.4,roughness:1})
-  material.colorNode=vec4(leaf.rgb.mul(1.32),leaf.a)
+  const colour=galicia?leaf.rgb.mul(varying(distantCrown(root.xy))):leaf.rgb
+  material.colorNode=vec4(colour.mul(1.32),leaf.a)
   // Each stand turns about its trunk to face the eye. Crossed planes seen
   // on edge collapse into solid bars once their mipmaps shrink.
   const away=cameraPosition.xz.sub(root.xy).normalize()
@@ -38,7 +41,7 @@ function leaves(atlas:Atlas){
   const bent=right.mul(swell).add(vec3(0,1,0).mul(bump.y.add(.3))).add(facing.mul(bump.z.mul(.7).max(.2)))
   material.normalNode=cameraViewMatrix.mul(vec4(bent.normalize(),0)).xyz.normalize()
   // Thin leaves let through a little light from the sky behind them.
-  material.emissiveNode=leaf.rgb.mul(vec3(.05,.06,.03)).mul(skyShare)
+  material.emissiveNode=colour.mul(vec3(.05,.06,.03)).mul(skyShare)
   material.name='Arbolado'
   shared.set(atlas,material)
   return material

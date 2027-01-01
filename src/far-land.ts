@@ -19,7 +19,7 @@ import {release,slim} from './slim.ts'
 import {geodata,world,type Far} from './world.ts'
 import type {Grid} from './height-field.ts'
 import type {Photo} from './chart-view.ts'
-import {PhotoLoader,packed,sheetOf,show,takes,type Sheet} from './photo-pack.ts'
+import {PhotoLoader,packed,sheetOf,tilePrinter,type TilePrint} from './photo-pack.ts'
 
 const fetched=async(name:string)=>{
   const r=await fetch(stamped(geodata+name))
@@ -47,15 +47,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   const datum=uniform(0),photos:Photo[]=[{...bounds,image:sheetOf(atlas).picture as HTMLImageElement}]
   // three 0.180 breaks materials that share a shader when one of their
   // textures is disposed: photographs are lent from tile to tile instead.
-  type Print={map:T.Texture,free:boolean}
-  const sheets:Print[]=[]
-  function print(photo:Sheet){
-    let s=sheets.find(s=>s.free&&takes(s.map,photo))
-    if(!s)sheets.push(s={map:sheets[0].map.clone(),free:false})
-    s.free=false
-    show(s.map,photo)
-    return s
-  }
+  const print=tilePrinter()
   const shade=new T.DataTexture(reliefShade({...base,land:heights.map(h=>Math.max(0,h))}),width,rows,T.RedFormat)
   shade.magFilter=shade.minFilter=T.LinearFilter
   shade.unpackAlignment=1
@@ -235,7 +227,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
       }
       return list
     }
-    let material=common,level=0,requested=false,photo:{image:HTMLImageElement,near?:Print,far:T.Texture}|undefined,wanted=false,asked=false
+    let material=common,level=0,requested=false,photo:{image:HTMLImageElement,near?:TilePrint,far:T.Texture}|undefined,wanted=false,asked=false
     const groups=new Map<number,T.Mesh>(),near:Block[]=[]
     function sharpen(distance:number){
       wanted=distance<6800
@@ -286,23 +278,22 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
       void loader.loadAsync(geodata+name+'.webp').then(map=>{
         map.colorSpace=T.SRGBColorSpace
         map.anisotropy=4
-        // As in the Rías: a new tile takes the sheet of one left behind before
-        // the graphics card hears of its own, or a passage piles them up.
-        const sheet=sheetOf(map),image=sheet.picture as HTMLImageElement,lent=sheets.some(s=>s.free&&takes(s.map,sheet)),own=lent?print(sheet):{map,free:false}
-        if(!lent)sheets.push(own)
-        for(const mesh of groups.values())localUV(mesh.geometry,west,north)
-        // The blocks of a fine grid share their vertices.
-        const seen=new Set<unknown>()
-        for(const {geometry,uv} of near)if(!seen.has(uv)){seen.add(uv);localUV(geometry,west,north)}
-        material=ground(own.map)
-        for(const mesh of groups.values())mesh.material=material
-        for(const b of near)b.dress(material)
+        const image=sheetOf(map).picture as HTMLImageElement
         const small=document.createElement('canvas')
         image.dataset.tile=name+'.webp'
         small.width=small.height=384
         small.getContext('2d')!.drawImage(image,0,0,384,384)
         const copy=new T.CanvasTexture(small)
         copy.colorSpace=T.SRGBColorSpace
+        // A late arrival still belongs on the chart, even if it is far away.
+        const own=wanted?print(map):undefined
+        for(const mesh of groups.values())localUV(mesh.geometry,west,north)
+        // The blocks of a fine grid share their vertices.
+        const seen=new Set<unknown>()
+        for(const {geometry,uv} of near)if(!seen.has(uv)){seen.add(uv);localUV(geometry,west,north)}
+        material=ground(own?.map??copy)
+        for(const mesh of groups.values())mesh.material=material
+        for(const b of near)b.dress(material)
         photo={image,near:own,far:copy}
         photos.push({x:west,z:north,width:4096,depth:4096,image})
         loaded++

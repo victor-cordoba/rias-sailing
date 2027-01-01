@@ -40,8 +40,15 @@ import {noise} from './noise.ts'
 import type {Hidden} from './ridge'
 import {dikeCangas,cangasHead,market,landing,shed,marketHillside} from './cangas.ts'
 import {abutment,marketDetails,promenadeDetails,streetBase} from './cangas-front.ts'
+import {buildSalgueiron,salgueironTone} from './cangas-salgueiron.ts'
+import {belowPromenade,dressCantil} from './cangas-cantil.ts'
+import {salgueironCoats,type Coating} from './cangas-salgueiron-acabado.ts'
 import {northArm,platform,approaches,rampSet,promenadeRow,plot} from './cangas-marina.ts'
 import {buildCangasQuay} from './cangas-quay.ts'
+import {towerCangas} from './cangas-baliza.ts'
+import {landingY,lanternAccess,lightCangas} from './cangas-baliza-site.ts'
+import {armourCangas} from './cangas-escollera.ts'
+import {stairAccess,stepsCangas} from './cangas-escalera.ts'
 import {domaio} from './domaio.ts'
 import {quayFinish,quayPad,shutter,wallGeometry,padStart,padPitch,fishPitch,type FenderRows,portPaint} from './quay-finish.ts'
 import {crown,species} from './trees.ts'
@@ -59,6 +66,8 @@ import {carracido} from './nosa.ts'
 import {quayRodas,lightCies,causeway} from './rodas.ts'
 import type {Skyline} from './coast-light.ts'
 import {rande} from './navigation.ts'
+import {cargoContacts} from './rande-cargadero-site.ts'
+import {loadingPier} from './rande-cargadero-surface.ts'
 import {bridgePoint,randeRafts} from './rafts.ts'
 import * as T from 'three/webgpu'
 
@@ -68,7 +77,7 @@ export const portObstacles:Obstacle[] = []
 
 type Point = [number,number,number]
 type Kind = 'ledge'|'slab'|'cobble'|'grass'|'carrier'|'car'|'arcade'|'wall'|'pad'|'shutter'|'gable'|'fitting'|'hip'|'balcony'|'cargo'|'coaster'|'pane'|'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'|PontoonKind
-type Instance = FenderRows & {matrix:T.Matrix4,color:number,floating:boolean,storeys?:number}
+type Instance = FenderRows & {matrix:T.Matrix4,color:number,floating:boolean,storeys?:number,coat?:Coating}
 
 // Hard eaves and four sloping clay faces. Keep the base at Y=0 for
 // the masonry cornice. The same roof is instanced over the old town.
@@ -127,10 +136,10 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // The zones of the north run twice. The survey, at the start, leaves their
   // solids and their skyline; the drawing waits until the boat comes near.
   let pass:'whole'|'survey'|'draw'='whole'
-  function add(kind:Kind,color:number,floating=false,storeys?:number){
+  function add(kind:Kind,color:number,floating=false,storeys?:number,coat?:Coating){
     if(hush||pass==='survey')return
     pose.updateMatrix()
-    batches[kind].push({matrix:pose.matrix.clone(),color,floating,storeys})
+    batches[kind].push({matrix:pose.matrix.clone(),color,floating,storeys,coat})
   }
   function area(x0:number,z0:number,a:number,floating=false){
     // The two urban approaches use continuous masonry at metre scale.
@@ -138,7 +147,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       (x0> -4900&&x0< -4250&&z0> -1900&&z0< -1290)
     const ca=Math.cos(a),sa=Math.sin(a)
     const at=(x:number,z:number)=>({x:x0+x*ca+z*sa,z:z0-x*sa+z*ca})
-    function put(color:number,x:number,y:number,z:number,w:number,h:number,d:number,kind:Kind='box',storeys?:number){
+    function put(color:number,x:number,y:number,z:number,w:number,h:number,d:number,kind:Kind='box',storeys?:number,coat?:Coating){
       const q=at(x,z)
       if(pass!=='draw'&&(kind==='pane'||kind==='facade'||kind==='gallery'||kind==='house'||kind==='box'||kind==='wall')&&h>=3&&w>=6&&d>=5){
         skyline.push({x:q.x,z:q.z,top:y+h/2,radius:Math.sqrt(w*d)*.53,color})
@@ -153,7 +162,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
         pose.scale.set(d,h,w)
       }else pose.scale.set(w,h,d)
       // The tide lifts the walkway, never the piles that hold it.
-      add(kind,color,floating&&kind!=='pile',storeys)
+      add(kind,color,floating&&kind!=='pile',storeys,coat)
     }
     function beam(col:number,b:Point,e:Point,width:number,kind:Kind='box'){
       const start=at(b[0],b[2]),end=at(e[0],e[2])
@@ -272,13 +281,25 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     const span=Math.hypot(bx-ax,bz-az)
     const arm=area((ax+bx)/2,(az+bz)/2,Math.atan2(az-bz,bx-ax))
     const top=rock?3.32:2.12,width=rock?6.2:5.8
+    const access=bx===cangasHead.x&&bz===cangasHead.z
     arm.quay(0,0,span,width,top)
     if(!rock)arm.facing(span,-width/2,top)
     for(const side of [-1,1]){
       const z=side*(width/2-.28)
-      arm.put(white,0,top+1.23,z,span,.083,.09)
-      arm.put(white,0,top+.75,z,span,.057,.07)
-      for(let x=-span/2;x<span/2;x+=3.6)arm.put(white,x,top+.72,z,.078,1.16,.078)
+      // En el segundo brazo de Cangas se baja a la dársena por dentro
+      // y se accede a la baliza por fuera. La obra sigue entera.
+      const {fromEnd,half}=side===1?lanternAccess:stairAccess
+      const centre=span/2-fromEnd,lo=centre-half,hi=centre+half
+      function rail(col:number,y:number,d:number,h:number,w:number){
+        if(!access)return arm.put(col,0,y,d,span,h,w)
+        arm.put(col,(lo-span/2)/2,y,d,lo+span/2,h,w)
+        arm.put(col,(hi+span/2)/2,y,d,span/2-hi,h,w)
+      }
+      rail(white,top+1.23,z,.083,.09)
+      rail(white,top+.75,z,.057,.07)
+      for(let x=-span/2;x<span/2;x+=3.6){
+        if(!access||x<lo||x>hi)arm.put(white,x,top+.72,z,.078,1.16,.078)
+      }
       if(!rock)continue
       // The outer apron slopes away into the water, with a darker wet foot.
       arm.solid(0,side*4.65,span,4.4)
@@ -286,9 +307,10 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       arm.put(0x282e29,0,.04,side*4.59,span,1.38,1.32)
       // Drainage gaps, coping and a third rail. Wet armour is darker
       // towards the toe. Use the existing rock instances and random stream.
-      arm.put(0xb9b9af,0,top+.17,side*3.01,span,.31,.54)
-      arm.put(white,0,top+.43,z,span,.075,.075)
+      rail(0xb9b9af,top+.17,side*3.01,.31,.54)
+      rail(white,top+.43,z,.075,.075)
       for(let x=6-span/2;x<span/2;x+=9){
+        if(access&&x>=lo&&x<=hi)continue
         arm.put(0x434542,x,top+.17,side*3.284,.063,.31,.02)
       }
       for(let i=0;i<3;i++)for(let x=-span/2;x<span/2;x+=1.96){
@@ -311,7 +333,9 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
         }
       }
     }
-    for(let x=12-span/2;x<span/2;x+=46){
+    for(let u=12-span/2;u<span/2;u+=46){
+      const stair=span/2-stairAccess.fromEnd
+      const x=access&&Math.abs(u-stair)<stairAccess.half?stair+stairAccess.lampOffset:u
       arm.put(steel,x,top+3.8,-2,.113,7.6,.113)
       arm.put(steel,x,top+.49,-2,.21,1.02,.21)
       arm.beam(steel,[x,top+7.56,-2],[x,top+7.91,-1.26],.084)
@@ -710,7 +734,10 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // Cangas. PNOA crop of the Work JPEG, checked against the terrain.
   // The entrance is north of the eastern head, not south of the marina.
   seed=41219
+  const armour=armourCangas(batches.rock,batches.rubble,boulder,finish.level)
   for(const {a,b} of dikeCangas)breakwater(a.x,a.z,b.x,b.z,true)
+  armour.arms()
+  port.add(stepsCangas(armour,batches.rock,batches.rubble,finish.level))
   for(const {x,y,z,a,b} of abutment(height)){
     pose.position.set(x,y,z)
     pose.rotation.set(b,a*4.6,1.18*b-.5)
@@ -736,21 +763,15 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     pose.scale.set(1.68,3.18,1.65)
     add('rock',i%3?0x51554f:0x7c7363)
   }
-  beacon.put(white,0,5.47,0,2.12,4.04,2.12)
-  beacon.put(0x446a59,0,7.85,0,2.28,1.08,2.28)
-  // The head is a visual aid only. No real light characteristic is assigned.
-  beacon.put(0xc9c5b8,0,3.49,0,4.42,.37,4.42)
-  beacon.put(steel,0,8.51,0,2.92,.23,2.92)
-  beacon.put(0xb8dfb5,0,8.87,0,.61,.58,.61)
-  beacon.put(0x28433d,0,9.21,0,.71,.11,.71)
-  beacon.put(steel,0,9.48,0,.075,.53,.075)
-  for(const x of [-.24,.24])beacon.put(steel,x,6.49,1.18,.05,5.73,.076)
-  for(let j=0;j<18;j++)beacon.put(steel,0,3.97+j*.304,1.22,.54,.052,.076)
-  for(const s of [-1,1]){
-    beacon.put(white,1.34*s,9.29,0,.08,.08,2.77)
-    beacon.put(white,0,9.29,s*1.34,2.77,.08,.08)
-    for(const t of [-1,1])beacon.put(white,s*1.34,8.98,t*1.34,.081,.75,.081)
-  }
+  armour.head()
+  // La torre está unos metros antes de las últimas piedras del morro.
+  // Un pequeño rellano sobre la escollera une la señal con el paseo.
+  const lampLanding=area(lightCangas.x,lightCangas.z,lanternAccess.angle)
+  const inside=3.25-lanternAccess.across,outside=lanternAccess.outer
+  const depth=outside-inside,middle=(inside+outside)/2,breadth=2*lanternAccess.half+.21
+  lampLanding.put(0x928f86,0,1.17,middle,breadth-.13,4.22,depth-.1,'ashlar')
+  lampLanding.put(0xd3d0c7,0,landingY-.11,middle,breadth,.22,depth)
+  port.add(towerCangas())
   const terminal=area(-4596,-1808,Math.PI)
   terminal.quay(0,0,235,29,3.3)
   // The shed stands 10 m west of the middle of the mole, under a pale
@@ -787,7 +808,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   west.quay(0,0,182,31)
   for(const pier of approaches)pontoon(pier.x,pier.z,pier.angle,pier.length,pier.gap)
   const ramps=rampSet(port,box,matte)
-  buildCangasQuay(area,height,(x,y,z,index)=>streetTree(area(x,z,0),0,y,0,index))
+  buildCangasQuay(area,height,(x,y,z,index)=>streetTree(area(x,z,0),0,y,0,index),port)
 
   // Western apron at Cangas. Two parallel sheds on the white footprint.
   const fish=area(market.x,market.z,market.angle)
@@ -887,13 +908,17 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // individual balconies and roof colours are illustrative.
   const street=area(promenadeRow.x,promenadeRow.z,promenadeRow.angle)
   streetBase(street.put,height)
+  const salgueironFinish=salgueironCoats()
+  const firstStone=batches.wall.length
+  buildSalgueiron(area)
+  const cantil=new WeakSet(batches.wall.slice(firstStone).filter(belowPromenade))
   const tones=[0xf1e4cf,0xfff8e6,0xead3b7,0xd6e1dd,0xc0b8ad,0xe0c6b9,0xebb794]
   for(let i=0;i<34;i++){
     const home=plot(i,height)
     if(!home)continue
     const {z,floor,top,toe,floors}=home
     if(toe<floor)street.put(0xc2b8a7,0,(toe+floor+.09)/2,z,16.08,floor+.09-toe,14.36,'ashlar')
-    street.put(tones[(i*5+Math.floor(i/6))%tones.length],0,(floor+top)*.5,z,16,top-floor,14.34,'house',floors)
+    street.put(salgueironTone(i)??tones[(i*5+Math.floor(i/6))%tones.length],0,(floor+top)*.5,z,16,top-floor,14.34,'house',floors)
     const covered=i%7===2||i%7===3||i%7===6
     street.put(covered?0xa99888:stone,0,top+.11,z,16.74,.27,14.53)
     if(covered)street.put(clay[i%4],0,top+.24,z,16.86,1.86+i%3*.49,14.53,'hip')
@@ -1163,7 +1188,9 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       home.put(pick(walls),0,(top+low-1)/2,0,w,top-low+1,d,'house')
       const roof=pick(clay),slope=.36,half=(d/2+.6)
       home.put(stone,0,top+.14,0,w+.45,.32,d+.35)
-      for(const side of [-1,1]){
+      // add() skips the check in put(). Keep the colour draw in the seed
+      // sequence, but leave these roofs out with their walls in trace mode.
+      if(!traced)for(const side of [-1,1]){
         const q=home.at(0,side*half/2)
         pose.position.set(q.x,top+.25+half*Math.tan(slope)/2,q.z)
         pose.rotation.set(slope*side,az,0,'YXZ')
@@ -1178,31 +1205,10 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   village(590,566,374,174,.46)
   village(121,332,362,89,.24)
   traced=false
-  // Narrow two-section industrial jetty to the east. Height and trusses
-  // are scenic. The footprint participates in the same contacts as the chart.
-  function jetty(a:number,b:number,c:number,d:number){
-    const p=bridgePoint(a,b),q=bridgePoint(c,d)
-    const span=Math.hypot(q.x-p.x,q.z-p.z)
-    const t=area((p.x+q.x)/2,(p.z+q.z)/2,Math.atan2(p.z-q.z,q.x-p.x))
-    t.solid(0,0,span,6.6)
-    t.put(0x6b5141,0,6,0,span,1.2,6.4)
-    const n=Math.ceil(span/14)
-    for(const side of [-1,1]){
-      const z=side*2.66
-      t.put(0x904e31,0,8.54,z,span,.32,.32)
-      for(let i=0;i<=n;i++){
-        const x=span*(i/n-.5)
-        t.put(0x554b41,x,2.47,z,.89,7.58,.89)
-        t.put(0x322f28,x,.15,z,1.03,1.72,1.03)
-        t.put(0x9a654d,x,7.52,z,.31,2.1,.31)
-        if(i===n)continue
-        t.beam(0x704632,[x,6.46,z],[x+span/n/2,8.51,z],.25)
-        t.beam(0x704632,[x+span/n/2,8.51,z],[x+span/n,6.46,z],.25)
-      }
-    }
-  }
-  jetty(544,466,579,450)
-  jetty(579,450,587,475)
+  // Coto Wagner on the east side of Rande. A mast can touch the lower
+  // chord even where the hull fits between the three concrete caissons.
+  cargoContacts(portObstacles)
+  port.add(loadingPier(finish.level))
 
   const city=area(0,0,0)
   function grove(cx:number,cz:number,rx:number,rz:number,count:number){
@@ -1434,7 +1440,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       const m=part.matrix.elements
       const cell=kind==='fitting'||kind==='cleat'?180:kind==='balcony'?760:5000
       const sector=cells&&kind!=='cleat'?Math.floor(m[12]/cells)+','+Math.floor(m[14]/cells):districtName!=='Puerto'&&kind!=='cleat'?districtName:Math.floor((m[12]+2500)/cell)+','+Math.floor((m[14]+2700)/cell)
-      const key=sector+(part.floating?'/float':'')
+      const key=sector+(part.floating?'/float':'')+(part.coat??'')+(kind==='wall'&&cantil.has(part)?'/cantil':'')
       if(!groups.has(key))groups.set(key,[])
       groups.get(key)!.push(part)
     }
@@ -1442,9 +1448,12 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       const geometry=kind==='wall'?wallGeometry(list):kind==='house'||kind==='facade'||kind==='gallery'?
         frontageGeometry(list,kind):kind==='tree'||kind==='crown'?
         species(geometries[kind],list.map(upright),({x,z})=>Math.abs(Math.round(x+z))%2):geometries[kind]
-      const mesh=new T.InstancedMesh(geometry,materials[kind],list.length)
+      const stone=kind==='rock'||kind==='rubble'?armour.batch(kind,list):undefined
+      const mesh=new T.InstancedMesh(stone?.geometry??geometry,stone?.material??materials[kind],list.length)
       if(list[0].floating)floaters.push(mesh)
+      if(list[0].coat)salgueironFinish(mesh,list[0].coat)
       mesh.name=districtName+' · '+kind
+      if(kind==='wall'&&cantil.has(list[0]))dressCantil(mesh,list,finish.level)
       list.forEach(({matrix,color:tint},i)=>{
         mesh.setMatrixAt(i,matrix)
         mesh.setColorAt(i,color.setHex(tint))

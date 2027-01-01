@@ -1,0 +1,7 @@
+{
+  "desde-meirande": {"ojo":[5922.06,7.44,-4616.7],"mira":[5983.84,11.99,-4695.33],"fov":18.7722,"luz":"noon"},
+  "desde-el-puente": {"ojo":[5699.12,2.67,-4904.5],"mira":[6120,11,-4856],"fov":18,"luz":"sunset"},
+  "desde-la-ria": {"ojo":[6047,2.67,-4982],"mira":[6110,11,-4850],"fov":47,"luz":"afternoon"},
+  "primera-pila": {"ojo":[6012.8,2.67,-4831],"mira":[6068,6.8,-4830],"fov":38,"luz":"noon"},
+  "pasarela": {"ojo":[6139,2.36,-4831],"mira":[6196,9,-4833.81],"fov":46,"luz":"afternoon"}
+}

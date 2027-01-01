@@ -131,16 +131,30 @@ test('Vigo y Cangas · la marea cambia el material sin mover defensas ni contact
   }
   assert.deepEqual(portObstacles,contacts)
 
-  const roofs=batches('gable').find(m=>m.boundingSphere.center.x< -4000)
-  assert.equal(roofs.count,2)
-  roofs.geometry.computeBoundingBox()
+  // La lonja y Salgueirón comparten el lote de cubiertas. Identificar
+  // los dos tejados por solar aunque cambie el orden de las instancias.
+  const roofs=[]
   const matrix=new Matrix4()
-  for(const [i,centre] of [shed.rear,shed.centre].entries()){
-    roofs.getMatrixAt(i,matrix)
-    const b=new Box3().copy(roofs.geometry.boundingBox).applyMatrix4(matrix)
+  const origin=marketPoint(0,0),east=marketPoint(1,0)
+  const ux=east.x-origin.x,uz=east.z-origin.z
+  for(const batch of batches('gable')){
+    batch.geometry.computeBoundingBox()
+    for(let i=0;i<batch.count;i++){
+      batch.getMatrixAt(i,matrix)
+      const x=matrix.elements[12],z=matrix.elements[14]
+      const u=(x-origin.x)*ux+(z-origin.z)*uz,v=(z-origin.z)*ux-(x-origin.x)*uz
+      if(Math.abs(u)<=landing.edge&&Math.abs(v)<=landing.half){
+        roofs.push({x,z,box:new Box3().copy(batch.geometry.boundingBox).applyMatrix4(matrix)})
+      }
+    }
+  }
+  assert.equal(roofs.length,2)
+  for(const centre of [shed.rear,shed.centre]){
     const p=marketPoint(centre,0)
+    const matches=roofs.filter(r=>Math.abs(r.x-p.x)<.001&&Math.abs(r.z-p.z)<.001)
+    assert.equal(matches.length,1)
+    const b=matches[0].box
     assert.ok(Math.abs(b.min.y-shed.eaves)<.001&&Math.abs(b.max.y-shed.ridge)<.001)
-    assert.ok(Math.abs(matrix.elements[12]-p.x)<.001&&Math.abs(matrix.elements[14]-p.z)<.001)
   }
 })
 

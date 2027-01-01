@@ -101,7 +101,7 @@ export function daylight(renderer:T.WebGPURenderer,scene:T.Scene,light:T.Directi
 
   // Follow the boat in steps of whole texels: a sliding map would shimmer.
   const right=new T.Vector3(),up=new T.Vector3(),focus=new T.Vector3()
-  function follow(boat:T.Object3D,sun:T.Vector3,reach:number,height:number,active:boolean){
+  function follow(boat:T.Object3D,sun:T.Vector3,reach:number,height:number,active:boolean,distance=40){
     // Keep the light casting: switching it off frees the depth map that the
     // compiled materials still sample, and the next frame fails.
     light.shadow.intensity=active?1:0
@@ -114,7 +114,11 @@ export function daylight(renderer:T.WebGPURenderer,scene:T.Scene,light:T.Directi
       light.target.updateMatrixWorld()
       return
     }
-    if(lens.right!==reach){
+    // Near Rande the sun must look past the road before it reaches the
+    // mast. Extra depth needs no extra texels. Preserve bias in metres.
+    if(lens.right!==reach||lens.far!==distance+40){
+      lens.far=distance+40
+      light.shadow.bias=-.0004*79/(lens.far-lens.near)
       lens.left=lens.bottom=-reach
       lens.right=lens.top=reach
       lens.updateProjectionMatrix()
@@ -127,7 +131,7 @@ export function daylight(renderer:T.WebGPURenderer,scene:T.Scene,light:T.Directi
     const a=focus.dot(right),b=focus.dot(up)
     focus.addScaledVector(right,Math.round(a/texel)*texel-a).addScaledVector(up,Math.round(b/texel)*texel-b)
     light.target.position.copy(focus)
-    light.position.copy(focus).addScaledVector(sun,40)
+    light.position.copy(focus).addScaledVector(sun,distance)
     light.target.updateMatrixWorld()
     boat.traverse(o=>{
       if(!(o instanceof T.Mesh)||o.userData.lit)return
