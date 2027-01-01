@@ -189,7 +189,9 @@ export function limestone(map:T.Texture,place:Pick<FinePlace,'pale'|'warm'|'sand
   const {tint,bend,mass,blotch}=place.sand?rockFace('esquisto',{broad:17,fine:4.6,dip:.03}):rockFace('caliza',{broad:42,fine:8.5,dip:.24})
   const stain=smoothstep(.36,.66,broad.mul(.5).add(blotch.mul(.5)).add(mass.sub(.5).mul(.4)))
   const rock=mix(vec3(...place.pale),vec3(...place.warm),stain).mul(tint).mul(.86)
-  m.normalNode=bentNormal(bend)
+  // Pale level ground by the water is sand: the relief of the rock fades there.
+  const beach=smoothstep(.992,.972,n.y).oneMinus().mul(smoothstep(.24,.36,light)).mul(smoothstep(4.5,2.2,q.y))
+  m.normalNode=bentNormal(place.sand?bend.mul(beach.mul(.85).oneMinus()):bend)
   // The photograph knows the gentle ground: its light and where scrub grows.
   // On a wall it is a smear or a shadow, so scrub follows the ledges.
   const tuft=mix(wall(monte,46,46),ground(monte,46),flat).b,small=mix(wall(monte,15,15),ground(monte,15),flat).b
@@ -206,9 +208,7 @@ export function limestone(map:T.Texture,place:Pick<FinePlace,'pale'|'warm'|'sand
   const stone=mix(dry.mul(washed),leaf,bush.mul(.92)).mul(shade).mul(tide)
   let colour=vec3(stone)
   if(place.sand){
-    // Pale level ground by the water: dry sand, darker where it is wet.
-    const level=smoothstep(.992,.972,n.y).oneMinus(),bright=smoothstep(.24,.36,light)
-    const beach=level.mul(bright).mul(smoothstep(4.5,2.2,q.y))
+    // Dry sand, darker where it is wet.
     const earth=photo.mul(place.wood?mix(vec3(.70,.61,.48),vec3(.40,.47,.25),smoothstep(5,11,q.y).mul(smoothstep(.62,.40,light))):vec3(.70,.61,.48)).mul(ground(roca,23).b.mul(.5).add(.62))
     const soil=(place.wood?smoothstep(.66,.84,n.y):smoothstep(.86,.96,n.y)).mul(grown.oneMinus())
     const wet=smoothstep(.15,.7,q.y.sub(datum)).oneMinus(),{grain}=groundGrain()

@@ -1,21 +1,25 @@
 import * as T from 'three/webgpu'
 import {kit} from './formentera.ts'
 import {coveKit} from './poniente.ts'
-import {boathouses,grossa,serra,slips} from './tramuntana-site.ts'
+import {beaches,boathouses,grossa,loose,serra,slips} from './tramuntana-site.ts'
 import {slipOf} from './poniente.ts'
 import {flats,terraced} from './tramuntana-hotels.ts'
 import {resortGeometry,type Plan} from './antoni.ts'
 import {homesMaterial} from './homes.ts'
 import {fleetGeometry} from './hull.ts'
+import {dice,person,type People} from './beach-people.ts'
 
 // What tells each cove of the north apart: the ring of boathouses of Es
 // Portitxol and its neighbours, the concrete hotel never finished over Cala
 // d’en Serra, the hotels in terraces of Port de Sant Miquel, the boats on
 // their rails and the ruined lighthouse of Punta Grossa. Doors, gaps in the
 // walls and balconies are scenery.
-export function tramuntana(scene:T.Scene,height:(x:number,z:number)=>number,sky:T.Color){
+export function tramuntana(scene:T.Scene,height:(x:number,z:number)=>number,sky:T.Color,people:People){
   const cove=coveKit(scene,height,sky),{pads,skyline,plain,lime,worn,grey,old,clay,dark,rubble,site}=cove
   cove.rows(boathouses)
+  for(const b of beaches)people.beach(b)
+  const roll=dice(61)
+  for(const p of loose)people.add(person(p.posture,p.x,p.z,p.turn,roll,'top' in p?p.top:0,'top' in p))
   {
     const k=kit(),bare=plain(0xa39c90,.95),stain=plain(0x857e73,1),storey=3.1
     for(const [n,{x,z,w,d,floors}] of serra.entries()){

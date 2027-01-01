@@ -39,7 +39,7 @@ export const eivissa:Far={
     {name:'Cala Vedella',x:-16360,z:560,look:115,course:225},
     {name:'Es Cubells',x:-12160,z:5110,look:17,course:210},
     {name:'Es Portitxol',x:-1010,z:-17470,look:180,course:50},
-    {name:'Port de Sant Miquel',x:2600,z:-18300,look:180,course:20},
+    {name:'Port de Sant Miquel',x:2600,z:-18300,look:180,course:45},
     {name:'Cala d’en Serra',x:11230,z:-20900,look:262,course:50},
     {name:'Cala Sant Vicent',x:15990,z:-17090,look:308,course:95},
     {name:'Es Figueral',x:15979,z:-14856,look:262,course:80},
