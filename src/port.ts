@@ -67,7 +67,7 @@ import {quayRodas,lightCies,causeway} from './rodas.ts'
 import type {Skyline} from './coast-light.ts'
 import {rande} from './navigation.ts'
 import {cargoContacts} from './rande-cargadero-site.ts'
-import {loadingPier} from './rande-cargadero-surface.ts'
+import {loadingPiers} from './rande-cargadero-surface.ts'
 import {bridgePoint,randeRafts} from './rafts.ts'
 import * as T from 'three/webgpu'
 
@@ -1208,7 +1208,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // Coto Wagner on the east side of Rande. A mast can touch the lower
   // chord even where the hull fits between the three concrete caissons.
   cargoContacts(portObstacles)
-  port.add(loadingPier(finish.level))
+  port.add(...loadingPiers(finish.level))
 
   const city=area(0,0,0)
   function grove(cx:number,cz:number,rx:number,rz:number,count:number){

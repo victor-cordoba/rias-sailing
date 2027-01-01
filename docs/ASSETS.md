@@ -152,3 +152,11 @@ Recortes de HombreDHojalata, 2021, [CC BY-SA 4.0](https://creativecommons.org/li
 | [![Dos defensas separadas de la base del pilono de Redondela](revisiones/rande-cimentacion/reflejo/rande-contraluz.jpg)](https://commons.wikimedia.org/?curid=41954141) | [![Las tres calzadas y sus tirantes](revisiones/rande-cimentacion/reflejo/rande-ampliado.jpg)](https://www.flickr.com/photos/juantiagues/42606824885/) |
 
 *juantiagues, 22 de junio de 2014 y 27 de junio de 2018, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Copias de Wikimedia Commons y Flickr sin recortar. Solo para [comprobar la perspectiva y el reflejo](revisiones/rande-cimentacion/reflejo/). Los materiales y la geometría del juego se crean por separado.*
+
+## Al pie de la AP-9 · cargadero del Alemán
+
+[![El cargadero del Alemán, con el apoyo de Redondela al fondo](revisiones/rande-aleman/cargadero-6.jpg)](https://commons.wikimedia.org/?curid=30588901)
+
+Fotografía de [HombreDHojalata, 2014](https://commons.wikimedia.org/?curid=30588901), [CC BY-SA 3.0][sa3]. Se conserva sin recortes en la documentación. Las [ortofotos, la fuente de cada vuelo y el cálculo de alturas](revisiones/rande-aleman/medidas.md) permiten contrastar la posición. Créditos cartográficos del IGN, SCNE y Xunta de Galicia en esa ficha.
+
+La [estructura original y su montaje en Blender](revisiones/rande-aleman/README.md) se construyen en metros en `src/rande-aleman-form.ts`. Las superficies reutilizan los mapas de hormigón, lavado y acero de [Coto Wagner](#coto-wagner--superficies-y-señales-de-uso) en la misma escena. Las fotos documentales quedan fuera de la textura y de la descarga del juego. La plataforma ronda los 23 m sobre el nivel de referencia, con una incertidumbre estimada de 1,5 m.
