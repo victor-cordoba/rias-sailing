@@ -592,6 +592,12 @@ Es Vedrà, Es Vedranell, Illa des Bosc, s'Espartar, ses Bledes y Cala Comte usan
 - Alturas y franjas de los faros des Penjats, d’en Pou y de la Savina: [farsdebalears.com](https://www.farsdebalears.com). Su alzado se hizo mirando fotos, que no están en el repositorio.
 - Son decorado los barcos de línea, sin marca real, los puestos, las farolas, las sombrillas, los barcos amarrados y las fachadas.
 
+**Ses Salines y el sur de Formentera.** Van en [sur-site.ts](src/sur-site.ts), [sur.ts](src/sur.ts) y [cliffs.ts](src/cliffs.ts).
+
+- Los acantilados de La Mola, el Cap de Barbaria y Cala Saona (`mola.*`, `barbaria.*` y `saona.*`) usan el MDT02 a 2 m y la foto PNOA del IGN, CC BY 4.0 scne.es, con la orilla de OpenStreetMap (ODbL). Las canales y los bancos de menos de 20 m son una interpretación hecha mirando fotos.
+- Plantas de los faros, del hotel de Cala Saona, de los almacenes de sa Canal, del cargadero y de los chiringuitos: © colaboradores de OpenStreetMap, ODbL. Los alzados se hicieron mirando fotos de Wikimedia Commons, que no están en el repositorio.
+- Son decorado las casetas varadero una a una, las ventanas, la maquinaria del cargadero, la forma de los montes de sal, las sombrillas y los catamaranes.
+
 **Árboles, matas, alturas de casas y sitios de toda la costa.** Valen para los dos mapas.
 
 - **Árboles y matas** (`arboles-T.bin` y `matas-T.bin`). Modelo normalizado de vegetación MDSnV2.5 del IGN (LiDAR, 2,5 m, WCS de wcs-mds.idee.es), CC BY 4.0 scne.es. Por encima de 2,8 m es un árbol y por debajo, una mata. Donde el vuelo no separa las matas del suelo se leen como manchas oscuras en la foto PNOA. La especie es decorado. Cadaqués, Port de la Selva y el norte de Formentera conservan los suyos.
@@ -599,4 +605,4 @@ Es Vedrà, Es Vedranell, Illa des Bosc, s'Espartar, ses Bledes y Cala Comte usan
 - **Palmeras y sombrillas** (`paseos.json`). Las palmeras son los árboles medidos junto a los paseos de Roses, Llançà y Santa Eulària y los que OpenStreetMap (ODbL) marca como palmera. Las sombrillas llenan las zonas de hamacas que se ven en la foto PNOA; su sitio exacto y su color son decorado.
 - **Sitios propios** ([far-places.ts](src/far-places.ts)). Castell de la Trinitat, torre de la plaza de Llançà, iglesia del Puig de Missa y once torres de vigía: planta o posición de OpenStreetMap, ODbL, y altura del MDSnE2.5. Las iglesias de Roses y Llançà usan el modelo general. Los alzados se hicieron mirando fotos de Wikimedia Commons, que no están en el repositorio. Son decorado las ventanas, el interior del castillo, el patio y las casas del Puig de Missa, y la altura de las torres de vigía. El número de vueltas de la franja de Moscarter es aproximado.
 
-Para repetirlo, después de todos los guiones anteriores y en este orden: `alturas.py`, `alturas.mjs`, `verde.py`, `pisos.py` y `paseos.py`.
+Para repetirlo, después de todos los guiones anteriores y en este orden: `alturas.py`, `alturas.mjs`, `verde.py`, `pisos.py`, `paseos.py` y `sur.py`.

@@ -110,7 +110,7 @@ export function fineGeometry(g:Grid){
 const datum=uniform(0)
 /** Limestone: pale grey with pink and ochre stains, dark in the clefts,
  *  scrub on the ledges and a bleached foot over a thin dark waterline. */
-function limestone(map:T.Texture,place:FinePlace,sky:T.Color){
+export function limestone(map:T.Texture,place:Pick<FinePlace,'pale'|'warm'|'sand'>,sky:T.Color){
   const m=new T.MeshStandardNodeMaterial({map,roughness:.96})
   const q=positionLocal,n=normalLocal,photo=materialColor.rgb
   const light=photo.dot(vec3(.3,.6,.1)),away=positionView.length()

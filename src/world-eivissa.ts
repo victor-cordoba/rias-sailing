@@ -88,8 +88,8 @@ export const eivissa:Far={
     {name:'Botafoc',x:3796,z:1763,y:31,colour:'white',rhythm:beats([5,2]),focal:31,range:'14',tower:16,look:'masonry'},
     {name:'D’en Pou',x:1004.5,z:13453.3,y:28,colour:'white',rhythm:beats([.5,2.5],[.5,2.5],[.5,5.5],[.5,7.5]),focal:28,range:'10',tower:25,look:'own'},
     {name:'S’Espardell',x:5910,z:12805,y:35,colour:'white',rhythm:flash(3,7.5,.4,1.2),focal:35,range:'7',tower:16,look:'masonry'},
-    {name:'La Mola',x:15029,z:28542,y:142,colour:'white',rhythm:flash(1,5),focal:142,range:'23',tower:22,look:'masonry'},
-    {name:'Cap de Barbaria',x:-1771,z:31010,y:78,colour:'white',rhythm:flash(2,15,.5,3),focal:78,range:'18',tower:19,look:'masonry'},
+    {name:'La Mola',x:15032,z:28541,y:142,colour:'white',rhythm:flash(1,5),focal:142,range:'23',tower:22,look:'own'},
+    {name:'Cap de Barbaria',x:-1773.6,z:31011.9,y:78,colour:'white',rhythm:flash(2,15,.5,3),focal:78,range:'18',tower:19,look:'own'},
     {name:'Baix d’en Pou',x:810,z:12693,y:8,colour:'white',rhythm:beats([.35,.65]),focal:9,range:'4'},
     {name:'Es Freus · Cardinal sur',x:-187,z:12176,y:3.7,colour:'white',rhythm:[...flash(6,3.6,.3,.3),[2,4.4]]},
     {name:'Canal de la Savina · Verde',x:641,z:20443,y:3.7,colour:'green',rhythm:flash(1,6),range:'3'},
@@ -112,6 +112,11 @@ export const eivissa:Far={
   anchorages:[{x:1290,z:15760,r:200,n:26},{x:1560,z:18060,r:260,n:22},{x:1850,z:18010,r:170,n:18},{x:1600,z:19250,r:330,n:26},{x:-14420,z:-5760,r:150,n:12},{x:-16620,z:-4760,r:170,n:12},{x:-9230,z:-5960,r:330,n:58},{x:3560,z:-19060,r:160,n:12},{x:-1750,z:8950,r:230,n:16},{x:-2130,z:25020,r:130,n:9},{x:19700,z:-12600,r:150,n:7},{x:9330,z:-21750,r:130,n:8}],
   churches:[{name:'Catedral de Ibiza',x:2313,z:1482,turn:1.99,length:38,width:24,height:14,tower:31,stone:true},
     {name:'Iglesia de Sant Antoni',x:-9141,z:-6787,turn:-.17,length:30,width:22,height:9,tower:15}],
+  crags:[
+    {name:'saona',x:-2528,z:24704,w:992,d:1120,stone:{pale:[.47,.31,.185],warm:[.40,.17,.075],sand:true}},
+    {name:'barbaria',x:-2336,z:30208,w:2016,d:960,stone:{pale:[.47,.375,.265],warm:[.38,.25,.145]}},
+    {name:'mola',x:14496,z:27392,w:736,d:1600,stone:{pale:[.50,.395,.265],warm:[.41,.265,.14]}}
+  ],
   fine:[
     {name:'vedra',islet:true,pale:[.35,.285,.215],warm:[.34,.215,.135]},
     {name:'bosc',islet:true,pale:[.42,.325,.23],warm:[.38,.215,.12]},
