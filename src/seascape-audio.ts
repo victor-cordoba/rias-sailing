@@ -3,11 +3,19 @@ import {gasparTrack,songHook} from './gaspar-track.ts'
 import type {GameSound} from './audio-output.ts'
 import type {Visit} from './arroaces.ts'
 import {sound as speedOfSound,squall,strike} from './storm.ts'
+import {randeAudio,type RandeListener} from './rande-audio.ts'
 
 // Paisaje sonoro sintético. El reloj de audio evita agudos al acelerar el paseo.
 export function mix(ctx:AudioContext,out:AudioNode){
   const master=ctx.createGain()
   master.gain.value=0
+  const hull=ctx.createGain()
+  const passage=randeAudio(ctx,hull,master)
+  // Conserva la mezcla directa. El envío solo tiene salida cerca de Rande.
+  function aboard(node:AudioNode){
+    node.connect(master)
+    node.connect(hull)
+  }
   let connected=false
   const guest=gasparPlayer(ctx,master),song=gasparTrack(ctx,out,.62)
   const noise=ctx.createBuffer(2,ctx.sampleRate*5,ctx.sampleRate)
@@ -15,7 +23,7 @@ export function mix(ctx:AudioContext,out:AudioNode){
     const a=noise.getChannelData(channel)
     for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
   }
-  function layer(hz:number,rate:number){
+  function layer(hz:number,rate:number,local=false){
     const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain()
     source.buffer=noise
     source.loop=true
@@ -24,14 +32,16 @@ export function mix(ctx:AudioContext,out:AudioNode){
     filter.frequency.value=hz
     filter.Q.value=.75
     gain.gain.value=0
-    source.connect(filter).connect(gain).connect(master)
+    source.connect(filter).connect(gain)
+    if(local)aboard(gain)
+    else gain.connect(master)
     source.start()
     return gain.gain
   }
-  const sea=layer(220,.79),wake=layer(1700,1),air=layer(510,1.09)
+  const sea=layer(220,.79,true),wake=layer(1700,1,true),air=layer(510,1.09)
   // Rain: the hiss of the drops on the sea and their patter on deck. The
   // squall also howls in the rigging, a narrow band that rises with it.
-  const hiss=layer(5200,1.31),patter=layer(1350,.93)
+  const hiss=layer(5200,1.31),patter=layer(1350,.93,true)
   const whistle=ctx.createBiquadFilter(),howl=ctx.createGain()
   {
     const source=ctx.createBufferSource()
@@ -163,7 +173,8 @@ export function mix(ctx:AudioContext,out:AudioNode){
         note.start()
         return note
       })
-      throb.connect(tone).connect(level).connect(master)
+      throb.connect(tone).connect(level)
+      aboard(level)
       diesel={notes,level,throb}
     }
     const hz=27+31*Math.abs(power)
@@ -171,14 +182,16 @@ export function mix(ctx:AudioContext,out:AudioNode){
     diesel.level.gain.setTargetAtTime(.1+.13*Math.abs(power),t,.2)
   }
   let next=ctx.currentTime+2.3,last=-1
-  function play(volume:number,speed:number,wind:number,time:number,gust?:number){
+  function play(volume:number,speed:number,wind:number,time:number,gust?:number,sight=0,ear?:RandeListener){
     const t=ctx.currentTime
     if(!connected){
       master.connect(out)
       connected=true
     }
+    if(!ear)passage.stop()
     if(t-last<.05)return
     last=t
+    if(ear)passage.update(time,sight,ear)
     const surge=.5+.3*Math.sin(time*2*Math.PI/7.6)+.2*Math.sin(time*2*Math.PI/5.3)
     const breeze=Math.min(1,wind/25),run=Math.min(1,Math.abs(speed)/9)
     master.gain.setTargetAtTime(Math.min(1,volume),t,.025)
@@ -208,7 +221,7 @@ export function mix(ctx:AudioContext,out:AudioNode){
     const filter=ctx.createBiquadFilter(),ring=ctx.createGain()
     strike?.disconnect()
     const out=strike=ctx.createGain()
-    out.connect(master)
+    aboard(out)
     out.gain.setValueAtTime(0,t)
     out.gain.linearRampToValueAtTime(.05+(heavy?.5:.29)*Math.min(1,closing/(heavy?2.6:4)),t+.005)
     out.gain.exponentialRampToValueAtTime(.0001,t+d)
@@ -231,7 +244,7 @@ export function mix(ctx:AudioContext,out:AudioNode){
     const t=ctx.currentTime,d=vault?.65:.42
     if(!splashBus){
       splashBus=ctx.createGain()
-      splashBus.connect(master)
+      aboard(splashBus)
     }
     const wave=ctx.createBufferSource(),filter=ctx.createBiquadFilter()
     const level=ctx.createGain(),pan=ctx.createStereoPanner()
@@ -253,7 +266,7 @@ export function mix(ctx:AudioContext,out:AudioNode){
     const now=ctx.currentTime
     signal?.disconnect()
     signal=ctx.createGain()
-    signal.connect(master)
+    aboard(signal)
     const gain=signal.gain
     gain.setValueAtTime(0,now)
     gain.linearRampToValueAtTime(.115,now+.03)
@@ -269,6 +282,7 @@ export function mix(ctx:AudioContext,out:AudioNode){
     }
   }
   function mute(){
+    passage.stop()
     signal?.disconnect()
     signal=undefined
     guest.stop()
@@ -310,7 +324,7 @@ export class SeascapeAudio{
   horn(){
     if(this.active&&this.output.running&&this.ctx?.state==='running'&&!document.hidden)this.sound?.horn()
   }
-  update(paused:boolean,speedKnots:number,windKnots:number,time:number,visit?:Visit,gasparAboard=false,portrait=false,engine?:number,stormy=false,sight=0){
+  update(paused:boolean,speedKnots:number,windKnots:number,time:number,visit?:Visit,gasparAboard=false,portrait=false,engine?:number,stormy=false,sight=0,ear?:RandeListener){
     const graph=this.output.graph,starring=this.star||portrait&&gasparAboard
     const silent=document.hidden||!this.output.running||!this.output.level||!graph
     if(silent||paused&&!starring){
@@ -336,7 +350,7 @@ export class SeascapeAudio{
       return
     }
     this.active=true
-    this.sound.play(1,speedKnots,windKnots,time,stormy?squall(time):undefined)
+    this.sound.play(1,speedKnots,windKnots,time,stormy?squall(time):undefined,sight,ear)
     // Thunder leaves with the flash and arrives when sound has crossed the
     // distance: count the seconds to know how far the bolt fell.
     const hit=stormy?strike(time):undefined
