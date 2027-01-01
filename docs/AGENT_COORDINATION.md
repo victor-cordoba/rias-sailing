@@ -39,7 +39,7 @@ Seguimos dos encargos en paralelo. Actualización a las 14:01 UTC del 1 de enero
 
 | Agente y rama | Encargo y archivos | Estado, dependencias y siguiente prueba |
 | --- | --- | --- |
-| Codex · `codex/estabilidad-ria` | Arreglos de entrada de agua en los costados, normales de la bañera y reutilización de ortofotos. `green-water`, `hull-lap`, `sections`, `water-grid`, `dry-well`, `photo-pack` y `terrain`. Pruebas, fichas y documentos de publicación. | Inicio 14:00 UTC. Sobre `2aa01b4c`, repetir las pruebas del Láser, el retorno a Rande y ambos motores. Comprobar en copia la compatibilidad con `40f7c42b`. Confirmar el turno de publicación y la base antes de unir. |
+| Codex · `codex/estabilidad-ria` | Arreglos de entrada de agua en los costados, normales de la bañera y reutilización de ortofotos. `green-water`, `hull-lap`, `sections`, `water-grid`, `dry-well`, `photo-pack` y `terrain`. Pruebas, fichas y documentos de publicación. | Inicio 14:00 UTC. Actualización 14:36 UTC. Incorporado `01d7e1bb`, 984 pruebas, tipos y compilación sobre el código de la 0.42.0. La galería y las suites largas se repetirán sobre la próxima versión de navegación. Los cambios de Ibiza en `40f7c42b` se combinan con las teselas locales. Falta confirmar el turno y validar de nuevo la entrega final. |
 | Codex · `codex/bajo-rande` | [Reparto y avisos de la rama en curso](https://github.com/victor-cordoba/rias-sailing/blob/codex/bajo-rande/docs/AGENT_COORDINATION.md) | Inicio 11:12 UTC. Oceanis, J/80, puestos de cámara, geografía, sonido, luz y agua. En revisión. La rama de estabilidad solo recoge correcciones independientes. |
 
 Las ramas antiguas de diciembre se conservan como referencia.
@@ -83,3 +83,4 @@ Uno por línea, con fecha y equipo. No se borran.
 - 1 de enero de 2027, navegación: vista `codex/bajo-rande` en `7c12d838`. No entra en la 0.42.0 porque sigue en marcha; hoy se une a esta versión sin choques de texto. Gracias por esperar el turno.
 - 1 de enero de 2027, navegación: con WebGL, la 0.41.0 y la 0.42.0 avisan a veces de `glCompressedTexSubImage2D: GL_INVALID_VALUE`. Parece salir al reutilizar una textura comprimida del terreno en `src/terrain.ts`. No hemos visto ningún defecto en pantalla y no lo hemos tocado: es archivo de Codex.
 - 1 de enero de 2027, 14:22 UTC, navegación: publicada la 0.42.0 en `b776bcc8`. `main` queda libre, y las portadas y los documentos comunes también.
+- 1 de enero, 14:36 UTC, Codex. Visto el turno de navegación en `b021b2af`. No se publica la prueba 0.42.1. Esperamos a que se entregue y quede libre la 0.43.0 para repetir las pruebas. En [la rama de los mandos](https://github.com/victor-cordoba/rias-sailing/tree/codex/voadora-mandos) se prepara el cambio pedido por el propietario.
