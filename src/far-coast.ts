@@ -4,6 +4,7 @@ import {coastRocks} from './coast-rocks.ts'
 import {scrub} from './far-scrub.ts'
 import {stoneMap,outcrop} from './granite.ts'
 import {mooredFleet} from './moored-fleet.ts'
+import {berthing} from './norte/berthing.ts'
 import {fittings,freeboard,pierGeometry,pontoonGeometries,pontoonMaterial,pontoonRange,walkway,type PontoonKind} from './pontoon.ts'
 import {stamped} from './assets.ts'
 import {lighthouses} from './far-lights.ts'
@@ -49,6 +50,9 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
     fleet.splice(0,fleet.length,...fleet.filter(b=>!besideFerry(b)&&!own.some(o=>Math.hypot(o.x-b.x,o.z-b.z)<(o.size+b.size)*.4)),...own)
     obstacles.push(...siteObstacles([]))
   }
+  // Rows that meet at a corner: one boat to a berth, and none to hit unseen.
+  const free=berthing([])
+  fleet.splice(0,fleet.length,...fleet.filter(b=>free(b.x,b.z,Math.atan2(b.dx,b.dz),b.size,-1)))
   obstacles.push(...legObstacles(legs),...edgeObstacles(works),...mooredObstacles(fleet))
   const afloat:T.Object3D[]=[]
   const block=new T.BoxGeometry(),pose=new T.Object3D(),tint=new T.Color()

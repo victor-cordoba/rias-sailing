@@ -1,3 +1,4 @@
+import {berthing} from './berthing.ts'
 import {finger,walkway} from '../pontoon.ts'
 import type {Area,Site} from './zone.ts'
 import {noise} from '../noise.ts'
@@ -30,7 +31,8 @@ export function buildSalnes(area:Area,height:Ground){
   for(const w of wharves)wharf(area,w)
   for(const p of piers)pier(area,p)
   for(const w of walks)walk(area,height,w)
-  for(const p of pontoons)pontoon(area,height,p)
+  const free=berthing(pontoons.map(p=>({a:p.a,b:p.b,width:p.width??2.4})))
+  pontoons.forEach((p,i)=>pontoon(area,height,p,i,free))
   quayside(area,height)
   for(const s of sheds)shed(area,height,s)
   moored().forEach(b=>{
@@ -150,7 +152,7 @@ function craft(boat:Site,kind:Craft,size:number,i:number){
   boat.moor(kind==='bateeiro'?'bateeiro':kind==='velero'?i%4===1?'motor':'vela':kind==='lancha'?'motor':'barca',size,i)
 }
 
-function pontoon(area:Area,height:Ground,p:typeof pontoons[number]){
+function pontoon(area:Area,height:Ground,p:typeof pontoons[number],own:number,free:ReturnType<typeof berthing>){
   const length=span(p.a,p.b),width=p.width??2.4,site=along(area,p.a,p.b,true)
   // The wide ones are floating breakwaters, of concrete.
   walkway(site,0,0,length,width,{concrete:width>4,piles:24,sides:p.sides,bare:!p.boats})
@@ -167,10 +169,11 @@ function pontoon(area:Area,height:Ground,p:typeof pontoons[number]){
     if(k%2===0)finger(site,u-p.gap/2,side*(width/2+p.size*.32),.55,p.size*.64)
     if(r>(p.full??1))continue
     const size=p.size*(.86+.26*noise(i*5.1,1.3)),q=site.at(u,side*(width/2+.5+size/2))
-    if(height(q.x,q.z)!==0)continue
+    const angle=Math.atan2(p.a[1]-p.b[1],p.b[0]-p.a[0])
+    if(height(q.x,q.z)!==0||!free(q.x,q.z,angle,size,own))continue
     // Bow to the pontoon or stern to it, as each one likes.
     const turn=(side>0?0:Math.PI)+(noise(i,9.2)<.3?Math.PI:0)
-    craft(area(q.x,q.z,Math.atan2(p.a[1]-p.b[1],p.b[0]-p.a[0])+turn+.04*(r-.5),true),p.boats,size,i)
+    craft(area(q.x,q.z,angle+turn+.04*(r-.5),true),p.boats,size,i)
   }
 }
 function quayside(area:Area,height:Ground){

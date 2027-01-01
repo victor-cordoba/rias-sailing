@@ -1,3 +1,4 @@
+import {berthing} from './berthing.ts'
 import {finger,walkway} from '../pontoon.ts'
 import type {Area,Zone} from './zone.ts'
 import {at,flashes} from './at.ts'
@@ -56,7 +57,8 @@ export function harbours(area:Area,height:Ground,{quays,dikes,armour,moles,ramps
   }
   for(const s of sheds)shed(area,height,s)
   for(const [x,z,bow,size,paint] of alongside)trawler(area,x,z,-bow*Math.PI/180,size,paint)
-  for(const p of pontoons)pontoon(area,height,p)
+  const free=berthing(pontoons.map(p=>({a:p.from,b:p.to,width:p.width??2.4})))
+  pontoons.forEach((p,i)=>pontoon(area,height,p,i,free))
   for(const [a,b,width] of barriers){
     const {x,z,angle,length}=run(a,b),site=area(x,z,angle,true)
     site.solid(length/2,0,length,width)
@@ -175,7 +177,7 @@ function dory(boat:Site,size:number,i:number){
 }
 
 // Mussel boats, small boats or yachts, stern to the pontoon on both sides.
-function pontoon(area:Area,height:Ground,p:Plan['pontoons'][number]){
+function pontoon(area:Area,height:Ground,p:Plan['pontoons'][number],own:number,free:ReturnType<typeof berthing>){
   const {x,z,angle,length}=run(p.from,p.to),site=area(x,z,angle,true),width=p.width??2.4
   site.solid(length/2,0,length,width)
   walkway(site,length/2,0,length,width,{concrete:p.craft==='mussel',sides:[-1,1].filter(k=>k<0?p.left:p.right)})
@@ -187,7 +189,7 @@ function pontoon(area:Area,height:Ground,p:Plan['pontoons'][number]){
       if(n%2===1)finger(site,u-p.pitch/2,side*(width/2+full*.36),.5,full*.72)
       if(noise(u*1.7+z,side*3.1+x*.07)>p.fill)continue
       const q=site.at(u,side*(width/2+.6+size/2))
-      if(height(q.x,q.z)!==0)continue
+      if(height(q.x,q.z)!==0||!free(q.x,q.z,angle,size,own))continue
       berth(p.craft,area(q.x,q.z,angle+(side>0?Math.PI:0),true),size,n+(side>0?3:0)+Math.floor(r*89),r)
     }
   }

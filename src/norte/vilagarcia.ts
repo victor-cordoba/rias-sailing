@@ -1,3 +1,4 @@
+import {berthing} from './berthing.ts'
 import {walkway} from '../pontoon.ts'
 import type {Area as Basic,Site as BasicSite,Zone} from './zone.ts'
 import {at,flashes} from './at.ts'
@@ -168,7 +169,9 @@ function works(basic:Basic,height:Ground){
     }
   }
   for(const line of armour)for(const [a,b] of pairs(line))stones(area,frame(a,b),0,-1,3.5)
-  for(const p of pontoons)pontoon(area,height,p)
+  const walks=pontoons.flatMap(p=>pairs(p.line).map(([a,b])=>({a,b,width:p.fleet==='none'?2.2:2.5}))),free=berthing(walks)
+  let own=0
+  for(const p of pontoons){pontoon(area,height,p,own,free);own+=pairs(p.line).length}
   ferrazo(area,height)
   harbour(area,height)
   lights(area)
@@ -214,9 +217,9 @@ function stones(area:Area,f:ReturnType<typeof frame>,edge:number,side:number,top
     rock(area,site.at(-f.length/2+(i+.5*(j%2)+.5*noise(i,j*7.9))*2.3,edge+side*(.6+1.9*j+.9*noise(i*2.9,j))),3*i+j,top-.6-1.2*j)
 }
 
-function pontoon(area:Area,height:Ground,p:Pontoon){
+function pontoon(area:Area,height:Ground,p:Pontoon,first:number,free:ReturnType<typeof berthing>){
   let n=0
-  for(const [a,b] of pairs(p.line)){
+  for(const [leg,[a,b]] of pairs(p.line).entries()){
     const f=frame(a,b),site=area(f.x,f.z,f.angle,true),half=f.length/2,width=p.fleet==='none'?2.2:2.5
     const reach=p.size+1
     if(p.size&&!p.sides)site.solid(0,0,f.length,width+2*reach)
@@ -228,7 +231,7 @@ function pontoon(area:Area,height:Ground,p:Pontoon){
       if(r<(p.free??0))continue
       const size=p.size*(.86+.3*noise(i*1.9+a[1],side+2.2)),v=side*(width/2+.5+size/2)
       const c=site.at(u,v),tip=site.at(u,side*(width/2+.5+size))
-      if(height(c.x,c.z)!==0||height(tip.x,tip.z)!==0)continue
+      if(height(c.x,c.z)!==0||height(tip.x,tip.z)!==0||!free(c.x,c.z,f.angle,size,first+leg))continue
       boat(area,c.x,c.z,f.angle+(side<0?Math.PI:0),size,p.fleet,i,Math.round(97*r))
     }
   }

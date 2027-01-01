@@ -1,3 +1,4 @@
+import {berthing} from './berthing.ts'
 import {finger,walkway} from '../pontoon.ts'
 import {noise} from '../noise.ts'
 import {pontoons,baltar,raxo} from './sanxenxo-boats.ts'
@@ -26,6 +27,7 @@ export const harbourPads=[
 
 /** Floating pontoons with the boats counted on the photo. */
 function marina(area:Area){
+  const free=berthing(pontoons.map(({a,b,half})=>({a,b,width:2*half})))
   for(const [n,{a,b,half,left,right}] of pontoons.entries()){
     const site=along(area,a,b,true),long=span(a,b),wall=half<.9
     if(!wall){
@@ -40,6 +42,7 @@ function marina(area:Area){
         const beam=.95+.235*size,seed=n*97+i*2+(side+1)/2
         // Bow in or stern in, as the owners please.
         const long=size*(.9+.1*noise(seed,3.3)),p=site.at(side*(half+.45+long/2),v)
+        if(!free(p.x,p.z,turn(a,b)+Math.PI/2,long,n)){close();from=to=-1;deep=0;continue}
         craft(area(p.x,p.z,turn(a,b)+(noise(seed*1.3,7.1)<.35?1:-1)*Math.PI/2,true),long,seed)
         // Boats that touch share one contour: an empty berth stays open.
         if(from>=0&&v-beam/2-to<2.4){to=v+beam/2;deep=Math.max(deep,size)}
