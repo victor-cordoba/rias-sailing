@@ -611,3 +611,5 @@ Chocaron `src/aldan.ts`, `src/far-coast.ts`, `src/norte/barbanza.ts`, `src/port.
 - **Boyas.** Los barcos atados a un pantalán ya no llevan la boya naranja.
 
 915 pruebas de Node, tipos y compilación. Con WebGL: inicio, mandos en móvil, escritorio y apaisado, tableta, islas, flota (con esperas de 120 s por la máquina cargada), rescate, viaje, tripulación, cámaras, carta de salida y el cambio de mapa. `crossing.mjs` sigue fallando en la línea 65, como en la 0.37.0; sin esa comprobación, el resto pasa. Con WebGPU por software, sin errores de consola: inicio, los cuatro barcos, regata, vuelco, Fariña, Gaspar, Vigo, Baiona, el cambio de mapa de ida y vuelta, Portosín, Cíes, Es Vedrà, Portinatx, Cadaqués y Cap de Creus. Sin probar en iPhone ni iPad reales; la fluidez no está medida.
+
+Publicada a las 05:30 UTC en `5414c42`. `/version.json` da 0.39.0 y `39f5488f91dc`. De los 1.177 archivos de `dist`, 1.174 se sirven iguales; los otros tres son iconos que el servidor recomprime, idénticos píxel a píxel. En la web publicada, con WebGL y en móvil simulado, se navega en Portosín y en Sanxenxo.
