@@ -46,7 +46,7 @@ Base: `main` en `3ebc3b1`, versión 0.41.0. Todo lo entregado está publicado y 
 | Tarea | Archivos | Rama | Estado |
 | --- | --- | --- | --- |
 | Este documento | `docs/AGENT_COORDINATION.md` | `coordinacion` | Entregado el 1 de enero de 2027 |
-| N6 · Amarrar en navegación libre, en las plazas de visitantes de Vigo y Baiona | `src/berth.ts`, `src/harbour-stay.ts` (nuevo), `src/berth-view.ts` (solo el sitio de cabos y defensas en cada barco), `src/saved.ts`, `tests/berth*.test.mjs`. Enganches cortos en `src/main.ts` | `amarrar-en-puerto` | Empezada el 1 de enero de 2027. No toca el aspecto de los pantalanes |
+| N6 · Amarrar en navegación libre, en las plazas de visitantes de Vigo y Baiona | `src/berth.ts`, `src/harbour-stay.ts` (nuevo), `src/berth-view.ts` (solo el sitio de cabos y defensas en cada barco), `src/saved.ts`, `tests/berth-free.test.mjs`, `scripts/berth-free.mjs`. Enganches cortos en `src/main.ts` | `amarrar-en-puerto` | Entregada el 1 de enero de 2027, código en `dc7f5704`, sin unir. 948 pruebas, tipos y compilación; WebGL en Vigo y Baiona, WebGPU con el barco ya amarrado. No toca el aspecto de los pantalanes |
 
 ### Tareas disponibles
 
