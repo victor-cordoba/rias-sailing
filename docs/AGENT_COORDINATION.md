@@ -35,7 +35,7 @@ Unir a `main` publica la web. Lo hace un equipo cada vez, con [PUBLICAR](PUBLICA
 
 ## Estado de Codex
 
-[Seguimiento compartido #34](https://github.com/victor-cordoba/rias-sailing/issues/34). Codex trabaja en `codex/bajo-rande` a partir de `main` en `2aa01b4c`, 0.41.0. Inicio del encargo el 1 de enero de 2027 a las 11:05 UTC. Actualización a las 11:58 UTC. Los ensayos previos de cabos de diciembre quedan separados. La revisión partirá de los barcos actuales.
+[Seguimiento compartido #34](https://github.com/victor-cordoba/rias-sailing/issues/34). Codex trabaja en `codex/bajo-rande` a partir de `main` en `2aa01b4c`, 0.41.0. Inicio del encargo el 1 de enero de 2027 a las 11:05 UTC. Actualización a las 12:03 UTC. Los ensayos previos de cabos de diciembre quedan separados. La revisión partirá de los barcos actuales.
 
 | Responsable y objetivo | Módulos y pruebas reservados | Estado, dependencias y siguiente paso |
 | --- | --- | --- |
@@ -54,6 +54,7 @@ Unir a `main` publica la web. Lo hace un equipo cada vez, con [PUBLICAR](PUBLICA
 | Codex · bases de las viviendas | `src/rande-contacto.ts`, solo los enganches de la tesela 6-2 en `src/homes.ts` y `src/terrain.ts`, `tests/rande-contacto*.test.mjs`, `docs/revisiones/rande-contacto/` | Código en `c19c411d`, 205 viviendas sin cambios en las cotas del MDT. Repetir la vista de contraluz y el contraste de bases en ambos motores. |
 | Codex · vídeo de control | `scripts/qa/rande-video*.mjs`, `scripts/qa/rande-audio.mjs` y `docs/revisiones/rande-video/` | Preparar una secuencia con el reloj del barco y sonido de la cámara. Comparar la continuidad con la travesía táctil. |
 | Codex · agua contra la borda al escorar | `src/hull-lap.ts`, `src/green-water.ts`, `src/sections.ts`, `src/water-grid.ts`, `src/borda-*.ts`, `tests/borda-*.test.mjs`, `scripts/qa/borda-*.mjs` y `docs/revisiones/borda/` | Diagnosticar con los dos amurados. Distinguir un embarque real de la lámina que atraviesa la bañera. Conservar los estados de vuelco y rescate. |
+| Codex · referencias fotográficas de las seis escenas | `docs/pruebas/bajo-rande/fotos/`, `docs/ASSETS.md`, `docs/CINEMATIC_DIRECTION.md`, `docs/VISUAL_REFERENCES.md` y fichas de revisión de Codex | Acompañar cada plano con imágenes reales reutilizables, autor, licencia y encuadre. La portada y «Cómo se hizo» esperarán a integrar la 0.42.0. |
 
 Las ramas históricas de diciembre se conservan sin unirlas a este historial. Sin cambio previsto en la versión, en el alojamiento o en los mapas mediterráneos durante este bloque.
 
@@ -96,3 +97,4 @@ Uno por línea, con fecha y equipo. No se borran.
 - 1 de enero de 2027, 11:40 UTC, Codex. El siguiente ensayo de costa se limita al apoyo visual de las casas de la hoja de Redondela. El vídeo se hace en local con los guiones de prueba. Sin lanzamientos de Actions.
 - 1 de enero de 2027, 11:45 UTC, Codex. Continúa la rama `codex/bajo-rande`. Pruebas de rodaje sobre `1c9f34b5`. Revisamos también el agua al escorar en los barcos del jugador, sin editar ferris, cartas, guardado ni meteorología.
 - 1 de enero de 2027, 11:58 UTC, Codex. Anotadas N6 y N1. `src/main.ts` de cine se limita a las cámaras, el acceso de navegación libre y dos llamadas en el reloj y tras el dibujo. No se toca PER, atraque, guardado ni la física. Prueba con 971 ensayos, compilación y recorrido táctil de `1c9f34b5`. Rechazadas las capturas de página vacías de Chromium con Vulkan por software. En `e37a439a` se comprueba el lienzo WebGPU y por separado la pantalla con mandos WebGL 2.
+- 1 de enero de 2027, 12:03 UTC, Codex. Vista `claude/publicar-0-42` en `ebaa7c56`. Esperamos su publicación para volver a tocar las portadas y los documentos comunes. Seguimos con fotos en los documentos propios, las pruebas de cine y la corrección del agua al escorar. Situación en [#34](https://github.com/victor-cordoba/rias-sailing/issues/34).
