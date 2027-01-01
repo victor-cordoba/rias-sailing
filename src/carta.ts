@@ -1,7 +1,7 @@
 // PER training, chart work: reading the chart, coordinates, distances on the
 // latitude scale, courses and a fix by two bearings. «Unidad teórica 11,
-// Carta de navegación», points 11.1, 11.2 and 11.6 of annex II of Real Decreto
-// 875/2014, and compass error (dm, desvío and total) in a lesson of its own.
+// Carta de navegación», points 11.1 to 11.7 of annex II of Real Decreto
+// 875/2014: compass error, dead reckoning, leading lines and tides included.
 // Light abbreviations are the international ones of the IHO (S-4).
 // No Three and no document here: only angles, cases and what is kept.
 import {riaBeacons as beacons,type Beacon} from './beacons.ts'
@@ -48,6 +48,20 @@ export function fix(a:Point,bearingA:number,b:Point,bearingB:number):Point|undef
   return {x:a.x+ux*k,z:a.z+uz*k}
 }
 
+/** 10:05, from hours of the day. */
+export const clock=(hours:number)=>{const m=Math.round(hours*60);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}
+/** 2,6 m, as a tide table or a chart gives it. */
+export const metresText=(m:number)=>(m<0?'−':'')+Math.abs(m).toFixed(1).replace('.',',')+' m'
+// Made-up days, in the order of a tide table. Times and heights are those of a
+// spring and a neap on this coast, but of no real date: the yearbook of the
+// Navy is not copied here. Heights add to the soundings of the chart.
+export const tideDays={
+  springs:{name:'Día de mareas vivas',tides:[{at:3.2,height:3.6,high:true},{at:9+20/60,height:.5,high:false},{at:15.55,height:3.5,high:true},{at:21+40/60,height:.7,high:false}]},
+  neaps:{name:'Día de mareas muertas',tides:[{at:3+10/60,height:1.5,high:false},{at:9+25/60,height:2.6,high:true},{at:15+35/60,height:1.6,high:false},{at:21+50/60,height:2.4,high:true}]}
+} as const
+/** Water over a place. `chart` is negative where the chart underlines it. */
+export const waterOver=(chart:number,tide:number)=>chart+tide
+
 /** The character of a light, as a chart prints it: Fl(2) 8s 185m 16M. */
 export function character(b:Beacon){
   const period=String(Math.round(b.rhythm.reduce((s,[on,off])=>s+on+off,0)*10)/10).replace('.',',')
@@ -76,22 +90,35 @@ export function place(name:string):Point{
   return {x:p.x,z:p.z}
 }
 
+/** A line of position. `lined` is the other mark of a leading line, either
+ * in front of the first or, `between`, on the other side of the boat. */
+export type Sight={name:string,bearing:number,compass?:number,lined?:string,between?:true}
 type Base={id:string,ask:string,why:string}
 export type Case=Base&(
   {kind:'tap',light:string,view:readonly Point[]}|
   /** The first option is the right one. The screen shuffles them. */
   {kind:'choice',options:readonly string[],view:readonly Point[],spot?:Point,
     /** Compass work: shows the deviation card, with the row in use, or the rose. */
-    card?:number|'rose',norths?:number}|
+    card?:number|'rose',norths?:number,
+    /** A leading line drawn through two marks, or a course from A to B. */
+    line?:readonly [Point,Point],course?:readonly [Point,Point],
+    /** The two lights of a leading line as seen from the cockpit. */
+    lights?:true,
+    /** Which tide of which day, and what the chart prints there. */
+    tide?:{day:keyof typeof tideDays,row:number,chart:number},
+    /** Figure of the chart at the spot, when there is no tide to add. */
+    figure?:number}|
+  /** Dead reckoning: the sailor lays course and distance off from A. */
+  {kind:'reckon',a:Point,course:number,knots:number,leave:number,arrive:number,target:Point,card?:number}|
   {kind:'place',target:Point}|
   {kind:'read',target:Point,options:readonly string[]}|
   {kind:'distance',from:string,to:string,options:readonly string[]}|
   {kind:'measure',a:Point,b:Point,options:readonly string[]}|
   {kind:'trace',a:Point,course:number}|
-  {kind:'fix',marks:readonly {name:string,bearing:number,compass?:number}[],target:Point,card?:number}
+  {kind:'fix',marks:readonly Sight[],target:Point,card?:number}
 )
 /** Farthest from the right place, or course, that still counts. */
-export const slack={place:300,legs:260,course:3,bearing:1.5,fix:350,aboard:.3*mile}
+export const slack={place:300,legs:260,course:3,bearing:1.5,fix:350,reckon:.15*mile,aboard:.3*mile}
 
 /** Compass rose of the chart, on open water west of the Cíes. Radius in metres. */
 export const rosePlace={x:-18100,z:5200,r:1500} as const
@@ -131,7 +158,31 @@ function compassFixing(id:string,target:Point,names:readonly string[],heading:nu
     ask:'Tu rumbo de aguja es '+courseText(heading)+'. Corrige cada demora antes de trazarla: declinación '+signedText(wholeVariation())+' y el desvío de la tablilla.',
     why:'Con rumbo '+courseText(heading)+' el desvío es '+signedText(deviation(heading))+' y la corrección total, '+signedText(total)+'. Vale la misma para las dos demoras, porque el barco no ha cambiado de rumbo.'}
 }
-const dm=wholeVariation(),sum=(heading:number)=>'Ct = '+signedText(dm)+' '+(deviation(heading)<0?'−':'+')+' '+Math.abs(deviation(heading))+'° = '+signedText(totalOn(heading))
+const dm=wholeVariation(),shown=(n:number)=>String(n).replace('.',',')
+function reckoning(id:string,a:Point,course:number,knots:number,leave:number,minutes:number,compass=false):Case{
+  const miles=knots*minutes/60,heading=compass?compassHeading(course):undefined,total=heading===undefined?0:totalOn(heading)
+  return {id,kind:'reckon',a,course,knots,leave,arrive:leave+minutes/60,target:along(a,course,miles*mile),card:heading,
+    ask:'Sales de A a las '+clock(leave)+' con rumbo '+(heading===undefined?'verdadero '+courseText(course):'de aguja '+courseText(heading))+', a '+shown(knots)+' nudos'+
+      (heading===undefined?'':' y declinación '+signedText(dm))+'. ¿Dónde estarás a las '+clock(leave+minutes/60)+'?',
+    why:(heading===undefined?'':'Primero el rumbo: '+sum(heading)+', y '+courseText(heading)+' − '+-total+'° = '+courseText(course)+' verdadero. ')+
+      'Navegas '+minutes+' minutos: '+shown(knots)+' × '+minutes+' / 60 = '+milesText(miles*mile)+'.'+
+      (heading===undefined?' Es una situación estimada: no cuenta viento ni corriente, y por eso se comprueba en cuanto se ve la costa.':'')}
+}
+/** A place on the line through two marks, with a bearing of a third one. */
+function lining(id:string,target:Point,line:Sight,other:string,ask:string,why:string):Case{
+  return {id,kind:'fix',target,ask,marks:[line,{name:other,bearing:Math.round(courseTo(target,place(other)))%360}],why}
+}
+const front=place('Cabo Home'),rear=place('Punta Subrido'),leading=courseTo(front,rear)
+const south=place('Monteferro'),across=courseTo(front,south)
+const outside=along(front,leading+180,2600),inside=along(front,across,distance(front,south)*.4)
+function tiding(id:string,spot:Point,chart:number,day:keyof typeof tideDays,row:number,ask:string,why:string,other:number):Case{
+  const h=tideDays[day].tides[row].height
+  return {id,kind:'choice',view:[along(spot,45,900),along(spot,225,900)],spot,tide:{day,row,chart},ask,why,
+    // Then: taken away instead of added, and the wrong tide of the table.
+    options:[waterOver(chart,h),Math.abs(waterOver(-chart,h)),waterOver(chart,other)].map(metresText)}
+}
+const sum=(heading:number)=>'Ct = '+signedText(dm)+' '+(deviation(heading)<0?'−':'+')+' '+Math.abs(deviation(heading))+'° = '+signedText(totalOn(heading))
+const legA:Point={x:-11000,z:400},legCourse=184,legB=along(legA,legCourse,4.5*mile)
 export type ChartLesson={id:string,title:string,about:string,brief:string,cases:readonly Case[]}
 export const lessons=[
   {id:'simbolos',title:'Leer la carta',about:'Faros, fondos, bateas y colores.',
@@ -205,6 +256,57 @@ export const lessons=[
         options:[260+totalOn(90),260+totalOn(270),260-totalOn(90)].map(courseText),
         why:'El desvío se busca con el rumbo del barco, 090°, y no con la demora. '+sum(90)+', y 260° − '+-totalOn(90)+'° = '+courseText(260+totalOn(90))+'.'},
       compassFixing('fijo-aguja',{x:-9800,z:5800},['Faro de Cíes','Monteferro'],180)
+    ]},
+  {id:'estima',title:'Navegar por estima',about:'Dónde estarás, con rumbo, velocidad y tiempo.',
+    brief:'Sin costa a la vista se calcula dónde estás con lo que has navegado: desde la última situación, el rumbo que llevas y las millas recorridas. Un nudo es una milla por hora: distancia = velocidad × minutos / 60. Aquí no hay viento ni corriente que te desvíen.',
+    cases:[
+      {id:'estima-millas',kind:'choice',view:[centre,...mouth],ask:'Vas a 6 nudos. ¿Cuántas millas haces en 40 minutos?',options:['4,0 M','2,4 M','9,0 M'],
+        why:'6 nudos son 6 millas en 60 minutos. En 40, 6 × 40 / 60 = 4 M. Los 40 minutos no son 0,40 horas: de ahí sale el 2,4.'},
+      reckoning('estima-verdadero',{x:-10900,z:8200},245,5,10,30),
+      {id:'estima-llegada',kind:'choice',view:[centre,...mouth],ask:'Sales a las 10:20 a 5 nudos y te quedan 7,5 M. ¿A qué hora llegas?',options:['11:50','12:10','11:10'],
+        why:'7,5 × 60 / 5 = 90 minutos, que son 1 hora y 30 minutos. 10:20 + 1:30 = 11:50.'},
+      reckoning('estima-aguja',{x:-8200,z:3700},60,6,12.25,40,true),
+      {id:'estima-rumbo',kind:'choice',view:[legA,legB],course:[legA,legB],card:compassHeading(legCourse),
+        ask:'De A a B: '+courseText(legCourse)+' verdadero y '+milesText(distance(legA,legB))+'. Sales a las 16:00 a 6 nudos, con declinación '+signedText(dm)+'. ¿Rumbo de aguja y hora de llegada?',
+        options:[courseText(compassHeading(legCourse))+', 16:45',courseText(legCourse+totalOn(compassHeading(legCourse)))+', 16:45',courseText(compassHeading(legCourse))+', 17:15'],
+        why:sum(compassHeading(legCourse))+'. De verdadero a aguja se resta: '+courseText(legCourse)+' − '+totalOn(compassHeading(legCourse))+'° = '+courseText(compassHeading(legCourse))+'. Y 4,5 × 60 / 6 = 45 minutos.'}
+    ]},
+  {id:'enfilaciones',title:'Enfilaciones',about:'Dos puntos en línea te dicen dónde estás.',
+    brief:'Cuando ves dos puntos de la costa uno justo detrás del otro, están enfilados y tú estás en la línea que pasa por los dos. No hace falta compás. Si los ves en direcciones opuestas, uno a cada lado, es una oposición y estás entre ellos. Cabo Home y Punta Subrido son una enfilación de verdad, para entrar en la ría por el norte.',
+    cases:[
+      {id:'enfilados',kind:'choice',view:[outside,front,rear],line:[outside,rear],spot:outside,ask:'Estás en el círculo, sobre la línea. ¿Cómo ves los faros de Cabo Home y Punta Subrido?',
+        options:['Uno justo detrás del otro','Uno a cada lado, en direcciones opuestas','Separados, con mar entre los dos'],
+        why:'Cabo Home queda delante, más bajo, y Punta Subrido detrás, más alto. En la lista de faros son la luz anterior y la posterior.'},
+      {id:'opuestos',kind:'choice',view:[front,south],line:[front,south],spot:inside,ask:'Ahora estás entre Cabo Home y Monteferro, sobre la línea que los une. ¿Cómo los ves?',
+        options:['Uno a cada lado, en direcciones opuestas','Uno justo detrás del otro','Los dos por la proa'],
+        why:'Es una oposición: entre una demora y la otra hay 180°. Vale igual que una enfilación, pero mirando a los dos lados.'},
+      {id:'corregir',kind:'choice',view:[outside,front,rear],lights:true,ask:'Entras hacia los dos faros y el de atrás se ha ido a la derecha del de delante. ¿Hacia dónde corriges?',
+        options:['A la izquierda, hacia el de delante','A la derecha, hacia el de atrás','A ninguno: se juntan solos'],
+        why:'Si el de atrás asoma por la derecha, estás a la derecha de la línea. Cae hacia el de delante hasta que vuelvan a juntarse.'},
+      lining('fijo-enfilacion',outside,{name:'Punta Subrido',bearing:leading,lined:'Cabo Home'},'Monte Agudo','Tienes una enfilación y una demora a la vez.',
+        'La enfilación ya es una línea de situación, y más fina que una demora, porque no depende del compás. Con una demora que la corte, estás en el cruce.'),
+      lining('fijo-oposicion',inside,{name:'Monteferro',bearing:across,lined:'Cabo Home',between:true},'Faro de Cíes','Estás justo entre Cabo Home y Monteferro.',
+        'La oposición te pone en la línea que une los dos puntos, y la demora dice en qué sitio de esa línea.'),
+      {id:'total-enfilacion',kind:'choice',view:[outside,front,rear],line:[outside,rear],ask:'Enfilas los dos faros y los ves al '+courseText(Math.round(leading)+3)+' de aguja. En la carta esa línea es '+courseText(leading)+'. ¿Cuál es tu corrección total?',
+        options:[-3,3,-3-dm].map(signedText),
+        why:'Ct = verdadera − aguja: '+Math.round(leading)+'° − '+(Math.round(leading)+3)+'° = −3°. Si le quitas la declinación, '+signedText(dm)+', queda el desvío a este rumbo: '+signedText(-3-dm)+'. Si no es el de la tablilla, toca revisarla.'}
+    ]},
+  {id:'mareas',title:'Mareas y sonda',about:'Cuánta agua hay en pleamar y en bajamar.',
+    brief:'El número de la carta es el fondo con la marea más baja que se prevé. El anuario de mareas da la hora y la altura de cada pleamar y de cada bajamar. Esa altura se suma: sonda = sonda de la carta + altura de la marea. Aquí las tablas son inventadas.',
+    cases:[
+      {id:'cero',kind:'choice',view:[{x:6300,z:-7600},{x:8000,z:-6000}],spot:{x:7500,z:-5500},figure:3.8,ask:'La carta marca 3,8 dentro del círculo. ¿Qué te asegura?',
+        options:['Que casi siempre habrá 3,8 m o más','Que en pleamar habrá 3,8 m','Que nunca habrá más de 3,8 m'],
+        why:'Se mide desde la bajamar más baja prevista, así que la marea suma. «Casi», porque con presión alta o viento de tierra el agua puede bajar algo más.'},
+      tiding('sonda-pleamar',{x:7500,z:-5500},3.8,'springs',2,'La carta marca 3,8 dentro del círculo. ¿Qué sonda habrá en la pleamar de las 15:33?',
+        'La altura de la marea se suma a la sonda de la carta: 3,8 + 3,5 = 7,3 m.',.7),
+      tiding('sonda-bajamar',{x:6500,z:-7000},1.6,'springs',1,'Aquí marca 1,6. ¿Y en la bajamar de las 9:20?',
+        'También en bajamar se suma: 1,6 + 0,5 = 2,1 m. La bajamar del día casi nunca llega al cero de la carta.',3.6),
+      tiding('sonda-seca',{x:8500,z:-7500},-1.4,'neaps',1,'Aquí el número va subrayado, 1,4: con la marea más baja, ese fondo asoma 1,4 m. ¿Qué sonda habrá en la pleamar de las 9:25?',
+        'Lo subrayado está por encima del cero, así que se resta: 2,6 − 1,4 = 1,2 m de agua.',1.5),
+      {id:'calado',kind:'choice',view:[along({x:8500,z:-6500},45,900),along({x:8500,z:-6500},225,900)],spot:{x:8500,z:-6500},tide:{day:'springs',row:1,chart:.8},
+        ask:'Tu barco cala 1,5 m y quieres 0,5 m de agua bajo la quilla. Aquí la carta marca 0,8. ¿Cuándo pasas?',
+        options:['Solo pleamar','Siempre','Nunca'],
+        why:'Necesitas 1,5 + 0,5 = 2,0 m. En la bajamar de las 9:20 hay 0,8 + 0,5 = 1,3 m y tocas. En pleamar pasas de 4 m.'}
     ]}
 ] as const satisfies readonly ChartLesson[]
 

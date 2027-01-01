@@ -49,6 +49,7 @@ Base: `main` en `3ebc3b1`, versión 0.41.0. Todo lo entregado está publicado y 
 | N4 · Brisas térmicas, y abrigo del viento en paseos y regatas | `src/lee.ts`, `src/guide.ts`, `src/regatta.ts`, módulo nuevo `src/thermal.ts`, enganche corto en `src/main.ts` e `index.html` | `brisas-y-abrigo` | Entregado el 1 de enero de 2027, sin unir a `main`. 958 pruebas, WebGL y WebGPU por software |
 | N5 · Spinnaker en la partida guardada y en la repetición de los rivales | `src/saved.ts`, `src/logbook.ts`, `src/regatta.ts`, `src/replay.ts` (la barra no respondía), módulo nuevo `src/kite-kept.ts` | `spinnaker-guardado`, sobre `brisas-y-abrigo` | Entregado el 1 de enero de 2027, sin unir a `main`. 961 pruebas; WebGL por software, y WebGPU solo al retomar la partida |
 | N8 · Tiempo real de cada zona | `src/real-weather.ts`, `servidor/`, `tests/real-weather.test.mjs`, `scripts/tiempo/`; en `src/main.ts`, solo la función `realWeather` | `tiempo-real-por-zonas` | Entregado el 1 de enero de 2027, código en `c00f3983`, sin unir. 946 pruebas de Node, compilación y `scripts/tiempo/real.mjs` con WebGL y WebGPU. Al publicar hay que copiar `servidor/tiempo-real.php` al alojamiento ([guía](../servidor/README.md)) |
+| N2 · PER: estima, enfilaciones y mareas en la carta | `src/carta*.ts`, `src/carta.css`, `tests/carta.test.mjs`, `scripts/per/carta.mjs` y sus documentos. Sin tocar `main.ts` ni `index.html` | `estima-mareas` | Entregada el 1 de enero de 2027 en `3dc7b0cf`, sin unir. 944 pruebas, alumno simulado con WebGL 2 y WebGPU por software |
 
 ### Tareas disponibles
 
@@ -57,7 +58,6 @@ Salen de [PENDIENTES](PENDIENTES.md). Ninguna está empezada. Al empezar una, pa
 | | Tarea | Archivos | Cruce con Codex |
 | --- | --- | --- | --- |
 | N1 | PER: marcas de día, señales acústicas, motor y canales estrechos | Módulo nuevo, `src/per-cruces*.ts` | Solo el enganche |
-| N2 | PER: estima, enfilaciones y mareas en la carta | `src/carta*.ts` | Ninguno |
 | N3 | PER: resto de la unidad 1 y preguntas de test | `src/per.ts`, `src/per-screen.ts`, módulo nuevo | Ninguno |
 | N4 | Brisas térmicas, y abrigo del viento en paseos y regatas | `src/lee.ts`, `src/guide.ts`, `src/regatta.ts` | Enganche en `main.ts` |
 | N5 | Spinnaker en la partida guardada y en la repetición de los rivales | `src/saved.ts`, `src/logbook.ts`, `src/regatta.ts` | Ninguno. Después de N4 |
