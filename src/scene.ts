@@ -58,6 +58,7 @@ import {nightLights,townLamps} from './night-lights.ts'
 import {nightfall,skyShare,sunShare,sunward} from './daylight.ts'
 import {nearbyObstacles,rande} from './navigation'
 import {buildRande} from './rande'
+import {randeResaca} from './rande-resaca.ts'
 import {buildPort,portObstacles} from './port'
 import {breeze,clock} from './paseo.ts'
 import {loadTerrain,splashZone} from './terrain'
@@ -168,7 +169,8 @@ export async function makeScene(){
   }
   const fixedCount=portObstacles.length
   dredge(portObstacles)
-  const {water,pos,stride,footprint,cell,surfaceY,raiseWakes,lines}=waterGrid(),updateSea=tide.grid(lines)
+  const meshSea=waterGrid(),resaca=bridge?randeResaca(meshSea):undefined
+  const {water,pos,stride,footprint,cell,surfaceY,raiseWakes,lines}=meshSea,updateSea=tide.grid(lines)
   // The ferry's clock immediately updates the chart and collisions.
   // Commit visual poses and wash once, when this frame's grid is ready.
   // A near analytic wave can diverge from a coarse triangle at 100 m.
@@ -436,12 +438,17 @@ export async function makeScene(){
     const cx=Math.round(s.x*2)*.5,cz=Math.round(s.z*2)*.5
     const fleetNear=ships(s,regatta?.rivals),own=fleetNear[0]
     surface.ships.update(fleetNear,cx,cz)
-    const {h,dx,dz,scale,span,free}=placeHull(boat,s,level,(x,z,time,chop)=>wave(x,z,time,chop)+surface.ships.height(x,z,own))
+    updateSea(pos.array as Float32Array,s.time,s.chop,cx,cz)
+    raiseWakes(cx,cz,surface.ships.height)
+    const rise=resaca?.(cx,cz)
+    pos.needsUpdate=true
+    const local=rise?(x:number,z:number,t:number,chop:number)=>wave(x,z,t,chop)+rise(x,z):wave
+    const {h,dx,dz,scale,span,free}=placeHull(boat,s,level,(x,z,time,chop)=>local(x,z,time,chop)+surface.ships.height(x,z,own))
     // The crew stays aboard in every view. Only the binoculars leave the boat out.
     const aboard=!inWater(s)&&!magnified
     const cat=s.boat==='cat16'
     catHelm=helm
-    const {mainsail,foresail,tiller,group,face:catEye,hiker}=setBoat(s,helm,load,level,crew,aboard,!magnified&&!(cat&&inWater(s)),wind,wave)
+    const {mainsail,foresail,tiller,group,face:catEye,hiker}=setBoat(s,helm,load,level,crew,aboard,!magnified&&!(cat&&inWater(s)),wind,local)
     const wheelView=inspect&&!s.launch&&!lensGate?.detached&&s.boat==='oceanis'&&aboard&&!s.deck
     const atWheel=wheelView&&crew!=='gaspar'&&eyes!=='atras'
     const captain=sailor.update(s,helm,tiller,aboard&&!cat&&!s.launch,crew,hiker,atWheel)
@@ -450,7 +457,7 @@ export async function makeScene(){
       import('./launch-view.ts').then(m=>{launch=m.launchView(boat,scene);revision++},()=>{calling=false})
     }
     group.visible=!s.launch
-    const face=launch?.(s,crew,aboard,level,(x,z)=>wave(x,z,s.time,s.chop)+level)?.face??catEye??captain
+    const face=launch?.(s,crew,aboard,level,(x,z)=>local(x,z,s.time,s.chop)+level)?.face??catEye??captain
     trimmer(s,!!regatta&&aboard&&!portrait,regatta)
     active=s.boat
     pivot=tiller.position.z
@@ -469,9 +476,6 @@ export async function makeScene(){
     sea.position.set(cx,0,cz)
     const caps=pixelCap>1?T.MathUtils.smoothstep(s.chop,.62,1.3):0
     surface.update(cx,cz,s.rippleX,s.rippleZ,s.chopFrom,s.chop,s.time,sun,direct,level,caps)
-    updateSea(pos.array as Float32Array,s.time,s.chop,cx,cz)
-    raiseWakes(cx,cz,surface.ships.height)
-    pos.needsUpdate=true
     grid=true
     waterX=cx;waterZ=cz
     placeFerries(trafficTime,true,trafficChop,undefined,wind)
@@ -718,6 +722,7 @@ export async function makeScene(){
       tint.setXYZ(i,shade,shade,shade)
     }
     shadeTraffic(cx,cz)
+    resaca?.aerate(tint)
     tint.needsUpdate=true
     bg.position.copy(camera.position)
     const hit=weather.stormy?strike(s.time):undefined

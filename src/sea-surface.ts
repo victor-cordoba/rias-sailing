@@ -167,8 +167,12 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
     // Solid against the stones, and only strands further out.
     const near=smoothstep(0,width,coast.shore.add(torn.sub(.5).mul(width).mul(1.1))).oneMinus()
     const wash=near.mul(near).mul(surge.mul(.55).add(.45)).mul(coast.own.oneMinus()).mul(swell.open.mul(1.2).add(coast.sand.mul(.4)).add(.12).min(1))
+    // La película del casco y el mar comparten el material. En los dos
+    // la atenuación es gris salvo por la cresta que toca el hormigón.
+    const shadeAndWash=attribute('color','vec3'),dim=shadeAndWash.x
+    const wall=shadeAndWash.y.sub(dim)
     const froth=Fn(()=>{
-      const cap=float(crest).toVar(),web=float(lace).toVar(),shore=float(wash).toVar(),white=float(0).toVar()
+      const cap=float(crest).toVar(),web=float(lace).toVar(),shore=float(wash.max(wall)).toVar(),white=float(0).toVar()
       const at=vec2(metres).toVar(),blur=float(smear).toVar(),haze=smoothstep(30,160,range).toVar()
       If(cap.max(web).max(shore).greaterThan(.02),()=>{
         const read=(span:number)=>texture(bubbles(),at.div(span)).level(blur.mul(256/span).max(1).log2()).r
@@ -181,7 +185,6 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
 
     const cosine=normal.dot(view).negate().clamp(0,1)
     const fresnel=cosine.oneMinus().pow(5).mul(.98).add(.02)
-    const dim=attribute('color','vec3').x
     const water=shade.apply(colour.mul(dim),view.reflect(normal),fresnel,cinematic,!plain)
     mat.colorNode=vec4(mix(water,vec3(.80,.85,.85).mul(dim),froth),1)
     // GGX width of the slopes below one pixel. Its long tails would burn half
