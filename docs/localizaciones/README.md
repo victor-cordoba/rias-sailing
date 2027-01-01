@@ -15,10 +15,14 @@ Los sitios por los que se navega en **O Capitán do Carallo**, zona a zona: la f
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="arousa.md"><img src="img/arousa/portada.jpg" alt="Ría de Arousa"></a><br><strong><a href="arousa.md">Ría de Arousa</a></strong><br>O Grove, Cambados, A Illa, Vilagarcía, Rianxo, Ribeira y Corrubedo</td>
-<td width="50%" valign="top"><a href="cap-de-creus.md"><img src="img/creus/portada.jpg" alt="Cap de Creus"></a><br><strong><a href="cap-de-creus.md">Cap de Creus</a></strong><br>Cadaqués, Portlligat, el cabo, Tudela y Port de la Selva</td>
+<td width="50%" valign="top"><a href="muros-noia.md"><img src="img/muros/monte-louro.jpg" alt="Muros y Noia"></a><br><strong><a href="muros-noia.md">Muros y Noia</a></strong><br>Porto do Son, Portosín, Noia, Muros y Monte Louro</td>
 </tr>
 <tr>
+<td width="50%" valign="top"><a href="cap-de-creus.md"><img src="img/creus/portada.jpg" alt="Cap de Creus"></a><br><strong><a href="cap-de-creus.md">Cap de Creus</a></strong><br>Cadaqués, Portlligat, el cabo, Tudela y Port de la Selva</td>
 <td width="50%" valign="top"><a href="ibiza-formentera.md"><img src="img/eivissa/portada.jpg" alt="Ibiza y Formentera"></a><br><strong><a href="ibiza-formentera.md">Ibiza y Formentera</a></strong><br>Es Vedrà, Sant Antoni, Dalt Vila, Es Freus y la Savina</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="barcos-pantalanes-rocas.md"><img src="img/barcos/sanxenxo-ahora.jpg" alt="Barcos, pantalanes y rocas"></a><br><strong><a href="barcos-pantalanes-rocas.md">Barcos, pantalanes y rocas</a></strong><br>Lo que comparten todos los puertos y acantilados</td>
 <td width="50%" valign="top"><a href="como-se-trabaja.md"><img src="../proceso/malla-vigo.jpg" alt="Cómo se trabaja una costa"></a><br><strong><a href="como-se-trabaja.md">Cómo se trabaja una costa</a></strong><br>Los pasos, las fuentes y lo que nos engañó</td>
 </tr>
 </table>
@@ -27,7 +31,7 @@ Los sitios por los que se navega en **O Capitán do Carallo**, zona a zona: la f
 
 | Mapa | Salidas | Cómo se entra |
 | --- | :---: | --- |
-| Rías Baixas, de San Simón y Baiona a Corrubedo | 43 | [Jugar](https://sailing.victorcordoba.com/) |
+| Rías Baixas, de San Simón y Baiona a Muros | 48 | [Jugar](https://sailing.victorcordoba.com/) |
 | Cap de Creus | 12 | [?mapa=creus](https://sailing.victorcordoba.com/?mapa=creus) |
 | Ibiza y Formentera | 20 | [?mapa=eivissa](https://sailing.victorcordoba.com/?mapa=eivissa) |
 

@@ -1,6 +1,6 @@
 # Aldán, Pontevedra y Ons
 
-[Localizaciones](README.md) · [Ría de Vigo](ria-de-vigo.md) · [Cíes y Costa da Vela](cies.md) · [Baiona y Panxón](baiona.md) · **Aldán, Pontevedra y Ons** · [Ría de Arousa](arousa.md) · [Cap de Creus](cap-de-creus.md) · [Ibiza y Formentera](ibiza-formentera.md) · [Cómo se trabaja una costa](como-se-trabaja.md)
+[Localizaciones](README.md) · [Ría de Vigo](ria-de-vigo.md) · [Cíes y Costa da Vela](cies.md) · [Baiona y Panxón](baiona.md) · **Aldán, Pontevedra y Ons** · [Ría de Arousa](arousa.md) · [Muros y Noia](muros-noia.md) · [Cap de Creus](cap-de-creus.md) · [Ibiza y Formentera](ibiza-formentera.md) · [Cómo se trabaja una costa](como-se-trabaja.md)
 
 ![Un J/80 cruza a contraluz ante los hórreos de Combarro](img/pontevedra/portada.jpg)
 

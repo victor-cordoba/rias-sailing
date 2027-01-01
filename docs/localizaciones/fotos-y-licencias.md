@@ -28,7 +28,7 @@ Todas están recortadas y reducidas, y algunas llevan un rótulo encima. Cada ve
 
 ## Fotos aéreas
 
-Las de Baiona, las bateas, Vilagarcía, Vilaxoán, Carril, Cortegada, Cabo de Cruz, A Pobra y Rianxo son recortes de la ortofoto de 2023. **Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.**
+Las de Baiona, las bateas, Vilagarcía, Vilaxoán, Carril, Cortegada, Cabo de Cruz, A Pobra, Rianxo, Muros y Portosín son recortes de la ortofoto de 2023. **Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.**
 
 ## Fotos que no están
 

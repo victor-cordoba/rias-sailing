@@ -594,3 +594,18 @@ No hubo conflictos. `dist` ocupa 104 MB, pero el juego solo pide lo del mapa en 
 901 pruebas de Node, tipos y compilación. Con WebGL: inicio, mandos en tres tamaños, tableta, islas, flota, rescate, viaje, tripulación, carta de salida, una prueba del astrolabio, firmamento y el cambio de mapa de ida y vuelta en 390×844, que conserva la travesía de las Rías. `crossing.mjs` falla en la línea 65 (sitio de los botones de los prismáticos), igual que en la 0.37.0; quitada esa comprobación en una copia, el resto pasa. Con WebGPU por software, sin errores de consola: inicio, los cuatro barcos, regata, vuelco, entrada de Fariña, Gaspar, Vigo, Baiona, firmamento, astrolabio, selector de tripulantes en 390×844 (en 1194×834 agotó el tiempo al tocar una ficha) y el cambio de mapa. Sin probar en iPhone ni iPad reales. El sitio más pesado es Sant Antoni, con 1.108.000 triángulos en la peor vista.
 
 Publicada a las 04:30 UTC en `635f07a`. `/version.json` da 0.38.0 y `cca768acacc9`. La portada, los JS, los CSS y los 846 archivos de mapas y fotos de salidas servidos son iguales a los de `dist`. En la web publicada, con WebGL y en móvil simulado, se cambia a Cap de Creus, a Ibiza y de vuelta a las Rías.
+
+### 1 de enero de 2027 · 0.39.0 · Muros y Noia, barcos reales en los puertos y roca fotografiada
+
+La 0.38.0 (`635f07a`, huella `cca768acacc9`; `main` en `2f86bac`) es la versión a la que se vuelve. Esta une:
+
+- **Roca fotografiada y pantalanes** (`leon/project-thread-xqxzuj`, `1ca82d2`).
+- **La ría de Muros y Noia** (`leon/project-thread-scay1s`, `f767bac`).
+- **La costa completa de Creus e Ibiza, con LiDAR** (`leon/project-thread-r2cfqh`, `d26b96d`).
+- **Los barcos amarrados con modelos reales** (`leon/project-thread-u25nhp`, `86a0623`).
+
+Chocaron `src/aldan.ts`, `src/far-coast.ts`, `src/norte/barbanza.ts`, `src/port.ts` y `GEODATA.md`; se conserva lo de todas. Al juntarlas se arregló lo que no encajaba:
+
+- **Amarres.** 58 barcos pisaban otro pantalán u otro barco (50 en Galicia y 8 en Ibiza). Esos amarres quedan vacíos (`src/norte/berthing.ts`). Siguen unos 14 roces pequeños entre barcos vecinos, en Sanxenxo, Aldán, Panxón y Combarro.
+- **Memoria.** La textura completa de un barco amarrado se carga solo de cerca. En Sanxenxo, las texturas pasan de 350 MB en la 0.38.0 a 390 MB (eran 444 MB sin el arreglo); en Vigo, de 421 a 462 MB; en Sant Antoni, de 388 a 425 MB. Lo más pesado sigue siendo Sant Antoni, con 1.153.000 triángulos en la peor vista.
+- **Boyas.** Los barcos atados a un pantalán ya no llevan la boya naranja.

@@ -102,17 +102,19 @@ De popa hacia las Cíes, con el spinnaker arriba y el sol cayendo detrás.
 
 El relieve y las fotos aéreas de la costa son datos reales. También puedes navegar por Cangas, Aldán, Rande, San Simón, Bouzas, Alcabre, Samil, el río Lagares, Toralla, O Vao, Canido, Panxón y Monteferro.
 
-## Hasta la ría de Arousa
+## Hasta Arousa, Muros y Noia
 
 [![Un J/80 navega a contraluz entre las bateas de la ría de Arousa](docs/localizaciones/img/arousa/portada.jpg)](docs/localizaciones/arousa.md)
 
-Sal de Baiona y sigue hacia el norte: Sanxenxo, Combarro, Ons, O Grove, Cambados, Vilagarcía, Ribeira y Corrubedo. Por el camino hay unas 2.700 bateas, colocadas donde las enseña la foto aérea.
+Sal de Baiona y sigue hacia el norte: Sanxenxo, Combarro, Ons, O Grove, Cambados, Vilagarcía, Ribeira, Corrubedo y, ya en la última ría, Portosín, Noia y Muros. Por el camino hay unas 2.700 bateas, colocadas donde las enseña la foto aérea.
 
 | [![Un J/80 pasa ante los hórreos de Combarro](docs/localizaciones/img/pontevedra/portada.jpg)](docs/localizaciones/pontevedra.md) | [![Un J/80 ante Sanxenxo](docs/localizaciones/img/pontevedra/sanxenxo-silgar.jpg)](docs/localizaciones/pontevedra.md) |
 | :---: | :---: |
 | **Combarro**, a contraluz | **Sanxenxo**, desde el agua |
 | [![Un velero ante Cambados](docs/localizaciones/img/arousa/cambados-vela.jpg)](docs/localizaciones/arousa.md) | [![Navegando junto al faro de Punta Cabalo](docs/localizaciones/img/arousa/illa-faro.jpg)](docs/localizaciones/arousa.md) |
 | **Cambados**, la orilla del albariño | **Illa de Arousa**, con el faro de Punta Cabalo |
+| [![El J/80 ante Monte Louro](docs/localizaciones/img/muros/monte-louro.jpg)](docs/localizaciones/muros-noia.md) | [![Los pantalanes de Portosín](docs/localizaciones/img/muros/portosin-pantalan.jpg)](docs/localizaciones/barcos-pantalanes-rocas.md) |
+| **Monte Louro**, a la entrada de Muros | **Portosín**, con 21 modelos de barcos en los puertos |
 
 ## Cap de Creus e Ibiza
 
@@ -196,7 +198,7 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, el Capi
 ## Todo lo que trae
 
 - **Cuatro veleros** con su física: J/80, Oceanis 34.1, ILCA 7 y Cat 16 con trapecio.
-- **Tres mapas y 80 salidas**: 43 en las Rías Baixas, de San Simón y Baiona a Corrubedo, 12 en el Cap de Creus y 20 en Ibiza y Formentera. Y **8 paseos con piloto** por la ría de Vigo.
+- **Tres mapas y 80 salidas**: 48 en las Rías Baixas, de San Simón y Baiona a Muros, 12 en el Cap de Creus y 20 en Ibiza y Formentera. Y **8 paseos con piloto** por la ría de Vigo.
 - **Regata** de cuatro J/80 con reglas de paso, penalizaciones, repetición y fantasma.
 - **Escuela**: curso de tres lecciones guiadas, a la boya, virada, virar desde cubierta, atracar a motor, persona al agua y vuelco.
 - **Entrenamiento PER**: partes del barco, preferencias de paso entre veleros y siete lecciones de carta de navegación, con la corrección total.

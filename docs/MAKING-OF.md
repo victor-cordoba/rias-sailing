@@ -144,6 +144,15 @@ Version 0.38.0.
 - **Finer stars and astrolabe**: a clean glow, more resolution at night and bronze with no visible triangles.
 - **[Locations (in Spanish)](localizaciones/README.md)**: one page per area, with the real photo, the before and after, and what is made up.
 
+Then, 0.39.0:
+
+![The J/80 passes the pontoons of Portosín](localizaciones/img/muros/portosin-pantalan.jpg)
+
+- **The Ría de Muros e Noia**, as far as Monte Louro, with five starting points. That completes the Rías Baixas.
+- **[Boats, pontoons and rocks](localizaciones/barcos-pantalanes-rocas.md)** on all three maps: 21 boat models instead of boxes, pontoons with planks and floats, and photographed stone on the cliffs.
+- **Creus and Ibiza, with LiDAR along the whole coast**: every tree and house at the height measured from the air.
+- Once merged, 58 boats overlapped another pontoon or another boat. A program found them, and those berths were left empty.
+
 📒 **[All the commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 
 ## Who and how

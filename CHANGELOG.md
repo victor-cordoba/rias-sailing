@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## 0.39.0 · Muros y Noia, barcos de verdad en los puertos y roca fotografiada
+
+- **Ría de Muros y Noia**. El mapa de Galicia llega a Monte Louro y Lira, con Porto do Son, Portosín, Noia y su viaducto, O Freixo, Muros, sus faros y 126 bateas. Cinco salidas nuevas. Por debajo del viaducto pasa un casco, pero no un palo.
+- **Barcos amarrados con modelos reales**. Veintiún modelos distintos de veleros, lanchas, yates, pesqueros, barcos mejilloneros y barcas sustituyen a los cascos sencillos en los tres mapas.
+- **Pantalanes nuevos**. Con tablas u hormigón, flotadores, cornamusas y torretas. Suben con la marea y los pilotes se quedan quietos.
+- **Roca fotografiada** en los acantilados de Cíes, Costa da Vela, Cap de Creus, Ibiza y Formentera.
+- **Creus e Ibiza, más vivos**. Árboles y matas donde los midió el avión, casas con su altura real, el castillo y la iglesia de Roses, el Puig de Missa, torres de vigía, palmeras y sombrillas.
+- **Puertos menos pesados para el móvil**. La textura completa de cada barco amarrado se carga solo cuando te acercas.
+- Los mercantes y algunos ferris siguen siendo sencillos. No es una carta náutica.
+
 ## 0.38.0 · De Vigo a Arousa, Cap de Creus e Ibiza
 
 - **Galicia llega hasta Arousa**. El mapa sigue hacia el norte sin cortes: Ons, Sanxenxo, la ría de Pontevedra, O Grove, O Salnés, Vilagarcía, el Barbanza, Ribeira, Sálvora y Corrubedo, con sus puertos, sus bateas y sus faros. Hay 17 salidas nuevas y puedes ir navegando desde Vigo.

@@ -144,6 +144,15 @@ Versión 0.38.0.
 - **Estrellas y astrolabio, más finos**: halo sin cortes, más resolución de noche y un bronce sin triángulos a la vista.
 - **[Localizaciones](localizaciones/README.md)**: una página por zona, con la foto real, el antes y el después y lo que es inventado.
 
+Después, la 0.39.0:
+
+![El J/80 pasa ante los pantalanes de Portosín](localizaciones/img/muros/portosin-pantalan.jpg)
+
+- **La ría de Muros y Noia**, hasta Monte Louro, con cinco salidas. Con ella están todas las Rías Baixas.
+- **[Barcos, pantalanes y rocas](localizaciones/barcos-pantalanes-rocas.md)** de los tres mapas: 21 modelos de barcos en lugar de cajas, pantalanes con tablas y flotadores, y piedra fotografiada en los acantilados.
+- **Creus e Ibiza, con LiDAR en toda la costa**: cada árbol y cada casa, con la altura que midió el avión.
+- Al juntarlo todo, 58 barcos pisaban otro pantalán u otro barco. Un programa los encontró y esos amarres se quedaron vacíos.
+
 📒 **[Todos los commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 
 ## Quién y cómo

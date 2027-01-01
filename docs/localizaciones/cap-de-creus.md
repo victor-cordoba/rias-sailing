@@ -1,6 +1,6 @@
 # Cap de Creus
 
-[Localizaciones](README.md) · [Ría de Vigo](ria-de-vigo.md) · [Cíes y Costa da Vela](cies.md) · [Baiona y Panxón](baiona.md) · [Aldán, Pontevedra y Ons](pontevedra.md) · [Ría de Arousa](arousa.md) · **Cap de Creus** · [Ibiza y Formentera](ibiza-formentera.md) · [Cómo se trabaja una costa](como-se-trabaja.md)
+[Localizaciones](README.md) · [Ría de Vigo](ria-de-vigo.md) · [Cíes y Costa da Vela](cies.md) · [Baiona y Panxón](baiona.md) · [Aldán, Pontevedra y Ons](pontevedra.md) · [Ría de Arousa](arousa.md) · [Muros y Noia](muros-noia.md) · **Cap de Creus** · [Ibiza y Formentera](ibiza-formentera.md) · [Cómo se trabaja una costa](como-se-trabaja.md)
 
 ![Un J/80 ante Cadaqués al amanecer](img/creus/portada.jpg)
 
@@ -84,7 +84,13 @@ Otro mar. Es un mapa aparte, con su carta, sus faros, sus doce salidas y una tra
 
 **Cómo se trabajó.** El LiDAR corrigió la altura de las casas y de los pinos. La iglesia, la lonja y los muelles son modelos propios, con detalles supuestos.
 
-**Qué falta.** La roca se ve blanda a menos de 20 metros y al cabo le faltan matas verdes.
+**Qué falta.** De muy cerca, el suelo se ve borroso.
+
+## Toda la costa, con LiDAR
+
+![El castillo de la Trinitat, sobre la costa de Roses](img/creus/roses.jpg)
+
+**Cómo se trabajó.** Árboles y matas están donde los mide el LiDAR del IGN, y las casas tienen la altura que midió el avión. En Roses se levantaron el castillo de la Trinitat y la iglesia; en Llançà, su torre. La especie de cada árbol y las fachadas son decorado.
 
 ---
 

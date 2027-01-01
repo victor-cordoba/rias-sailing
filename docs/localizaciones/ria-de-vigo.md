@@ -1,6 +1,6 @@
 # Ría de Vigo
 
-[Localizaciones](README.md) · **Ría de Vigo** · [Cíes y Costa da Vela](cies.md) · [Baiona y Panxón](baiona.md) · [Aldán, Pontevedra y Ons](pontevedra.md) · [Ría de Arousa](arousa.md) · [Cap de Creus](cap-de-creus.md) · [Ibiza y Formentera](ibiza-formentera.md) · [Cómo se trabaja una costa](como-se-trabaja.md)
+[Localizaciones](README.md) · **Ría de Vigo** · [Cíes y Costa da Vela](cies.md) · [Baiona y Panxón](baiona.md) · [Aldán, Pontevedra y Ons](pontevedra.md) · [Ría de Arousa](arousa.md) · [Muros y Noia](muros-noia.md) · [Cap de Creus](cap-de-creus.md) · [Ibiza y Formentera](ibiza-formentera.md) · [Cómo se trabaja una costa](como-se-trabaja.md)
 
 ![Vigo desde el agua, ante el Náutico](../galeria/vigo-nautico.jpg)
 

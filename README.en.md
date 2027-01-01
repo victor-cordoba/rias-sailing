@@ -104,17 +104,19 @@ Downwind to the Cíes islands, spinnaker up and the sun dropping behind them.
 
 The terrain and aerial photos are real data. You can also sail around Cangas, Aldán, Rande, San Simón, Bouzas, Alcabre, Samil, the river Lagares, Toralla, O Vao, Canido, Panxón and Monteferro.
 
-## On to the Ría de Arousa
+## On to Arousa, Muros and Noia
 
 [![A J/80 sails against the light among the mussel rafts of the Ría de Arousa](docs/localizaciones/img/arousa/portada.jpg)](docs/localizaciones/arousa.md)
 
-Leave Baiona and keep going north: Sanxenxo, Combarro, Ons, O Grove, Cambados, Vilagarcía, Ribeira and Corrubedo. On the way there are around 2,700 mussel rafts, placed where the aerial photo shows them.
+Leave Baiona and keep going north: Sanxenxo, Combarro, Ons, O Grove, Cambados, Vilagarcía, Ribeira, Corrubedo and, in the last ría, Portosín, Noia and Muros. On the way there are around 2,700 mussel rafts, placed where the aerial photo shows them.
 
 | [![A J/80 passes the granaries of Combarro](docs/localizaciones/img/pontevedra/portada.jpg)](docs/localizaciones/pontevedra.md) | [![A J/80 off Sanxenxo](docs/localizaciones/img/pontevedra/sanxenxo-silgar.jpg)](docs/localizaciones/pontevedra.md) |
 | :---: | :---: |
 | **Combarro**, against the light | **Sanxenxo**, from the water |
 | [![A sailing boat off Cambados](docs/localizaciones/img/arousa/cambados-vela.jpg)](docs/localizaciones/arousa.md) | [![Sailing by the Punta Cabalo lighthouse](docs/localizaciones/img/arousa/illa-faro.jpg)](docs/localizaciones/arousa.md) |
 | **Cambados**, home of albariño wine | **Illa de Arousa**, by the Punta Cabalo lighthouse |
+| [![The J/80 off Monte Louro](docs/localizaciones/img/muros/monte-louro.jpg)](docs/localizaciones/muros-noia.md) | [![The pontoons of Portosín](docs/localizaciones/img/muros/portosin-pantalan.jpg)](docs/localizaciones/barcos-pantalanes-rocas.md) |
+| **Monte Louro**, at the mouth of the Ría de Muros | **Portosín**: 21 boat models now fill the harbours |
 
 ## Cap de Creus and Ibiza
 
@@ -200,7 +202,7 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, Captain
 ## Everything on board
 
 - **Four boats** with their own physics: J/80, Oceanis 34.1, ILCA 7 and a Cat 16 with trapeze.
-- **Three maps and 80 starting points**: 43 in the Rías Baixas, from San Simón and Baiona to Corrubedo, 12 around Cap de Creus and 20 in Ibiza and Formentera. Plus **8 guided trips** around the Ría de Vigo.
+- **Three maps and 80 starting points**: 48 in the Rías Baixas, from San Simón and Baiona to Muros, 12 around Cap de Creus and 20 in Ibiza and Formentera. Plus **8 guided trips** around the Ría de Vigo.
 - **Racing** with four J/80s: right-of-way rules, penalties, replay and a ghost boat.
 - **Sailing school**: a three-lesson guided course, reach the buoy, tacking, tacking from the deck, docking under power, man overboard and capsizing.
 - **PER licence training**: parts of the boat, right of way between sailing boats and seven chart lessons, with compass error.

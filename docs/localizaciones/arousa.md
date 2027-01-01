@@ -1,6 +1,6 @@
 # Ría de Arousa
 
-[Localizaciones](README.md) · [Ría de Vigo](ria-de-vigo.md) · [Cíes y Costa da Vela](cies.md) · [Baiona y Panxón](baiona.md) · [Aldán, Pontevedra y Ons](pontevedra.md) · **Ría de Arousa** · [Cap de Creus](cap-de-creus.md) · [Ibiza y Formentera](ibiza-formentera.md) · [Cómo se trabaja una costa](como-se-trabaja.md)
+[Localizaciones](README.md) · [Ría de Vigo](ria-de-vigo.md) · [Cíes y Costa da Vela](cies.md) · [Baiona y Panxón](baiona.md) · [Aldán, Pontevedra y Ons](pontevedra.md) · **Ría de Arousa** · [Muros y Noia](muros-noia.md) · [Cap de Creus](cap-de-creus.md) · [Ibiza y Formentera](ibiza-formentera.md) · [Cómo se trabaja una costa](como-se-trabaja.md)
 
 ![Un J/80 navega a contraluz entre las bateas de la ría de Arousa](img/arousa/portada.jpg)
 
@@ -158,7 +158,7 @@ Todas frenan el barco. De noche no llevan luces.
 
 **Cómo se trabajó.** En Sálvora eran falsas todas las casas del vuelo: bolos de granito y árboles. Se quitaron, y la aldea, el pazo, la capilla y el faro se levantaron aparte. Hay 45 pesqueros puestos donde salen en la foto de 2023.
 
-**Qué falta.** Sálvora sale más parda de lo que es, y los barcos amarrados son sencillos de cerca.
+**Qué falta.** Sálvora sale más parda de lo que es.
 
 ---
 

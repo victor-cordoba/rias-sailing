@@ -1,6 +1,6 @@
 # Cíes y Costa da Vela
 
-[Localizaciones](README.md) · [Ría de Vigo](ria-de-vigo.md) · **Cíes y Costa da Vela** · [Baiona y Panxón](baiona.md) · [Aldán, Pontevedra y Ons](pontevedra.md) · [Ría de Arousa](arousa.md) · [Cap de Creus](cap-de-creus.md) · [Ibiza y Formentera](ibiza-formentera.md) · [Cómo se trabaja una costa](como-se-trabaja.md)
+[Localizaciones](README.md) · [Ría de Vigo](ria-de-vigo.md) · **Cíes y Costa da Vela** · [Baiona y Panxón](baiona.md) · [Aldán, Pontevedra y Ons](pontevedra.md) · [Ría de Arousa](arousa.md) · [Muros y Noia](muros-noia.md) · [Cap de Creus](cap-de-creus.md) · [Ibiza y Formentera](ibiza-formentera.md) · [Cómo se trabaja una costa](como-se-trabaja.md)
 
 ![Rodas, en las Cíes](../galeria/cies-rodas.jpg)
 

@@ -1,6 +1,6 @@
 # Ibiza y Formentera
 
-[Localizaciones](README.md) · [Ría de Vigo](ria-de-vigo.md) · [Cíes y Costa da Vela](cies.md) · [Baiona y Panxón](baiona.md) · [Aldán, Pontevedra y Ons](pontevedra.md) · [Ría de Arousa](arousa.md) · [Cap de Creus](cap-de-creus.md) · **Ibiza y Formentera** · [Cómo se trabaja una costa](como-se-trabaja.md)
+[Localizaciones](README.md) · [Ría de Vigo](ria-de-vigo.md) · [Cíes y Costa da Vela](cies.md) · [Baiona y Panxón](baiona.md) · [Aldán, Pontevedra y Ons](pontevedra.md) · [Ría de Arousa](arousa.md) · [Muros y Noia](muros-noia.md) · [Cap de Creus](cap-de-creus.md) · **Ibiza y Formentera** · [Cómo se trabaja una costa](como-se-trabaja.md)
 
 ![Un J/80 navega hacia Es Vedrà con la puesta de sol](img/eivissa/portada.jpg)
 
@@ -85,7 +85,7 @@ Los ferris no llevan marca de ninguna naviera. Las fachadas del castillo son una
 
 ![El faro d’en Pou](img/eivissa/en-pou.jpg)
 
-**Cómo se trabajó.** La altura y las franjas de los faros vienen de [Fars de Balears](https://www.farsdebalears.com). El acantilado de s’Espalmador es más rojizo en la realidad.
+**Cómo se trabajó.** La altura y las franjas de los faros vienen de [Fars de Balears](https://www.farsdebalears.com). El acantilado de s’Espalmador ya lleva el tono ocre de la foto.
 
 ## Formentera
 
@@ -106,6 +106,20 @@ Los ferris no llevan marca de ninguna naviera. Las fachadas del castillo son una
 </table>
 
 **Cómo se trabajó.** Hay 22.772 sabinas colocadas según la foto aérea. Los muelles, el molino y las balizas están donde los sitúa OpenStreetMap. Las sombrillas, los puestos y los barcos son decorado.
+
+## Toda la costa, con LiDAR
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/santa-eularia.jpg"><img src="img/eivissa/santa-eularia.jpg" alt="La playa de Santa Eulària, con sus palmeras"></a><br><sub>La playa de Santa Eulària, con sus palmeras</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/portinatx.jpg"><img src="img/eivissa/portinatx.jpg" alt="El faro rayado de Moscarter, en Portinatx"></a><br><sub>El faro rayado de Moscarter, en Portinatx</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/vedra-vela.jpg"><img src="img/eivissa/vedra-vela.jpg" alt="Es Vedrà, con la roca nueva y su vegetación"></a><br><sub>Es Vedrà, con la roca nueva y su vegetación</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** Árboles y matas están donde los mide el LiDAR del IGN, y las casas tienen la altura que midió el avión. También están el Puig de Missa y las torres de vigía. El sitio exacto de las sombrillas, la altura de las torres y las fachadas son inventados.
 
 ---
 
