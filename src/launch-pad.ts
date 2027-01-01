@@ -52,7 +52,7 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
   const speed=at('#launch-speed'),kmh=at('#launch-kmh'),tops=[...pad.querySelectorAll<HTMLButtonElement>('.tops button')]
 
   // Each control keeps its own finger, so both thumbs work at once.
-  let helm:{id:number,last:number,turn:number}|undefined
+  let helm:{id:number,last:number,turn:number,range:number}|undefined
   const keys=new Set<string>()
   function held(){
     if(helm||!s.launch)return
@@ -66,14 +66,15 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
   wheel.addEventListener('pointerdown',e=>{
     if(helm||!s.launch)return
     wheel.setPointerCapture(e.pointerId)
-    helm={id:e.pointerId,last:bearing(e),turn:s.launch.steer*lock}
+    const range=wheel.classList.contains('aro')?.42:lock
+    helm={id:e.pointerId,last:bearing(e),turn:s.launch.steer*range,range}
   })
   wheel.addEventListener('pointermove',e=>{
     if(helm?.id!==e.pointerId||!s.launch)return
     const now=bearing(e),by=Math.atan2(Math.sin(now-helm.last),Math.cos(now-helm.last))
     helm.last=now
-    helm.turn=clamp(helm.turn+by,-lock,lock)
-    s.launch.wheel=helm.turn/lock
+    helm.turn=clamp(helm.turn+by,-helm.range,helm.range)
+    s.launch.wheel=helm.turn/helm.range
   })
   const letGo=(e:PointerEvent)=>{if(helm?.id===e.pointerId){helm=undefined;held()}}
   for(const type of ['pointerup','pointercancel','lostpointercapture'] as const)wheel.addEventListener(type,letGo)
@@ -156,8 +157,17 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
   let seen='',shownGear=-1
   const put=(el:HTMLElement,text:string)=>{if(el.textContent!==text)el.textContent=text}
   /** Una vez por fotograma. Solo escribe lo que cambia. */
-  function show(){
+  function show(target?:import('./launch-pilot.ts').WheelTarget){
     const l=s.launch
+    // El área de giro se queda quieta hasta que se levante el dedo.
+    if(!helm||!l){
+      wheel.classList.toggle('aro',!!l&&!!target)
+      if(l&&target){
+        wheel.style.setProperty('--wheel-x',(100*target.x).toFixed(2)+'%')
+        wheel.style.setProperty('--wheel-y',(100*target.y).toFixed(2)+'%')
+        wheel.style.setProperty('--wheel-d',(110*target.diameter).toFixed(2)+'dvh')
+      }
+    }
     document.body.classList.toggle('motor',!!l)
     if(!l){closeLimit();seen='';return}
     const turned=Math.round((helm?l.wheel:l.steer)*lock*57.3),way=Math.abs(s.speed)/knot

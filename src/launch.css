@@ -5,7 +5,7 @@ body.motor #launch-pad{
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 }
 body.motor footer>:not(#launch-pad),
-body.motor :is(#helm-view,#rig-view,#hull-status,#condition,#quick-trim),
+body.motor :is(#rig-view,#hull-status,#condition,#quick-trim),
 body.motor.scenic #launch-pad,
 body.motor:has(#settings[open],#game-chart.expanded) #launch-pad{display:none!important}
 /* Nada que trimar: fuera los ajustes de las velas. */
@@ -17,6 +17,12 @@ body.motor #craft-panel>h3,body.motor #craft-panel>.toggle{display:none}
   width:var(--size);height:var(--size);border-radius:50%;pointer-events:auto;touch-action:none;cursor:grab;
   filter:drop-shadow(0 8px 14px #00142299)
 }
+/* Al timón, el mismo control accesible sigue al buje de la malla. */
+#launch-wheel.aro{
+  inset:var(--wheel-y) auto auto var(--wheel-x);transform:translate(-50%,-50%);
+  --size:clamp(64px,var(--wheel-d),min(46vw,40dvh));filter:none
+}
+#launch-wheel.aro svg{visibility:hidden}
 #launch-wheel:active{cursor:grabbing}
 #launch-wheel svg{display:block;width:100%;height:100%}
 #launch-pad :is(#launch-wheel,button):focus-visible{outline:3px solid var(--amber);outline-offset:3px}
@@ -27,7 +33,7 @@ body.motor #craft-panel>h3,body.motor #craft-panel>.toggle{display:none}
 #launch-pad .pace b{font-size:48px;line-height:.86;font-weight:760;letter-spacing:-.04em}
 #launch-pad .pace span{font-size:13px;line-height:1.15;font-weight:600}
 #launch-pad .pace small{font-size:12px;letter-spacing:0;text-transform:none;margin:0;font-weight:500;white-space:nowrap}
-#launch-pad .throttle{--lever:min(46vw,190px);display:flex;flex-direction:column;align-items:center;gap:6px}
+#launch-pad .throttle{position:relative;z-index:1;--lever:min(46vw,190px);display:flex;flex-direction:column;align-items:center;gap:6px}
 #launch-lever{pointer-events:auto;padding:0 2px;border-radius:22px;background:var(--panel);box-shadow:var(--rim)}
 #launch-pad .limiter{position:relative;align-self:stretch}
 #launch-limit{

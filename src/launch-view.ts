@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
-import {bodyFor,bodyPending,dress} from './crew-body.ts'
+import {pilotField,pilotView,pilotVisor} from './launch-pilot.ts'
+import {bodyFor,bodyPending,dress,type Body} from './crew-body.ts'
 import {turn,type Frame,type V} from './crew-frames.ts'
 import {afloat,berths,runabout} from './express-craft.ts'
 import {pilotPose,pilotScale} from './express-crew.ts'
@@ -123,7 +124,7 @@ function repaint(hull:T.Object3D){
   })
 }
 
-type Person={mesh:T.Object3D,solve:(frames:Frame[],shafts:(V|undefined)[])=>void}
+type Person={mesh:T.Object3D,header?:Body['header'],solve:(frames:Frame[],shafts:(V|undefined)[])=>void}
 export function launchView(boat:T.Group,scene:T.Object3D){
   const craft=new T.Group()
   craft.name='A Voadora'
@@ -152,7 +153,7 @@ export function launchView(boat:T.Group,scene:T.Object3D){
     }else{
       const body=bodyFor(id)
       if(!body)return
-      made=dress(body)
+      made={...dress(body),header:body.header}
     }
     made.mesh.castShadow=made.mesh.receiveShadow=true
     craft.add(made.mesh)
@@ -162,11 +163,19 @@ export function launchView(boat:T.Group,scene:T.Object3D){
   const spray=launchSpray(scene),seat=launchSeat()
   let shown:SkipperId|undefined,rise=.05,trim=0,then=NaN
   const head=new T.Vector3(),forward=new T.Vector3()
+  const visor=pilotVisor(craft),view=pilotView(),localHead=new T.Vector3(-.29,1.92,1.74)
+  let wheel:T.Object3D|undefined
+  const helm={
+    field:pilotField,
+    place:(camera:T.PerspectiveCamera,yaw:number,pitch:number)=>view.place(camera,boat,craft,localHead,yaw,pitch),
+    target:(camera:T.PerspectiveCamera)=>wheel&&view.hit(camera,wheel),
+  }
   function hide(){
+    visor()
     craft.visible=false
     spray.clear()
   }
-  function draw(s:State,chosen:SkipperId,crewed:boolean,level:number,surface:(x:number,z:number)=>number){
+  function draw(s:State,chosen:SkipperId,crewed:boolean,level:number,surface:(x:number,z:number)=>number,firstPerson=false){
     const l=s.launch,up=l?planing(s.speed):0
     seat(boat,s,level,up,surface)
     if(!l){hide();return}
@@ -198,7 +207,10 @@ export function launchView(boat:T.Group,scene:T.Object3D){
     let face:{p:V,x:V,y:V,z:V}|undefined
     const run={jet:false,steer:l.steer,speed:speed*1.3,landing:0,phase:'run'} as unknown as Run
     const size=pilotScale(false),pose=mine&&pilotPose(run,s.time)
-    if(dressed)launchHelm(hull,l.steer,size,pose,shown,mine)
+    if(dressed){
+      launchHelm(hull,l.steer,size,pose,shown,mine)
+      wheel??=hull.getObjectByName('Volante · A Voadora')
+    }
     if(mine&&pose){
       const {frames,shafts}=pose
       if(shown==='gaspar'){
@@ -207,12 +219,15 @@ export function launchView(boat:T.Group,scene:T.Object3D){
       }
       mine.mesh.scale.setScalar(size)
       mine.solve(frames,shafts)
-      head.fromArray(frames[1].p).multiplyScalar(size).applyMatrix4(craft.matrix)
+      localHead.fromArray(frames[1].p).multiplyScalar(size)
+      head.copy(localHead).applyMatrix4(craft.matrix)
       forward.fromArray(frames[1].z)
       face={...frames[1],p:head.toArray() as V,z:forward.toArray() as V}
     }
+    const atHelm=firstPerson&&crewed
+    visor(atHelm?mine:undefined)
     spray.draw(s,up,surface)
-    return {face,pending:chosen==='gaspar'?gasparPending():bodyPending(chosen)}
+    return {face,pilot:atHelm?helm:undefined,pending:chosen==='gaspar'?gasparPending():bodyPending(chosen)}
   }
   return draw
 }

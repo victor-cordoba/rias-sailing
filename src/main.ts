@@ -133,7 +133,7 @@ const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   hoist(2)
   await painted()
-  const {renderer,scene,seaGrid,seen,heavens,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,finer,orient,ferry,nearby,photos,adrift,mist}=await makeScene()
+  const {renderer,scene,pilotControl,seaGrid,seen,heavens,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,finer,orient,ferry,nearby,photos,adrift,mist}=await makeScene()
   const watch=watches(land,obstacles),fauna=get('fauna')
   let visit:Visit|undefined
   const search=new URLSearchParams(location.search)
@@ -825,7 +825,7 @@ async function launch(){
     const model=fleet[s.boat]
     hullReadout(s.damage)
     selectBoat.value=s.launch?launchCard:s.boat
-    pad.show()
+    pad.show(inspecting&&s.launch?pilotControl():undefined)
     get('foil').hidden=s.boat!=='ilca'
     get('kite-locker').hidden=s.boat!=='j80'
     get('sail-locker').hidden=!isRigged(s.boat)
@@ -1121,15 +1121,16 @@ async function launch(){
   // list stays open for a moment, to jump straight to any of them.
   const cameraList=get('cameras')
   const shot=():Shot=>inspecting?'helm':railView?'bow':portrait?'crew':rigView?'rig':closeUp?'boat':onboard?'aboard':'chase'
+  const viewLabel=(id:Shot)=>s.launch&&id==='helm'?'Patrón':shotName(id,s.boat)
   function paintCameras(){
-    const now=shot(),name=shotName(now,s.boat)
+    const now=shot(),name=viewLabel(now)
     get('view').textContent=name
     get('view').title='Cambiar de cámara'
     get('view').setAttribute('aria-label','Cambiar de cámara · Ahora, '+name)
     get('view').classList.toggle('changed',now!=='chase')
     for(const button of cameraList.querySelectorAll('button')){
       const id=button.dataset.shot as Shot
-      button.textContent=shotName(id,s.boat)
+      button.textContent=viewLabel(id)
       button.setAttribute('aria-pressed',String(id===now))
     }
   }
@@ -1163,7 +1164,7 @@ async function launch(){
     schoolMenu(false)
     let to=nextShot(shot())
     // The replay has nobody to hand the tiller to.
-    while(to==='helm'&&replay.active||s.launch&&(to==='helm'||to==='rig'))to=nextShot(to)
+    while(to==='helm'&&replay.active||s.launch&&to==='rig')to=nextShot(to)
     look(to)
     listCameras(true)
   }
@@ -2257,7 +2258,7 @@ async function launch(){
     if(race)scoreboard.point(race,s,sight)
     audio.update(paused,waterSpeed(s)/knot,stormy()?gusting(c.wind,s.time):c.wind,s.time,visit,crew.value==='gaspar',portrait,s.engine?.power,stormy(),sight)
     outboards(s,paused)
-    pad.show()
+    pad.show(inspecting&&s.launch?pilotControl():undefined)
     realWeather(now)
     // The swell follows the report's wave height, and eases there and back.
     const seaWanted=following()&&realSea!==undefined?realSea:1
@@ -2459,7 +2460,7 @@ async function launch(){
         : stepped()?score.hint:score.done?'Nueva amura · Velocidad recuperada':score.hint)
       const result=alert?hint:flag?race?.player.leg===4?verdictLine:flag.hint:stopover&&guide?'Pulsa ▶ arriba para volver a '+guide.tour.legs.at(-1)!.card:arrived?
         'Fin del paseo · ▶ para navegar o sigue hacia '+(atRodas()?'Faro o Vigo':arrived===atlantic?'Rodas':atVigo()?'Rande':'Cíes'):
-        guide?tourReadout:'task' in score&&!cruise?score.task:practising?(score.done?'✓ Maniobra lograda':'Pasa la proa por el viento, centra y recupera velocidad'):inspecting?(fleet[s.boat].wheel?'Gira la rueda para gobernar':'Arrastra la caña para gobernar'):cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
+        guide?tourReadout:'task' in score&&!cruise?score.task:practising?(score.done?'✓ Maniobra lograda':'Pasa la proa por el viento, centra y recupera velocidad'):inspecting?(s.launch?'Gira el volante para gobernar':fleet[s.boat].wheel?'Gira la rueda para gobernar':'Arrastra la caña para gobernar'):cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
       if(get('result').textContent!==result)get('result').textContent=result
       const passed=!cruise&&!race&&isLesson(score.mode)&&score.done&&score.mode
       if(passed&&get('course-next').hidden){

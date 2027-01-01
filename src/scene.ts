@@ -198,6 +198,7 @@ export async function makeScene(){
   mesh(marker,new T.SphereGeometry(.27),0xffb000,0,2.25)
   const night=nightLights(scene,lamps,land,portObstacles.slice(fixedCount))
   let inspect=false
+  let targetWheel:import('./launch-pilot.ts').WheelTarget|undefined
   let tillerInput:(n:number)=>void=()=>{}
   const pointer=new T.Vector2(),ray=new T.Raycaster()
   const inverse=new T.Matrix4(),touch=new T.Vector3()
@@ -417,7 +418,8 @@ export async function makeScene(){
       import('./launch-view.ts').then(m=>{launch=m.launchView(boat,scene);revision++},()=>{calling=false})
     }
     group.visible=!s.launch
-    const face=launch?.(s,crew,aboard,level,(x,z)=>wave(x,z,s.time,s.chop)+level)?.face??catEye??captain
+    const motor=launch?.(s,crew,aboard,level,(x,z)=>wave(x,z,s.time,s.chop)+level,inspect)
+    const face=motor?.face??catEye??captain,pilot=motor?.pilot
     trimmer(s,!!regatta&&aboard&&!portrait,regatta)
     active=s.boat
     pivot=tiller.position.z
@@ -497,14 +499,14 @@ export async function makeScene(){
     if(mark&&buoyY!==undefined)marker.position.set(mark.x,buoyY,mark.z)
     // Increase depth precision for the island ridges at 8–16 km. Leave
     // the close clipping plane inside the cockpit only in first person.
-    const near=s.capsize ? .12 :portrait?.06:rigView?.035:magnified?2:onboard?(active==='j80'?.16:.07):closeUp?.28:1.4
+    const near=pilot?.075:s.capsize ? .12 :portrait?.06:rigView?.035:magnified?2:onboard?(active==='j80'?.16:.07):closeUp?.28:1.4
     // The ring turns in a blink instead of jumping from mark to mark.
     const tick=performance.now(),part=1-Math.exp(-Math.min(.1,(tick-turned)/1000)*14)
     turned=tick
     if(magnified&&!glassOn)tilt=0
     power=!magnified||!glassOn||Math.abs(lens.power/power-1)<.004?lens.power:power*(lens.power/power)**part
     glassOn=magnified
-    const zoom=magnified?power:1,fov=inspect?(s.deck?winchField:wideField)(camera.aspect):railView?Math.max(66,field):field+(s.launch&&!magnified&&!closeUp?launchChase(s,camera.aspect).wide:0)
+    const zoom=magnified?power:1,fov=pilot?pilot.field(camera.aspect):inspect?(s.deck?winchField:wideField)(camera.aspect):railView?Math.max(66,field):field+(s.launch&&!magnified&&!closeUp?launchChase(s,camera.aspect).wide:0)
     if(camera.near!==near||camera.zoom!==zoom||camera.fov!==fov){
       camera.fov=fov
       camera.near=near
@@ -529,6 +531,11 @@ export async function makeScene(){
       const radius=distance*Math.cos(elevation)
       camera.position.set(s.x-radius*Math.sin(angle),level+distance*Math.sin(elevation),s.z+radius*Math.cos(angle))
       camera.lookAt(s.x,level+(cat?.75:-.28),s.z)
+    }else if(pilot){
+      // On this boat the pad receives the touch over the actual wheel.
+      // Everywhere else on the canvas the same drag turns the head.
+      lesson=true
+      pilot.place(camera,orbit,pitch)
     }else if(inspect){
       // A wide lens fixed to the hull, so the tiller stays under the finger
       // and the heel shows. The horizon, the sails and the way ahead all fit.
@@ -678,6 +685,7 @@ export async function makeScene(){
     // between the renderer's animation ticks. Report only this view.
     renderer.info.reset()
     renderer.render(scene,camera)
+    targetWheel=pilot?.target(camera)
     // Sample before Three's next animation tick can clear the counters.
     triangles=renderer.info.render.triangles
     calls=renderer.info.render.drawCalls
@@ -685,5 +693,5 @@ export async function makeScene(){
   }
   let triangles=0,calls=0
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
-  return {renderer,scene,seaGrid:{water,surfaceY},draw,onScreen,seen,heavens,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,finer,land,photos,orient,ferry,nearby,mist:weather.bank,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
+  return {renderer,scene,pilotControl:()=>targetWheel,seaGrid:{water,surfaceY},draw,onScreen,seen,heavens,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,finer,land,photos,orient,ferry,nearby,mist:weather.bank,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
 }
