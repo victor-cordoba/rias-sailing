@@ -10,7 +10,7 @@ export function sightFrame(boat:Spot,target:Landmark,width:number,height:number)
   const marginX=Math.min(92,width*.21),marginY=Math.min(76,height*.28)
   const required=Math.max(Math.abs(target.x-boat.x)/(width-2*marginX),
     Math.abs(target.z-boat.z)/(height-2*marginY))
-  const zoom=Math.max(-2,Math.min(5,Math.floor(Math.log2(18520/(Math.min(width,height)*required)))))
+  const zoom=Math.max(-3,Math.min(5,Math.floor(Math.log2(18520/(Math.min(width,height)*required)))))
   return {center:{x,z},zoom}
 }
 

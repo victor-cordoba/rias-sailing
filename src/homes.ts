@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import {attribute,float,floor,fract,fwidth,max,mix,positionWorld,sin,smoothstep,step,texture,uniform,uv,vec2,vec3} from 'three/tsl'
 import {stamped} from './assets.ts'
+import {awayFromTile,tileCorner} from './sheets.ts'
 import {landTile} from './land-cover.ts'
 import {nightfall,skyShare} from './daylight.ts'
 
@@ -10,12 +11,12 @@ import {nightfall,skyShare} from './daylight.ts'
 export type Home={x:number,z:number,w:number,d:number,a:number,h:number,roof:[number,number,number]}
 type Height=(x:number,z:number)=>number
 type Built={x:number,z:number,r:number}
-const cell=1024,span=4096,west=-22016,north=-14848
+const cell=1024
 
 export function readHomes(data:ArrayBuffer,key:string):Home[]{
   const view=new DataView(data),n=view.getUint32(4,true)
   if(view.getUint32(0)!==0x43415331||view.byteLength!==8+10*n)throw Error('Casas de la tesela '+key)
-  const [col,row]=key.split('-').map(Number),x0=west+span*col,z0=north+span*row
+  const {x:x0,z:z0}=tileCorner(key)
   return Array.from({length:n},(_,i)=>{
     const o=8+10*i,c=view.getUint16(o+8,true)
     return {x:x0+view.getUint16(o,true)/10,z:z0+view.getUint16(o+2,true)/10,w:view.getUint8(o+4)/2,d:view.getUint8(o+5)/2,
@@ -217,7 +218,7 @@ export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly str
     try{
       const r=await fetch(stamped('./geodata/casas-'+key+'.bin'))
       if(!r.ok)throw Error(String(r.status))
-      const groups=new Map<number,Home[]>()
+      const groups=new Map<number,Home[]>(),{x:west,z:north}=tileCorner(key)
       for(const p of readHomes(await r.arrayBuffer(),key)){
         const id=Math.floor((p.x-west)/cell)+64*Math.floor((p.z-north)/cell),g=groups.get(id)
         g?g.push(p):groups.set(id,[p])
@@ -232,10 +233,7 @@ export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly str
   }
   return (x:number,z:number,magnified:boolean)=>{
     const reach=magnified?9000:6500,detail=magnified?6000:3000
-    for(const key of tiles)if(!asked.has(key)){
-      const [i,j]=key.split('-').map(Number),a=west+span*i,b=north+span*j
-      if(Math.hypot(Math.max(a-x,0,x-a-span),Math.max(b-z,0,z-b-span))<reach-900)void load(key)
-    }
+    for(const key of tiles)if(!asked.has(key)&&awayFromTile(x,z,key)<reach-900)void load(key)
     let busy=false
     // Samil, Toralla and the islands are modelled on approach: give way.
     if(built.length!==total){

@@ -59,7 +59,7 @@ import {sailColumns} from './cloth-shape'
 import {sailLight} from './sail-light'
 import {seaSurface} from './sea-surface.ts'
 import {seaOrder} from './dry-well.ts'
-import {prepareSeabed} from './seabed.ts'
+import {followSeabed,prepareSeabed} from './seabed.ts'
 import {dredge} from './shoals.ts'
 import {jolt} from './stranding.ts'
 import {sandCloud} from './sand-cloud.ts'
@@ -108,11 +108,11 @@ export async function makeScene(){
     o.position.set(x,y,z);parent.add(o);return o
   }
   let parts=0
-  const [{height:land,peak,updateTerrain,detailAt,ridge,loaded,atlas,photos}]=await Promise.all([loadTerrain(scene),...[prepareSole(),prepareWeave(),prepareLettering(),prepareFinishes(),prepareSeabed()].map(part=>part.then(()=>{if(++parts===2)hoist(4)}))])
+  const [{height:land,peak,updateTerrain,detailAt,ridge,loaded,plates,photos}]=await Promise.all([loadTerrain(scene),...[prepareSole(),prepareWeave(),prepareLettering(),prepareFinishes(),prepareSeabed()].map(part=>part.then(()=>{if(++parts===2)hoist(4)}))])
   hoist(5)
   await painted()
   const tide=manualTide(land),wave=tide.surface
-  const woods=woodlands(scene,atlas,land,detailAt)
+  const woods=woodlands(scene,plates,land,detailAt)
   const shore=buildCies(scene,land)
   let surf:ReturnType<typeof breakers>|undefined
   let samil:ReturnType<typeof samilSurf>|undefined,vao:typeof samil,coruxo:typeof samil
@@ -120,8 +120,8 @@ export async function makeScene(){
   const harbour=buildPort(scene,land,sky)
   const wetRock=splashZone(harbour.rock)
   const skyline=coastLight(land,harbour.skyline,peak)
-  const lamps=townLamps(atlas,harbour.skyline,land)
-  const optics=waterOptics(atlas,skyline,lamps)
+  const lamps=townLamps(plates,harbour.skyline,land)
+  const optics=waterOptics(plates,skyline,lamps)
   hoist(6)
   await painted()
   const bridge=buildRande(scene,portObstacles)
@@ -369,6 +369,7 @@ export async function makeScene(){
   function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean|{x:number,z:number},load:number,magnified:boolean,occlusion=true,closeUp=false,rigView=false,visit?:Visit,railView=false,regatta?:Regatta,
     crew:SkipperId='nemo',portrait=false,wind?:Input,ghost?:GhostPose){
     updateTerrain(s.x,s.z,tide.level)
+    followSeabed(s.x,s.z)
     woods.update()
     tide.setWind(s.chopFrom)
     const from=(wind?.from??s.chopFrom)*rad,air=Math.min(1,(wind?.wind??12)/14)

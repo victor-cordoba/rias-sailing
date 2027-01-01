@@ -4,7 +4,7 @@ import {inRegion} from './martino-field.ts'
 import {monterrealSand,rampart} from './monterreal.ts'
 import {noise} from './noise.ts'
 import {paseoEdge,paseoGrids} from './paseo-site.ts'
-import {rockTiles} from './coast-tiles.ts'
+import {awayFromTile,sheets,tileCorner} from './sheets.ts'
 import {stamped} from './assets.ts'
 
 type Height=(x:number,z:number)=>number
@@ -78,7 +78,7 @@ export function ashore(x:number,z:number,r:number,height:Height){
 export function shoreStones(data:ArrayBuffer,key:string,height:Height,pieces:T.BufferGeometry[]){
   const view=new DataView(data),n=view.getUint32(4,true),list:Stone[]=[]
   if(view.getUint32(0)!==0x52434131||view.byteLength!==8+5*n)throw Error('Rocas de la tesela '+key)
-  const [col,row]=key.split('-').map(Number),x0=-22016+4096*col,z0=-14848+4096*row
+  const {x:x0,z:z0}=tileCorner(key)
   for(let i=0;i<n;i++){
     const o=8+5*i;let x=x0+view.getUint16(o,true)/10,z=z0+view.getUint16(o+2,true)/10;const r=view.getUint8(o+4)/10
     const exposed=(x:number,z:number)=>capes.some(([west,north,east,south])=>x>west&&x<east&&z>north&&z<south)
@@ -127,11 +127,10 @@ export function coastRocks(scene:T.Scene,height:Height){
     }
   }
   // Each coast is built once, on the first approach.
-  const pending=[...isles,...capes],shores=[...rockTiles]
+  const pending=[...isles,...capes],shores=sheets.flatMap(s=>s.rocks)
   return (x:number,z:number)=>{
     for(let i=shores.length-1;i>=0;i--){
-      const [col,row]=shores[i].split('-').map(Number),a=-22016+4096*col,b=-14848+4096*row
-      if(Math.hypot(Math.max(a-x,0,x-a-4096),Math.max(b-z,0,z-b-4096))<1000)fetchShore(shores.splice(i,1)[0])
+      if(awayFromTile(x,z,shores[i])<1000)fetchShore(shores.splice(i,1)[0])
     }
     for(let i=pending.length-1;i>=0;i--){
       const [west,north,east,south]=pending[i]

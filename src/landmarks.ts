@@ -15,6 +15,7 @@ import {onQuay} from './waterfront.ts'
 import {pierPoint} from './nosa.ts'
 import {quayAxis,lightCies,causewayPoint,swimCentre} from './rodas.ts'
 import {bridgePoint} from './rafts.ts'
+import {zones} from './norte/zones.ts'
 import {rande,pylon} from './navigation.ts'
 import {rad,wrap} from './sim.ts'
 
@@ -69,7 +70,8 @@ export const landmarks=[
   {name:'Torre de Toralla',...tower},
   {name:'Ponte de Toralla',x:span.x,z:span.z,y:5.4},
   {name:'Praia do Vao',...vaoMark},
-  {name:'Praia da Fontaíña',...coruxoMark}
+  {name:'Praia da Fontaíña',...coruxoMark},
+  ...zones.flatMap(zone=>zone.landmarks)
 ]
 export type Landmark=typeof landmarks[number]
 

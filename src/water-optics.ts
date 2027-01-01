@@ -3,7 +3,8 @@ import {reflector,reflectVector,reflectView,screenUV,cameraViewMatrix,
   transformDirection,normalView,positionViewDirection,positionView,atan,
   texture,uniform,smoothstep,mix,vec2,vec3,vec4} from 'three/tsl'
 import type {coastLight} from './coast-light'
-import {bounds} from './terrain'
+import {extent} from './sheets.ts'
+import type {Photo} from './chart-view.ts'
 import {nightfall,skyShare} from './daylight.ts'
 import type {Lamp} from './night-lights.ts'
 
@@ -13,11 +14,11 @@ type Profile=ReturnType<typeof coastLight>
 
 // An azimuth ring anchored to true north. Read the orthophoto once,
 // downsampled to 64 m, never read the GPU on the rendering path.
-function coastline(atlas:HTMLImageElement,profile:Profile,lamps:readonly Lamp[]){
+function coastline(plates:readonly Photo[],profile:Profile,lamps:readonly Lamp[]){
   const canvas=document.createElement('canvas')
-  const w=canvas.width=bounds.width/64,h=canvas.height=bounds.depth/64
+  const w=canvas.width=extent.width/64,h=canvas.height=extent.depth/64
   const ctx=canvas.getContext('2d')!
-  ctx.drawImage(atlas,0,0,w,h)
+  for(const p of plates)ctx.drawImage(p.image,(p.x-extent.x)/64,(p.z-extent.z)/64,p.width/64,p.depth/64)
   const pixels=ctx.getImageData(0,0,w,h).data
   const {top,depth,colour,east,south,layers}=profile
   const bytes=new Uint8Array(top.length*layers*4)
@@ -93,8 +94,8 @@ function coastline(atlas:HTMLImageElement,profile:Profile,lamps:readonly Lamp[])
           last=d;paint=colour[n]
           if(paint)tint.setHex(paint).multiplyScalar(.49)
           else{
-            const u=Math.floor((x+d*east[i]-bounds.x)/64)
-            const v=Math.floor((z+d*south[i]-bounds.z)/64)
+            const u=Math.floor((x+d*east[i]-extent.x)/64)
+            const v=Math.floor((z+d*south[i]-extent.z)/64)
             const j=4*(u+v*w)
             if(u>=0&&v>=0&&u<w&&v<h)tint.setHex((pixels[j]<<16)|(pixels[j+1]<<8)|pixels[j+2])
             else tint.setHex(0x375549)
@@ -123,8 +124,8 @@ function coastline(atlas:HTMLImageElement,profile:Profile,lamps:readonly Lamp[])
 
 // The normal from the PBR sea includes both the geometric wave and the
 // short ripples. The same ray samples either a skyline or a mirrored camera.
-export function waterOptics(atlas:HTMLImageElement,profile:Profile,lamps:readonly Lamp[]=[]){
-  const coast=coastline(atlas,profile,lamps)
+export function waterOptics(plates:readonly Photo[],profile:Profile,lamps:readonly Lamp[]=[]){
+  const coast=coastline(plates,profile,lamps)
   const focal=uniform(new T.Vector2()),strength=uniform(0),rough=uniform(0)
   const mirror=reflector({resolutionScale:.38,samples:0,generateMipmaps:true,bounces:true})
   mirror.target.rotation.x=-Math.PI/2

@@ -5,6 +5,7 @@ import {coastField} from '../src/height-field.ts'
 import {readTrees} from '../src/real-trees.ts'
 import {capes,ashore,shoreStones} from '../src/coast-rocks.ts'
 import {homeTiles,isleTiles,rockTiles} from '../src/coast-tiles.ts'
+import {sheets} from '../src/sheets.ts'
 import {readRocks} from '../src/martino-stone.ts'
 
 const read=name=>readFile(new URL('../src/'+name+'.b64',import.meta.url),'utf8')
@@ -13,7 +14,7 @@ const {height}=await coastField(await read('vigo'),(await Promise.all(['harbours
 
 test('Arbolado real · cada sector tiene el suyo, en tierra y con alturas creíbles',async()=>{
   const files=(await readdir(new URL('../public/geodata/',import.meta.url))).filter(f=>f.startsWith('arboles-')&&f.endsWith('.bin'))
-  assert.deepEqual(files.map(f=>f.slice(8,-4)).sort(),[...homeTiles,...isleTiles].sort())
+  assert.deepEqual(files.map(f=>f.slice(8,-4)).sort(),[...sheets.flatMap(s=>s.trees),...isleTiles].sort())
   let total=0
   for(const key of homeTiles){
     const trees=readTrees(await bin('arboles-'+key+'.bin'),key,height)

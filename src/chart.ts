@@ -23,7 +23,8 @@ type Point = {x:number,z:number}
 type Height = (x:number,z:number)=>number
 const mile=1852
 import {geographicPoint} from './terrain'
-import {starts,type Obstacle} from './navigation'
+import {firstStart,starts,type Obstacle} from './navigation'
+import {region} from './region'
 import {chartBank,bankVisible,keelDraft,shallow} from './samil-bank'
 import {nearSpan,span} from './toralla-site'
 import {samilBeach,vaoBeach,coruxoBeach} from './beach-profile'
@@ -404,7 +405,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       // Anchor names to the actual land on the detailed chart instead.
       const caption=(p:Point,name:string)=>({x:X(p.x),y:Y(p.z),name,width:ctx.measureText(name).width+12})
       const towns=starts.flatMap((p,i)=>{
-        if(zoom<0||zoom<2&&i>=5&&p.name!=='Monteferro'&&p.name!=='Baiona · Monterreal')return []
+        if(zoom<0||zoom<2&&i>=5&&i<=firstStart&&p.name!=='Monteferro'&&p.name!=='Baiona · Monterreal')return []
         const place=chartPlace(p,zoom>=2)
         return place?[caption(place,place.name)]:[]
       })
@@ -564,7 +565,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       }
       if(pin)drawPin(X(pin.x),Y(pin.z),confirm.disabled)
     }
-    get('title').textContent=boat.z>11000?'Baiona':'Ría de Vigo'
+    get('title').textContent=region(boat.x,boat.z)
     get('position').textContent=dark(boat)?'Sin GPS · Sitúate por la costa':north(boat.z).toFixed(4)+'° N · '+(-east(boat.x)).toFixed(4)+'° O'
     get('bow').textContent='Proa '+bearing(boat.heading)+(dark(boat)?'':' · '+(waterSpeed(boat)/knot).toFixed(1)+' kn'+(boat.speed<-.04?' atrás':''))
     get('view').textContent='Vista '+bearing(look)
@@ -674,7 +675,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
   }
   function changeZoom(delta:number){
     framed=undefined
-    zoom=Math.min(closest(),Math.max(-2,zoom+delta))
+    zoom=Math.min(closest(),Math.max(-3,zoom+delta))
     cache=undefined
     draw()
   }

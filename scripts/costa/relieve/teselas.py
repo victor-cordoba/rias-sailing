@@ -8,6 +8,7 @@ import pathlib, sys
 import numpy as np
 from PIL import Image
 from scipy.ndimage import binary_dilation, binary_opening, gaussian_filter, zoom
+from fuentes import col_fila
 from rocas import penas
 
 RAIZ = pathlib.Path(__file__).resolve().parents[3]
@@ -27,7 +28,7 @@ def tesela(datos, t):
     m = penas(np.load(datos / f'{t}-relieve.npy'), np.asarray(Image.open(datos / f'{t}-foto.jpg')))[0]
     cerca = zoom(binary_dilation(m, iterations=14).astype('f4'), LADO / 2048, order=0)[:LADO, :LADO] > .5
     malo |= cerca & (y < 3) & (im.min(2) > 150) & (np.ptp(im, axis=2) < 34)
-    c, f = map(int, t.split('-'))
+    c, f = col_fila(t)
     for oeste, norte, este, sur in CUBIERTAS.get(t, []):
         i0, j0, i1, j1 = (round((v - o) * LADO / 4096) for v, o in zip((oeste, norte, este, sur), (c * 4096 - 22016, f * 4096 - 14848) * 2))
         caja = np.zeros(malo.shape, bool); caja[j0:j1, i0:i1] = True

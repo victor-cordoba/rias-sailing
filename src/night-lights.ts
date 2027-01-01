@@ -5,7 +5,8 @@ import {beacons,shining,vesselLight} from './beacons.ts'
 import {rande,halfSpan,type Obstacle} from './navigation.ts'
 import {isleLamps} from './simon-site.ts'
 import {fleet} from './fleet.ts'
-import {bounds} from './terrain.ts'
+import type {Photo} from './chart-view.ts'
+import {away,sheets,tileAt} from './sheets.ts'
 import {rad,type State} from './sim.ts'
 import type {Skyline} from './coast-light.ts'
 
@@ -20,7 +21,7 @@ export function urban(r:number,g:number,b:number){
   const high=Math.max(r,g,b),low=Math.min(r,g,b)
   return high>104&&high-low<44&&g-r<9
 }
-export function townLamps(atlas:CanvasImageSource,skyline:Skyline[],height:Sounding){
+export function townLamps(plates:readonly Photo[],skyline:Skyline[],height:Sounding){
   const lamps:Lamp[]=[]
   let seed=90417
   const random=()=>{
@@ -31,20 +32,24 @@ export function townLamps(atlas:CanvasImageSource,skyline:Skyline[],height:Sound
     const [r,g,b]=streets[Math.floor(random()**1.6*streets.length)],power=.55+random()*.6
     lamps.push({x,y,z,size,r:r*power,g:g*power,b:b*power})
   }
-  const cell=64,w=bounds.width/cell,h=bounds.depth/cell
+  const cell=64
+  function streetsOf(bounds:Photo,empty:(x:number,z:number)=>boolean){
+  const w=bounds.width/cell,h=bounds.depth/cell
   const canvas=document.createElement('canvas')
   canvas.width=w;canvas.height=h
   const ctx=canvas.getContext('2d',{willReadFrequently:true})!
-  ctx.drawImage(atlas,0,0,w,h)
+  ctx.drawImage(bounds.image,0,0,w,h)
   const pixels=ctx.getImageData(0,0,w,h).data
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
     const x=bounds.x+(i+random())*cell,z=bounds.z+(j+random())*cell,k=4*(j*w+i)
-    // The islands and the wild capes have no street lighting.
-    if(x< -12600||x< -10200&&z<1500||!urban(pixels[k],pixels[k+1],pixels[k+2]))continue
+    if(empty(x,z)||!urban(pixels[k],pixels[k+1],pixels[k+2]))continue
     const ground=height(x,z)
     if(ground<1.5||ground>190||random()>.62)continue
     add(x,ground+6.5,z,.8)
   }
+  }
+  // The islands and the wild capes have no street lighting.
+  streetsOf(plates[0],(x,z)=>x< -12600||x< -10200&&z<1500)
   for(const [i,b] of skyline.entries()){
     if(i%3||b.top<5)continue
     const angle=random()*2*Math.PI,x=b.x+Math.cos(angle)*(b.radius+3),z=b.z+Math.sin(angle)*(b.radius+3)
@@ -60,6 +65,9 @@ export function townLamps(atlas:CanvasImageSource,skyline:Skyline[],height:Sound
   for(let u=-774;u<=774;u+=12)for(const side of [-1,1])span(u,side*21.6,49.7,.3,.62,.56,.45)
   for(const u of [-halfSpan,halfSpan])for(const side of [-1,1])span(u,side*11.8,120.2,1.5,1.5,.1,.06)
   for(const [x,z] of isleLamps)lamps.push({x,y:Math.max(height(x,z),2)+4.2,z,size:.7,r:1,g:.74,b:.42})
+  // Ons, Sálvora and the dunes of Corrubedo and A Lanzada stay dark too.
+  const wild=sheets.flatMap(s=>s.wild)
+  for(const plate of plates.slice(1))streetsOf(plate,(x,z)=>wild.includes(tileAt(x,z))||height(x,z)<2.5)
   return lamps
 }
 
@@ -95,13 +103,17 @@ export function glows(count:number,moving:boolean){
 export function nightLights(scene:T.Scene,lamps:Lamp[],height:Sounding,moving:Obstacle[]){
   const group=new T.Group()
   group.name='Luces de la noche'
-  const town=glows(lamps.length,false)
-  lamps.forEach((l,i)=>town.set(i,l))
-  town.send()
+  // The towns of each sheet go together, and out of sight together.
+  const towns=sheets.map(sheet=>{
+    const own=lamps.filter(l=>sheets.find(s=>!away(l.x,l.z,s))===sheet),town=glows(own.length,false)
+    own.forEach((l,i)=>town.set(i,l))
+    town.send()
+    return {...town,sheet}
+  }).filter(t=>t.sprite.count)
   const lights=beacons.map(b=>({...b,y:Math.max(b.y,height(b.x,b.z)+3)}))
   const vessels=Math.floor(moving.length/3)
   const signals=glows(lights.length+vessels+5,true)
-  group.add(town.sprite,signals.sprite)
+  group.add(...towns.map(t=>t.sprite),signals.sprite)
   scene.add(group)
   const at=new T.Vector3()
   function show(i:number,x:number,y:number,z:number,tone:keyof typeof tones,power:number,size=1){
@@ -111,7 +123,8 @@ export function nightLights(scene:T.Scene,lamps:Lamp[],height:Sounding,moving:Ob
   function update(on:boolean,camera:T.PerspectiveCamera,s:State,boat:T.Object3D,time:number,level:number,fog:number,buoy?:T.Vector3){
     group.visible=on
     if(!on)return
-    for(const g of [town,signals]){
+    for(const t of towns)t.sprite.visible=away(camera.position.x,camera.position.z,t.sheet)<18000
+    for(const g of [...towns,signals]){
       g.density.value=fog*.6
       g.lens.value=camera.projectionMatrix.elements[5]
     }

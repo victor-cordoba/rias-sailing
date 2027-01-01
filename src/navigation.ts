@@ -8,6 +8,7 @@ import {museumWatch} from './alcabre-site.ts'
 import {bouzasWatch} from './bouzas-site.ts'
 import {islesWatch} from './simon-site.ts'
 import {overlap,shapeOf,type Overlap,type WaterShape} from './hull-contact.ts'
+import {zones} from './norte/zones.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import {defaults,rad,signed,start,type State} from './sim.ts'
 
@@ -51,10 +52,12 @@ export const starts:Departure[]=[
   {name:'Guixar · Terminal',x:1164,z:-262,look:70,course:299},
   islesWatch,bouzasWatch,museumWatch,samilWatch,torallaWatch,westWatch,vaoWatch,coruxoWatch,
   // Primera salida del juego: agua libre, con las Cíes y el sol por la proa.
-  {name:'Ante las Cíes',x:-11200,z:2700,look:275}
+  {name:'Ante las Cíes',x:-11200,z:2700,look:275},
+  // Saved voyages keep the number of their departure: new ones go at the end.
+  ...zones.flatMap(zone=>zone.starts.map(({note:_,...site})=>site))
 ]
 
-export const firstStart=starts.length-1
+export const firstStart=starts.findIndex(p=>p.name==='Ante las Cíes')
 
 export function departureState(boat:BoatId,site:typeof starts[number]){
   const s=start(boat)

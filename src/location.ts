@@ -5,6 +5,8 @@ import {localName,chartPlace} from './chart-places'
 import {minutesTo} from './route'
 import {starts} from './navigation'
 import {rad,type State} from './sim'
+import {region as waters} from './region'
+import {away,sheets,type Sheet} from './sheets'
 
 type Point={x:number,z:number}
 const distance=(a:Point,b:Point)=>Math.hypot(b.x-a.x,b.z-a.z)
@@ -24,23 +26,32 @@ export function locationCard(height:(x:number,z:number)=>number,open:()=>void){
   const name=card.querySelector('.place')!,remaining=card.querySelector('.nautical')!
   const region=card.querySelector('.region')!
   // Sample once. A padded north-up atlas keeps the coast fixed while we pan.
-  const scale=40,x0=-22016,z0=-14848
-  const base=document.createElement('canvas')
-  base.width=974
-  base.height=769
-  const brush=base.getContext('2d')!,map=brush.createImageData(base.width,base.height)
-  for(let y=0;y<base.height;y++)for(let x=0;x<base.width;x++){
-    const level=height(x0+x*scale,z0+y*scale)
-    if(level>0){
-      const i=(y*base.width+x)*4
-      const hill=Math.min(1,level/235)
-      map.data[i]=239-42*hill
-      map.data[i+1]=244-15*hill
-      map.data[i+2]=221-33*hill
-      map.data[i+3]=255
+  // The sheets away from Vigo are sampled the first time they are needed.
+  const scale=40,drawn=new Map<Sheet,HTMLCanvasElement>()
+  function sheetMap(sheet:Sheet){
+    const known=drawn.get(sheet)
+    if(known)return known
+    const base=document.createElement('canvas')
+    base.width=Math.ceil(sheet.width/scale)+1
+    base.height=Math.ceil(sheet.depth/scale)+1
+    drawn.set(sheet,base)
+    const brush=base.getContext('2d')!,map=brush.createImageData(base.width,base.height)
+    for(let y=0;y<base.height;y++)for(let x=0;x<base.width;x++){
+      const level=height(sheet.x+x*scale,sheet.z+y*scale)
+      if(level>0){
+        const i=(y*base.width+x)*4
+        const hill=Math.min(1,level/235)
+        map.data[i]=239-42*hill
+        map.data[i+1]=244-15*hill
+        map.data[i+2]=221-33*hill
+        map.data[i+3]=255
+      }
     }
+    brush.putImageData(map,0,0)
+    return base
   }
-  brush.putImageData(map,0,0)
+  sheetMap(sheets[0])
+  const around=(p:Point)=>sheets.filter(s=>away(p.x,p.z,s)<11000)
   // Reuse the fixed north-up atlas. A departure is distinct from the
   // live location card, which follows the boat or the next waypoint.
   const startSelect=document.querySelector<HTMLSelectElement>('#place')!
@@ -55,7 +66,10 @@ export function locationCard(height:(x:number,z:number)=>number,open:()=>void){
     const p=starts[i]??{x:Number(x),z:Number(z)}
     port.fillStyle='#adddf2'
     port.fillRect(0,0,660,192)
-    port.drawImage(base,410-(p.x-x0)/25,60-(p.z-z0)/25,base.width*scale/25,base.height*scale/25)
+    for(const s of around(p)){
+      const base=sheetMap(s)
+      port.drawImage(base,410-(p.x-s.x)/25,60-(p.z-s.z)/25,base.width*scale/25,base.height*scale/25)
+    }
     port.beginPath()
     port.arc(410,60,32,0,Math.PI*2)
     port.fillStyle='#1974eb30'
@@ -86,7 +100,7 @@ export function locationCard(height:(x:number,z:number)=>number,open:()=>void){
     name.textContent=mark?localName(selected)||'Mi marca':place
     remaining.textContent=d
     const minutes=mark?minutesTo(boat,mark):null
-    region.textContent=!mark?(boat.z>11000?'Baiona':'Ría de Vigo'):minutes===null?'Sin avance':minutes===0?'En la marca':
+    region.textContent=!mark?waters(boat.x,boat.z):minutes===null?'Sin avance':minutes===0?'En la marca':
       minutes>599?'Más de 10 h':'≈ '+minutes+' min'
     card.setAttribute('aria-label','Abrir carta · '+(mark?'Distancia a mi marca':'Referencia '+closest.name)+' · '+d.replace(' mn',' millas náuticas'))
     const sx=200,sy=104,metres=35
@@ -94,12 +108,14 @@ export function locationCard(height:(x:number,z:number)=>number,open:()=>void){
     const Y=(p:Point)=>sy+(p.z-boat.z)/metres
     ctx.fillStyle=night?'#263437':'#e0e1d9'
     ctx.fillRect(0,0,400,296)
-    const ox=X({x:x0,z:z0}),oz=Y({x:x0,z:z0})
-    const w=38912/metres,h=30720/metres
-    ctx.fillStyle=night?'#163447':'#bde4f5'
-    ctx.fillRect(ox,oz,w,h)
-    if(night)ctx.globalAlpha=.21
-    ctx.drawImage(base,ox,oz,w,h)
+    for(const s of around(boat)){
+      ctx.globalAlpha=1
+      ctx.fillStyle=night?'#163447':'#bde4f5'
+      ctx.fillRect(X(s),Y(s),s.width/metres,s.depth/metres)
+      if(night)ctx.globalAlpha=.21
+      const base=sheetMap(s)
+      ctx.drawImage(base,X(s),Y(s),base.width*scale/metres,base.height*scale/metres)
+    }
     ctx.globalAlpha=1
     function pin(x:number,y:number,color:string,r=6){
       ctx.beginPath()

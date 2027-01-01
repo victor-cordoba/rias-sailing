@@ -1,9 +1,10 @@
 import {outlines,type WaterShape} from './hull-contact.ts'
+import {extent} from './sheets.ts'
 
 // How deep the water is anywhere in the ría, for keels. Same map that colours
 // the bottom: EMODnet, with an estimated beach or rock slope by the shore, see
 // scripts/mar/fondo.py. A game estimate, never a sounding.
-export const chartArea={x:-22016,z:-14848,cell:16,columns:2432,rows:1920}
+export const chartArea={x:extent.x,z:extent.z,cell:16,columns:extent.width/16,rows:extent.depth/16}
 const side=64,room=96
 /** Fills a square of side² pixels, two bytes each: root of the depth, sand. */
 export type Sounder=(column:number,row:number,side:number)=>Uint8Array|undefined

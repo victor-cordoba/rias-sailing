@@ -1,8 +1,12 @@
 // Las salidas, repartidas por zonas y con una pista de lo que hay en cada una.
 import {stamped} from './assets.ts'
+import {zones as north} from './norte/zones.ts'
 
 export const slug=(name:string)=>name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
 export const photo=(name:string)=>stamped('./ajustes/'+slug(name)+'.webp')
+
+const notes=(bank:'sur'|'norte')=>north.filter(z=>(z.z>-23000)===(bank==='sur'))
+  .flatMap(z=>z.starts.map(({name,note}):[string,string]=>[name,note]))
 
 /** Los nombres son los de `starts` en navigation.ts. */
 export const zones:{name:string,places:[start:string,note:string][]}[]=[
@@ -41,7 +45,9 @@ export const zones:{name:string,places:[start:string,note:string][]}[]=[
     ['Baiona · Monterreal','La fortaleza y su muralla'],
     ['Baiona · La Pinta','La carabela y el puerto'],
     ['Monteferro','El monte entre Baiona y las Cíes']
-  ]}
+  ]},
+  {name:'Pontevedra',places:notes('sur')},
+  {name:'Arousa',places:notes('norte')}
 ]
 
 /** Fotos en lugar de la lista: una zona cada vez. Elegir una pulsa en la lista. */

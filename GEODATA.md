@@ -474,3 +474,35 @@ Rande de noche: el alumbrado va integrado en el pretil, sin columnas ([Thorn Lig
 Las 114 bateas, el puerto de Aldán (espigón, muelles, explanadas y tres naves) y el muelle con pantalán del fondo de la ría van en [aldan.ts](src/aldan.ts). Posiciones y contornos se leen en la ortofoto PNOA de 2023 de la Xunta (© Instituto de Estudos do Territorio. Xunta de Galicia) a 1 m por píxel; las bateas se localizaron automáticamente sobre esa foto y reflejan solo la fecha del vuelo, no un registro de acuicultura. El relieve de 32 m rellenaba la dársena del espigón y el pie del muelle: seis vértices vuelven al mar en [height-field.ts](src/height-field.ts) y `fondo.webp` se rehízo solo en las ventanas X −7904 a −7616, Z −4416 a −3968 y X −8064 a −7808, Z −3712 a −3488.
 
 Alturas, colores, puertas, la luz del morro, coches y barcas son decorado: no aparecieron fotografías útiles del puerto visto desde el agua. No es una ayuda a la navegación.
+
+## Lámina norte · rías de Pontevedra y Arousa
+
+El mapa es una lista de láminas ([sheets.ts](src/sheets.ts)) que comparten origen, ejes y la red de teselas de 4096 m contada desde (−22016, −14848). `vigo` es la de siempre y no cambia. `norte` va de (−30208, −51712) a (16896, −14848): Ons, Sanxenxo, Pontevedra, O Grove, Sálvora, la ría de Arousa hasta Catoira y Corrubedo. Al norte y al oeste de la primera esquina las columnas y filas son negativas y se escriben con «n»: `3-n2` es la columna 3, fila −2.
+
+| Archivo | Qué es | De dónde sale |
+| --- | --- | --- |
+| `norte.bin` | Relieve a 32 m, VIG2 en gzip. La cota lleva signo: bajo el agua sigue una pendiente inventada que solo sitúa la orilla | Relieve de la Xunta a 8 m, y a 2 m en los sectores de costa |
+| `norte.webp` | Foto general a 23 m por píxel, sin mar y al tono de los sectores | Ortofoto de 2023 |
+| `fondo-norte.webp` | Profundidad, tipo de fondo y distancia a la orilla a 16 m, como `fondo.webp` | EMODnet mar adentro; cerca de tierra es una estimación. No es una sonda |
+| `<tesela>.webp`, `casas-`, `arboles-`, `rocas-` | Detalle de cada sector de costa, igual que en la ría de Vigo | Relieve de 2 m, alturas de objetos de 2009-2010 y ortofoto de 2023 |
+
+Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia. Fondo: EMODnet Bathymetry, CC BY 4.0.
+
+**Rehacerla.** Desde `scripts/costa/relieve`: `python3 fuentes.py <tesela> <trabajo>/sectores` baja un sector (unos minutos); `casas.py`, `teselas.py`, `arboles.py` y `rocas.py <trabajo>/sectores <tesela>` lo preparan, y `python3 norte.py <trabajo>` escribe las tres primeras filas. Un sector nuevo se apunta en `northTiles`.
+
+**Memoria.** Las láminas lejanas no cuestan lo mismo que la cercana: la malla completa de una tesela se construye al acercarse, las de más de 24 km usan un paso de 256 m y las de más de 40 km no se dibujan. El fondo es una ventana del tamaño de la primera lámina que sigue al barco ([seabed.ts](src/seabed.ts)).
+
+### Faros y balizas del norte
+
+Posición, color, ritmo y alcance: © colaboradores de OpenStreetMap, ODbL 1.0 (`seamark:*`, consultado el 1-1-2027), contrastados con The Lighthouse Directory. No son los de una lista oficial, no llevan número nacional y por eso no salen en la carta de las lecciones. Donde las dos fuentes no coincidían: Illa de Rúa, 2+1 cada 21 s (OSM dice 2 cada 7 s); Punta Cabalo, 4 cada 11 s (el directorio dice 13 s), y Pombeiriño, 2 verdes cada 12 s (OSM dice 1 cada 5 s). Son decorado, nunca ayuda a la navegación.
+
+### Añadir o completar una zona
+
+Cada tramo de costa es un archivo de [src/norte](src/norte) y nadie más lo toca. El tipo está en [zone.ts](src/norte/zone.ts).
+
+1. Abre el archivo de tu zona. Si es nueva, copia uno, ponle centro y alcance y añádela **al final** de la lista de [zones.ts](src/norte/zones.ts).
+2. `starts`, `beacons` y `landmarks`: salidas, luces y referencias, con `at(latitud, longitud)`. Cada salida necesita su foto en `public/ajustes` (`scripts/ajustes`). Añádelas al final de la lista de tu zona.
+3. `patches`: relieve fino de un puerto o una playa. `python3 parche.py <trabajo>/sectores <tesela> oeste norte este sur <nombre>`, con cotas de 32 en 32 m. `sanxenxo-puerto.bin` sirve de ejemplo.
+4. `works(area, height)`: muelles, naves, bateas y barcos, con las mismas piezas que `port.ts`. Se ejecuta dos veces y tiene que hacer lo mismo en las dos: al empezar solo cuentan los choques (`solid`, `quay`) y al acercarse el barco a `reach` metros solo cuenta el dibujo.
+5. `pads`: círculos donde los edificios sacados del vuelo dejan sitio a los tuyos. `rocks`: choques sueltos sin obra.
+6. Pasa `node --experimental-strip-types --test tests/norte.test.mjs`. Comprueba archivos, nombres, costura y que a cada salida se llega navegando desde la ría de Vigo.

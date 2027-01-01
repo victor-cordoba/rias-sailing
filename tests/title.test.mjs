@@ -5,10 +5,11 @@ import * as T from 'three/webgpu'
 import {beats,clearSide,covered,film,landed,shot} from '../src/title.ts'
 import {firstStart,starts} from '../src/navigation.ts'
 
-test('Inicio · la primera salida es la última de la lista y no mueve las guardadas',()=>{
+test('Inicio · la primera salida y las guardadas conservan su número',()=>{
   assert.equal(starts[0].name,'Vigo · Náutico')
   assert.equal(starts[firstStart].name,'Ante las Cíes')
-  assert.equal(firstStart,starts.length-1)
+  // Las del norte van detrás: un viaje guardado recuerda el número de su salida.
+  assert.equal(firstStart,25)
 })
 
 test('Inicio · tres planos y después un rodeo sin saltos hasta el corte',()=>{

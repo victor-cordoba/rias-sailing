@@ -2,6 +2,7 @@ import {lightPorta} from './porta.ts'
 import {lightCies} from './rodas.ts'
 import {cangasHead} from './cangas.ts'
 import {lantern} from './alcabre-site.ts'
+import {zones} from './norte/zones.ts'
 
 // Colour, rhythm and range: list of aids of the Vigo Port Authority, with its
 // national number. Position: each tower read on the PNOA aerial photo of the
@@ -35,7 +36,9 @@ export const beacons:Beacon[]=[
   // The lamp stands 10 m short of the end of the rocks. No height was found.
   {name:'Cangas',x:cangasHead.x,z:cangasHead.z+9.7,y:7,colour:'red',rhythm:flashes(1,5),code:'04840',range:'5'},
   // Private lamp of the museum: not in the official list, so not on the chart.
-  {name:'Museo do Mar',...lantern,colour:'white',rhythm:[[1,0]]}
+  {name:'Museo do Mar',...lantern,colour:'white',rhythm:[[1,0]]},
+  // North of Cabo Home. Without a national number they stay off the training chart.
+  ...zones.flatMap(zone=>zone.beacons)
 ]
 /** Brightness at an instant, with the short rise and fall of a lamp. */
 export function shining(rhythm:Rhythm,time:number){
