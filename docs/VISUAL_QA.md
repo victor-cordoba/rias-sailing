@@ -73,6 +73,18 @@ A los 27 s, desde `canal` y `huella`, el terreno interpolado en `79e13e51` une l
 *Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.*
 
 | Instante | Problema y causa | Solución | Evidencia y estado |
-| --- | --- | --- | --- |
 | 27 s · hacia el sur desde el canal | Faltaba el cuerpo del cargadero, entre el puente y Meirande. | Situar dos vanos sobre el relieve con las medidas de las ortofotos y comprobar los apoyos en Blender. | [Desde tres alturas de ojo](revisiones/rande-aleman/#entre-los-árboles-de-redondela). Ajuste escénico de altura con incertidumbre de unos 1,5 m. |
 | 27 s · vuelo a 86 m | Una copa cruzaba el tablero y otras podían invadir las patas al girar. | En `851f54fe`, separar dos árboles y reducir la anchura de dos matas, después del reparto. | [Antes y después](revisiones/rande-aleman/#una-rama-sobre-el-hormigón). Seis vistas con cada motor sin errores. Aún se aprecian copas de canto en picado. |
+
+## El Láser y los prismáticos en la 0.47.0
+
+[![Rande desde Domaio en mayo de 2021](pruebas/bajo-rande/fotos/rande-cajones.jpg)](https://commons.wikimedia.org/?curid=105304001)
+
+*HombreDHojalata, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [La vista de cada pilono en el juego](pruebas/0.47.0/#entre-las-dos-orillas).*
+
+| Instante | Observación y causa | Cambio | Evidencia y estado |
+| --- | --- | --- | --- |
+| 2,4 s, Tripulante en vertical | Con la botavara a +24° la cara queda tras la vela. | Elegir el encuadre según el asiento y el aparejo deformado. | [0.45 frente a 0.47](pruebas/0.47.0/#por-qué-había-desaparecido-el-patrón). Las 48 combinaciones de cada motor se revisaron en hojas de contacto. |
+| Lagares, primer fotograma de la galería | El ojo quedaba bajo la arena. Se veían toallas sobre el cauce. | En `2f7f6fcd` se sitúa el ILCA sobre el agua y se comprueba el terreno antes de la toma. | [Vuelo PNOA y dos capturas](pruebas/0.47.0/lagares.md). Revisadas las 61 posiciones de la cámara libre. |
+| Fariña Express, inicio | El cartel todavía se oscurecía al disparar. | Esperar al final de la animación en el guion de la galería. | [Las dos aperturas](pruebas/0.47.0/#el-cartel-de-fariña-express), `c06f97c3`. |
+| Flota, 21:43 UTC | La consola de Three registró pérdida de contexto WebGL con varios navegadores concurrentes en Cloud. El error indica causa desconocida. | Reducir la concurrencia y repetir toda la flota con las mismas aserciones sobre `bdcd7e56197b`. | [56 tomas de la segunda pasada, selección](pruebas/0.47.0/#coger-la-orza-y-recuperar-la-rueda). Superada a las 22:02 UTC. Recuperación de contexto pendiente de ensayo específico. |

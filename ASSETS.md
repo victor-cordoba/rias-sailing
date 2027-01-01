@@ -434,3 +434,12 @@ Los barcos amarrados son los [modelos de arriba](#barcos-amarrados-y-fondeados--
 ## Palanca del motor · 1-1-2027
 
 `public/palanca/palanca.webp` reúne 51 posiciones de un mando monopalanca de bitácora, de 50 grados atrás a 50 avante. Modelo original hecho con Blender y dibujado con Cycles por [palanca.py](scripts/palanca/palanca.py), sin marca ni recursos de terceros.
+
+## Costa de Vigo, galería del 1 de enero de 2027
+
+[Cuatro perfiles de costa, sus encuadres y créditos completos](docs/pruebas/galeria/0.45.0/#cámaras-y-créditos). Las fotografías se conservan en la documentación, fuera del paquete del simulador.
+
+- [Isla de Toralla](https://commons.wikimedia.org/?curid=67043454), Luis Miguel Bugallo Sánchez (Lmbuga). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- [Porto de Canido](https://commons.wikimedia.org/?curid=6776235), Alberto Pérez, y [Parroquia de Aldán](https://commons.wikimedia.org/?curid=16464467), El Jim. [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+- [Río Lagares](docs/pruebas/0.47.0/lagares.md), PNOA 2023. Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia. [Condiciones de uso](https://mapas.xunta.gal/es/aviso-legal).
+- [Playa de Barcas](https://commons.wikimedia.org/wiki/File:Playa_de_Barcas.jpg), Harpagornis, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).

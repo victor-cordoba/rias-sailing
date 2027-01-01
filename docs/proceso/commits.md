@@ -2,9 +2,44 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 1256 commits hasta el 1 de enero de 2027, con la 0.46.0 preparada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 1279 commits hasta el 1 de enero de 2027, con la 0.47.0 preparada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 1256 commits up to 1 January 2027, with 0.46.0 ready, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 1279 commits up to 1 January 2027, with 0.47.0 ready, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+
+## La 0.47.0 · Version 0.47.0
+
+Los 23 commits de [Rande desde el agua](../revisiones/rande-cimentacion/reflejo/), [Salgueirón](../revisiones/cangas-salgueiron/talud/) y [las cámaras del Láser](../revisiones/laser-camaras/). Incluyen las comprobaciones finales de la 0.45 y la 0.46 y [las siete partidas con sus fotografías](../revisiones/rande-integracion/mapas/siete/).
+
+The 23 commits behind [Rande from the water](../revisiones/rande-cimentacion/reflejo/), [Salgueirón](../revisiones/cangas-salgueiron/talud/) and [the Laser cameras](../revisiones/laser-camaras/). These include final checks for 0.45 and 0.46 and [seven voyages alongside real photographs](../revisiones/rande-integracion/mapas/siete/).
+
+<details>
+<summary><strong>0.47.0</strong> · 23 commits · 01/01 20:13 → 01/01 20:50</summary>
+
+- `20:13` [`727cf94`](https://github.com/victor-cordoba/rias-sailing/commit/727cf9472ddf272977ea62a697a6ce2e5aed5aa6) ⚓ Añade la 0.46.0 al diario de commits y pone al día las cifras
+- `20:15` [`85cc3e0`](https://github.com/victor-cordoba/rias-sailing/commit/85cc3e0a32e06a061e4d1f26c17dd3aedffa53e8) Documenta la 0.45 en el dominio con fotos y cede el turno a navegación
+- `20:24` [`0c0f07f`](https://github.com/victor-cordoba/rias-sailing/commit/0c0f07f530254060f3538b4482e2e9d43719fa5c) ⚓ Une la comprobación de la 0.45.0 en el dominio
+- `20:26` [`9d61827`](https://github.com/victor-cordoba/rias-sailing/commit/9d61827f9c9ca4a834836cfe92b17fb04dedeb59) Coordina la siguiente revisión de costa y anota las pruebas de las 20:26 UTC
+- `20:28` [`1a2291c`](https://github.com/victor-cordoba/rias-sailing/commit/1a2291c73cf90263a710eea5f9715fd66079a017) Despeja la cámara del Láser en la virada y el salto de Gaspar sobre la 0.46
+- `20:28` [`adb8869`](https://github.com/victor-cordoba/rias-sailing/commit/adb886998c5131c29203c556cc6d0b000b6e853c) Compara el salto y el retrato del Láser con fotos del animal y de un ILCA real
+- `20:29` [`43f3cc9`](https://github.com/victor-cordoba/rias-sailing/commit/43f3cc91410a6cae5a230e07cf21120aa2e59b79) Coordina la siguiente revisión de costa y anota las pruebas de las 20:29 UTC
+- `20:31` [`44e9ef2`](https://github.com/victor-cordoba/rias-sailing/commit/44e9ef2943134681b3fe9391ae1bfd768e2ede87) ⚓ Anota la publicación de la 0.46.0 y deja libre main
+- `20:32` [`126858c`](https://github.com/victor-cordoba/rias-sailing/commit/126858c5ce70353830573cf857cbcbb1b751acb0) Asienta las escorrentías de O Salgueirón sobre la piedra que deja a la vista la marea
+- `20:34` [`cedf845`](https://github.com/victor-cordoba/rias-sailing/commit/cedf845dd1e1e89968b018f720659897ba5d79f0) Abre el paso entre las cuatro defensas, alinea las balizas y proyecta la sombra de las calzadas
+- `20:35` [`f7dd2d3`](https://github.com/victor-cordoba/rias-sailing/commit/f7dd2d3709601ed70425b11243e16af73aa6b38f) Une las notas de navegación de la 0.46 manteniendo los dos avisos de coordinación
+- `20:35` [`14b49fd`](https://github.com/victor-cordoba/rias-sailing/commit/14b49fd9b0615074d8c78f7ea20a99f48d3242e7) Coordina la siguiente revisión de costa y anota las pruebas de las 20:35 UTC
+- `20:36` [`f6dafe0`](https://github.com/victor-cordoba/rias-sailing/commit/f6dafe04cdbd1043e803b8487e5e23fe2eeec74f) Une la huella de pleamar en la piedra y en el reflejo de las defensas
+- `20:36` [`139ad9d`](https://github.com/victor-cordoba/rias-sailing/commit/139ad9df4fef2f63432f4f9ca4a044e341d8db7e) Orienta el tráfico y los ecos con la inclinación real de la cabeza al pasar bajo Rande
+- `20:37` [`d49b800`](https://github.com/victor-cordoba/rias-sailing/commit/d49b8004505e9e0df5262f0b178ab131a7bb5f9f) Contrasta el canal de Domaio y su señalización con los vuelos y fotos desde el mar
+- `20:39` [`41bafbe`](https://github.com/victor-cordoba/rias-sailing/commit/41bafbe81dc89efb0f30116462ffffc6c33168a8) Mide el pilono en la foto de 2014 y compara el agua en los dos motores
+- `20:42` [`61efab8`](https://github.com/victor-cordoba/rias-sailing/commit/61efab85ba31ca7742295d08359f09ec70395596) Compara la trayectoria del sonido con el mismo tráfico y la cabeza inclinada en Rande
+- `20:45` [`c912ad9`](https://github.com/victor-cordoba/rias-sailing/commit/c912ad930f8a4890bd45852be1d0ee8dcd3f7bc8) Prueba los siete mapas en la misma pestaña y compara cada salida con su fotografía real
+- `20:49` [`a6cd55e`](https://github.com/victor-cordoba/rias-sailing/commit/a6cd55e888984329a9ccd6df8c3eae143b1b772a) Gradúa la luz de cielo bajo cada travesaño de Rande y en las juntas de los fustes
+- `20:50` [`18e35bf`](https://github.com/victor-cordoba/rias-sailing/commit/18e35bfcaf360df88dd236dbaca485178e06376c) Compara las dos sombras de Rande con la foto de Txo y el cielo que deja ver el tablero
+- `20:50` [`7d40be3`](https://github.com/victor-cordoba/rias-sailing/commit/7d40be32668c3ed1d4e50730b8c10551bc71a9f3) Coordina la siguiente revisión de costa y anota las pruebas de las 20:50 UTC
+- `20:50` [`b217fd2`](https://github.com/victor-cordoba/rias-sailing/commit/b217fd2491a10f2c87cff0b1d88fe523ca0e1cdf) Reúne Rande y Cangas con las siete cartas sobre la 0.46 y las dos correcciones de cámara
+- `20:50` [`2b02749`](https://github.com/victor-cordoba/rias-sailing/commit/2b02749f62ede7f95aa5bf4af4712644f8f2ac35) Numera la 0.47.0 para las pruebas en los siete mapas
+
+</details>
 
 ## La 0.46.0 · Version 0.46.0
 

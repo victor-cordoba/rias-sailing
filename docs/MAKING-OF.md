@@ -275,9 +275,31 @@ Víctor asked to carry on south along Catalonia, and for every place to show wha
 | ![The Hotel Vela](localizaciones/img/litoral/vela-juego.jpg) | ![The Maresme train](localizaciones/img/litoral/tren.jpg) |
 | The Hotel Vela, Barcelona | The Maresme train |
 
-[![1,257 commits, 33 pull requests, 62 releases, 1,260 automated tests, 78,350 lines of TypeScript and 151 starting points](proceso/ui/cifras-en.svg)](../CHANGELOG.md)
+<a name="rande-047"></a>
 
-*Figures for 0.46.0. We counted releases in the changelog, lines in TypeScript files under `src/` and Node tests that passed on this revision.*
+### 0.47.0 · Water between the tower and its protective blocks
+
+The 2014 photograph shows open water on both sides of the tower footing. In the game, the J/80 ran aground on the Domaio side. Three points in the terrain mesh formed a ledge under the bridge. Using the 2023 aerial survey, we separated the water, the footing and the four concrete dolphins. The hull can still catch a corner of each one.
+
+| Rande in 2014 | The Redondela tower in the game |
+| --- | --- |
+| [![Two protective blocks standing apart from the tower](revisiones/rande-cimentacion/reflejo/rande-contraluz.jpg)](https://commons.wikimedia.org/?curid=41954141) | [![Two new outer decks and light between the supports](revisiones/rande-cimentacion/reflejo/redondela-ahora.jpg)](revisiones/rande-cimentacion/reflejo/) |
+| **First pass** · The crossbeam was as bright as the legs | **Second pass** · The shadow deepens in the corners |
+| [![Concrete legs and crossbeam before shading](revisiones/rande-cimentacion/reflejo/bajo-antes.jpg)](revisiones/rande-cimentacion/reflejo/bajo-antes.jpg) | [![More light reaches the exposed edges of the concrete](revisiones/rande-cimentacion/reflejo/bajo-ahora.jpg)](revisiones/rande-cimentacion/reflejo/bajo-ahora.jpg) |
+
+*Photograph by [juantiagues](https://commons.wikimedia.org/?curid=41954141), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), before the bridge was widened. [How we positioned the camera and where the first reflection went wrong](revisiones/rande-cimentacion/reflejo/).*
+
+We measured how much sky was visible from 402 points on the concrete. The game evaluates a light curve for each face. Each wave reflects dry stone or algae depending on which part of the wall it catches. On deck, [a passing lorry](revisiones/rande-audio/ab/) crosses the stereo centre a tenth of a second earlier when we account for head tilt.
+
+At [Salgueirón](revisiones/cangas-salgueiron/talud/) the tide wets the stone below the two drains. On the [Laser](revisiones/laser-camaras/) we moved the camera clear of Gaspar’s leap and the boom. We sailed [all seven maps in the same tab](revisiones/rande-integracion/mapas/siete/) to check that each voyage still had its own save.
+
+**The skipper behind the sail.** In portrait mode the camera was looking for the skipper from the wrong side of the boat. With the boom at 24° and the Laser heeling 14°, the sail filled the centre of the picture. The new angle follows the skipper’s seat and the curve of the mainsail. [Compare the same manoeuvre in WebGL 2 and WebGPU](pruebas/0.47.0/#por-qué-había-desaparecido-el-patrón).
+
+**A camera buried in sand.** When beachgoers arrived at Samil, two towels appeared to float above the Lagares. Our lens sat ten centimetres below the sand, looking through the bank at the water underneath. [An aerial photograph from 2023 and the two shots](pruebas/0.47.0/lagares.md) show why we moved Gabi into the channel. The camera now checks the ground before taking a picture.
+
+[![1,279 commits, 33 pull requests, 63 releases, 1,300 automated tests, 79,295 lines of TypeScript and 151 starting points](proceso/ui/cifras-en.svg)](../CHANGELOG.md)
+
+*Figures for 0.47.0 through [2b02749f](https://github.com/victor-cordoba/rias-sailing/commit/2b02749f). We counted releases in the changelog, lines in TypeScript files under `src/` and Node tests that passed on this revision.*
 
 📒 **[All the commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 

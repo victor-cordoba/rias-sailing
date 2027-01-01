@@ -15,7 +15,7 @@
 <p align="center">Con pantalla táctil, ratón o teclado. Sin instalar nada.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.46.0 del repositorio · 4 veleros · 151 salidas · 8 paseos"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.47.0 del repositorio · 4 veleros · 151 salidas · 8 paseos"></a>
 </p>
 
 <p align="center">
@@ -105,12 +105,16 @@ No hay daños ni averías. Si das contra la orilla, palanca atrás, media vuelta
 
 [**Tomar el timón de El Kraken al atardecer**](https://sailing.victorcordoba.com/?experiencia=rande) · [Mirar libremente desde el principio](https://sailing.victorcordoba.com/?experiencia=rande&mirada=libre)
 
-El Oceanis 34.1 ya lleva arrancada. Mantén el rumbo hacia San Simón y mira cómo pasa la sombra por cubierta. Con el sonido activado, los camiones cambian de lado al girar la cabeza. Arrastra la rueda para gobernar o desliza el dedo por el cielo para dirigir la mirada.
+El Oceanis 34.1 ya lleva arrancada. Mantén el rumbo hacia San Simón y mira cómo pasa la sombra por cubierta. Arrastra la rueda para gobernar o desliza el dedo por el cielo para dirigir la mirada.
 
-| Rande en la ría de Vigo | La misma estructura en el juego |
+Busca las dos luces rojas a babor y las dos verdes a estribor. Al pasar entre las pilas, mira hacia arriba. El ruido de la carretera se desplaza con la cabeza. [Escucha las dos tomas](docs/revisiones/rande-audio/ab/).
+
+| Rande desde el agua en 2014 | La pila de Redondela en el juego |
 | :---: | :---: |
-| [![Fotografía desde el agua del vano original del puente de Rande](docs/pruebas/bajo-rande/fotos/rande-2014.jpg)](https://commons.wikimedia.org/?curid=41954226) | [![La celosía y la reflexión de los dos fustes en el agua del simulador](docs/revisiones/rande-espejo/eje.jpg)](https://sailing.victorcordoba.com/?experiencia=rande) |
-| [juantiagues, 2014](https://commons.wikimedia.org/?curid=41954226) · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) | [Con los carriles laterales que se añadieron después](docs/COMO-SE-HIZO.md#bajo-rande) |
+| [![La pila de Redondela y sus dos defensas a contraluz](docs/revisiones/rande-cimentacion/reflejo/rande-contraluz.jpg)](https://commons.wikimedia.org/?curid=41954141) | [![El travesaño en sombra y los dos tableros laterales añadidos después](docs/revisiones/rande-cimentacion/reflejo/redondela-ahora.jpg)](https://sailing.victorcordoba.com/?experiencia=rande) |
+| [juantiagues, 2014](https://commons.wikimedia.org/?curid=41954141) · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) | [Cómo se hizo la sombra](docs/COMO-SE-HIZO.md#rande-047) · [Fotos y medidas del puente](docs/revisiones/rande-cimentacion/reflejo/) |
+
+[El patrón antes y después](docs/pruebas/0.47.0/#por-qué-había-desaparecido-el-patrón) · [El Lagares desde un Láser](docs/pruebas/0.47.0/lagares.md) · [Toralla, Canido y Aldán en fotos reales y en el juego](docs/pruebas/galeria/0.45.0/#cuatro-perfiles-de-costa)
 
 ### De las Cíes a Monterreal
 
@@ -252,7 +256,7 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, el Capi
 ## Todo lo que trae
 
 - **Cuatro veleros** con su física: J/80, Oceanis 34.1, ILCA 7 y Cat 16 con trapecio.
-- **Siete mapas y 151 salidas**: 48 en las Rías Baixas, de San Simón y Baiona a Muros, 23 en el Cap de Creus, de Cerbère a las islas Medes, 24 en la Costa Brava, hasta Blanes, 23 en el Maresme y Barcelona, y 33 en Ibiza y Formentera. Y **8 paseos con piloto** por la ría de Vigo.
+- **[Siete mapas y 151 salidas](docs/revisiones/rande-integracion/mapas/siete/)**. Hay 48 en las Rías Baixas, de San Simón y Baiona a Muros, 23 en el Cap de Creus, de Cerbère a las islas Medes, 24 en la Costa Brava, hasta Blanes, 23 en el Maresme y Barcelona, y 33 en Ibiza y Formentera. Y **8 paseos con piloto** por la ría de Vigo.
 - **Regata** de cuatro J/80 con reglas de paso, penalizaciones, spinnaker en los cuatro barcos, repetición y fantasma.
 - **Escuela**: curso de tres lecciones guiadas, a la boya, virada, virar desde cubierta, atracar a motor, persona al agua y vuelco.
 - **Entrenamiento PER**: la unidad 1 completa con 91 términos y test, seis lecciones de preferencias de paso, marcas de día y señales acústicas, y diez lecciones de carta de navegación, con la corrección total, la estima, las enfilaciones y las mareas.

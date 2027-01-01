@@ -34,3 +34,14 @@ Cada entrada de [tomas.json](tomas.json) es una foto de la [galería](README.md)
 Para que se vea a la tripulación, la cámara va a barlovento: con `twa` positivo, `az` cerca de `rumbo` − 90. Para lucir un spinnaker, a sotavento.
 
 En el Cat 16 el segundo tripulante lo pone el juego: O Capitán do Carallo, o Gabi si el patrón es el capitán.
+
+## Comprobar la costa antes del disparo
+
+La posición del [Lagares](../pruebas/0.47.0/lagares.md) es un buen ejemplo. El agua atraviesa por debajo de la malla de tierra. Si una cámara queda dentro de la orilla, aún se ven el mar y el barco, pero una sombrilla puede parecer suspendida en el aire. [El guion](../../scripts/galeria/fotos.mjs) comprueba si el relieve detiene el casco, mide la cota del terreno bajo el ojo y descarta el disparo si la cámara queda fuera de la zona conocida o bajo la arena.
+
+Para la entrada de Fariña Express se espera a que el juego abra el telón. Durante el disparo se ocultan las bandas de texto y el selector para guardar la planeadora. El resto de las tomas conserva todos los controles. Cada una se puede repetir desde la raíz con Vite en el puerto 5191.
+
+```sh
+node scripts/galeria/fotos.mjs lagares
+node scripts/galeria/juego.mjs farina-entrada
+```

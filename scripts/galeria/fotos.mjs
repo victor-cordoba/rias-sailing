@@ -36,7 +36,7 @@ await page.evaluate(async()=>{
     const P=WebGL2RenderingContext.prototype,o=P[n]
     P[n]=function(...a){if(!skip)return o.apply(this,a)}
   }
-  const [{makeScene},S,{departureState,starts},{lockers},{bodyPending},R,K,B,C]=await Promise.all([import('/src/scene.ts'),import('/src/sim.ts'),
+  const [{makeScene},S,{departureState,starts,contact},{lockers},{bodyPending},R,K,B,C]=await Promise.all([import('/src/scene.ts'),import('/src/sim.ts'),
     import('/src/navigation.ts'),
     // El pañol de velas llega con la versión que trae las velas de color.
     import('/src/dinghy-sail-art.ts').catch(()=>({lockers:{}})),import('/src/crew-body.ts'),import('/src/regatta.ts'),import('/src/kite-art.ts'),import('/src/berth.ts'),import('/src/castaways.ts')])
@@ -108,6 +108,12 @@ await page.evaluate(async()=>{
       cam={p:[o.x-f.dist*Math.sin(az),f.alto,o.z+f.dist*Math.cos(az)],
         t:[o.x+side*Math.cos(az),f.mira??3,o.z+side*Math.sin(az)],fov:f.fov||40,near:f.cerca??.2}
       if(f.proa!==undefined){cam.t[0]+=f.proa*Math.sin(f.rumbo*rad);cam.t[2]-=f.proa*Math.cos(f.rumbo*rad)}
+      if(i===0){
+        const stuck=contact(s,env.land,[],env.tide.level)
+        if(stuck)throw Error(stuck+' en la posición de la toma '+[s.x,s.z])
+        const [x,y,z]=cam.p,ground=env.land(x,z)
+        if(!Number.isFinite(ground)||ground>0&&y<=ground)throw Error('Cámara bajo tierra o fuera del mapa en '+[x,y,z])
+      }
       skip=i>0
       env.ferry(s.time,true,1,true,w);draw()
     }
