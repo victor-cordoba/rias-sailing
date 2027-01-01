@@ -71,6 +71,8 @@ Recortadas y reducidas. Cada versión conserva la licencia de su original.
 
 Las de Baiona, las bateas, Vilagarcía, Vilaxoán, Carril, Cortegada, Cabo de Cruz, A Pobra, Rianxo, Muros, Portosín, Moaña, Bueu y Beluso son recortes de la ortofoto de 2023. **Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.**
 
+Las del Garraf y Tarragona (Sitges, Aiguadolç, Garraf, Tamarit, el anfiteatro y Torredembarra) son recortes de la ortofoto PNOA del Instituto Geográfico Nacional, CC BY 4.0 scne.es.
+
 ## Fotos que no están
 
 - Las que hizo Víctor en San Martiño. Son suyas y solo sirvieron de referencia.
