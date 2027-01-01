@@ -135,8 +135,16 @@ test('Cabo Home · una torre visible en la enfilación aunque Rodas quede fuera 
   assert.deepEqual(visible(),[outline])
 })
 
-test('Cabo Home · los tres instantes nocturnos del visor respetan el ritmo existente de cada foco',()=>{
+test('Cabo Home · la enfilación conserva los dos períodos y los tiempos de luz de la carta',()=>{
   const pair=['04760','04761'].map(code=>riaBeacons.find(light=>light.code===code))
+  assert.deepEqual(pair.map(b=>b.rhythm),[[[1,2]],[[4.5,1.5]]])
+  for(const t of [0,6,24,600]){
+    // El visor distingue la primera ocultación incluso al doblar el ciclo.
+    assert.equal(shining(pair[0].rhythm,t+1.1),0)
+    assert.equal(shining(pair[0].rhythm,t+3.5),1)
+    assert.equal(shining(pair[1].rhythm,t+4.35),1)
+    assert.equal(shining(pair[1].rhythm,t+4.55),0)
+  }
   for(const [shot,expected] of [['home-eje',[true,true]],['home-subrido',[false,true]],['home-oscuro',[false,false]]]){
     const seen=pair.map(b=>shining(b.rhythm,vistas[shot].segundos)>.5)
     assert.deepEqual(seen,expected,shot)

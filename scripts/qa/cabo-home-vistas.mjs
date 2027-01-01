@@ -10,5 +10,7 @@ export const vistas={
 
 // Un solo reloj para las dos señales de la bocana. En el eje de la
 // enfilación se distinguen en altura por unos cuatro píxeles a 540 p.
+vistas['home-fin-destello']={...vistas['home-eje'],segundos:25.1}
 vistas['home-subrido']={...vistas['home-eje'],segundos:26}
+vistas['home-fin-luz']={...vistas['home-eje'],segundos:28.35}
 vistas['home-oscuro']={...vistas['home-eje'],segundos:29}
