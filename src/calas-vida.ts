@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import {attribute,cameraPosition,float,mix,mx_noise_float,positionWorld,smoothstep,texture,uv,vec2,vec3} from 'three/tsl'
 import {stoneMap} from './granite.ts'
+import {bentNormal,rockFace} from './rock-face.ts'
 import {skyShare} from './daylight.ts'
 import {kit} from './formentera.ts'
 import type {coveKit} from './poniente.ts'
@@ -21,19 +22,20 @@ const rnd=(a:number,b:number)=>Math.abs(Math.sin(a*12.9898+b*78.233)*43758.5453)
  *  water line and sides stained by it. Origin at the datum. */
 export function moleGeometry(a:P,b:P,width:number,top:number,tip:number,deep=1.6){
   const long=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/long,dz=(b[1]-a[1])/long,n=Math.max(4,Math.round(long/.55))
-  const ring:P[]=[[-.56,-1],[-.53,-.1],[-.5,.45],[-.45,.9],[-.38,1],[-.12,1.02],[.14,1],[.38,1],[.46,.88],[.5,.45],[.54,-.1],[.56,-1]]
+  // The corners come twice, so that light breaks on them as on cut stone.
+  const ring:P[]=[[-.54,-1],[-.52,-.1],[-.5,.45],[-.48,.9],[-.48,.9],[-.44,1],[-.44,1],[-.14,1.02],[.14,1],[.45,1],[.45,1],[.49,.9],[.49,.9],[.5,.45],[.53,-.1],[.54,-1]],same=ring.findIndex.bind(ring)
   const pos:number[]=[],col:number[]=[],st:number[]=[],idx:number[]=[],rows=n+3,w=ring.length
   for(let i=0;i<rows;i++){
     // The last rows close the tip, rounded by the sea.
-    const t=Math.min(1,i/n),shrink=i>n?(i===n+1?.86:0):1,u=t*long+(i>n?(i===n+1?.28:.4):0),y1=top+(tip-top)*t*t-.12*(rnd(Math.floor(i/4),a[0])>.72?1:0)
-    ring.forEach(([v,h],k)=>{
-      const r=rnd(i*1.7+a[0],k*3.1+a[1])-.5,s=rnd(Math.floor(i/3)+a[1],k)-.5,y=h>=.85?y1*h+r*.05:h>0?y1*h+r*.05:h===-1?-deep:-.1
-      const side=v*width*shrink+(Math.abs(v)>.4?(r*.11+s*.12)*shrink:0)
+    const t=Math.min(1,i/n),shrink=i>n?(i===n+1?.86:0):1,u=t*long+(i>n?(i===n+1?.28:.4):0),y1=top+(tip-top)*t*t
+    ring.forEach(([v,h],n)=>{
+      const k=same(q=>q[0]===v&&q[1]===h),r=rnd(i*1.7+a[0],k*3.1+a[1])-.5,s=rnd(Math.floor(i/3)+a[1],k<8?1:2)-.5,y=h>0?y1*h+r*.04+(h>=.9?s*.06:0):h===-1?-deep:-.1
+      const side=v*width*shrink+(Math.abs(v)>.4?(r*.07+s*.16)*shrink:0)
       pos.push(a[0]+dx*u-dz*side,y*(i===n+2&&h>0?.72:1),a[1]+dz*u+dx*side);st.push(u/2.4+r*.03,(v*width+(h<.9?h*y1:0))/2.4)
-      const wet=Math.max(0,Math.min(1,(y-.02)/.3)),pale=.86+.3*rnd(Math.floor(i/3),k+a[0]),c=wet<.5?[.10,.085,.045]:h>=.95?[.50*pale,.44*pale,.345*pale]:[.36*pale,.275*pale,.15*pale]
+      const wet=Math.max(0,Math.min(1,(y-.02)/.3)),pale=.86+.3*rnd(Math.floor(i/3),k+a[0]),c=wet<.5?[.075,.062,.03]:h>=.95?[.37*pale,.30*pale,.215*pale]:[.29*pale,.205*pale,.10*pale]
       col.push(...c)
     })
-    if(i)for(let k=0;k<w-1;k++){const q=(i-1)*w+k;idx.push(q,q+1,q+w,q+1,q+w+1,q+w)}
+    if(i)for(let k=0;k<w-1;k++){if(ring[k][0]===ring[k+1][0]&&ring[k][1]===ring[k+1][1])continue;const q=(i-1)*w+k;idx.push(q,q+1,q+w,q+1,q+w+1,q+w)}
   }
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setAttribute('uv',new T.Float32BufferAttribute(st,2));g.setIndex(idx)
@@ -91,9 +93,9 @@ export function calasVida(scene:T.Scene,height:Height,cove:ReturnType<typeof cov
   const post=(x:number,z:number,r:number)=>pads.push({x,z,r})
   {
     // Moles, apron and spur of Cala Salada.
-    const stone=new T.MeshStandardNodeMaterial({roughness:.95,side:T.DoubleSide}),grain=texture(stoneMap(),uv()).r,coarse=texture(stoneMap(),uv().mul(.21)).r
-    const paint=attribute('color','vec3').mul(grain.mul(.75).add(.55)).mul(coarse.mul(.7).add(.62))
-    stone.colorNode=paint;stone.emissiveNode=paint.mul(vec3(.16,.135,.10)).mul(skyShare);stone.roughnessNode=mix(float(.45),float(.96),smoothstep(.05,.3,positionWorld.y))
+    const stone=new T.MeshStandardNodeMaterial({roughness:.95,side:T.DoubleSide}),face=rockFace('caliza',{broad:6.5,fine:1.9,dip:0})
+    const paint=attribute('color','vec3').mul(face.tint)
+    stone.colorNode=paint;stone.normalNode=bentNormal(face.bend.mul(.8));stone.emissiveNode=paint.mul(vec3(.16,.135,.10)).mul(skyShare);stone.roughnessNode=mix(float(.45),float(.96),smoothstep(.05,.3,positionWorld.y))
     const list=moles.map(({a,b,width},i)=>moleGeometry(a,b,width,.92-.02*i,.42+.16*rnd(i,4)))
     for(let i=0;i<5;i++)list.push(moleGeometry(apron[i],apron[i+1],3.4,.98,.96,1.2))
     for(const {a,b} of moles)for(let t=.1;t<1;t+=.3)obstacles.push({x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t,radius:1.3,top:1})
@@ -112,13 +114,13 @@ export function calasVida(scene:T.Scene,height:Height,cove:ReturnType<typeof cov
     }
     rocks.computeBoundingSphere();rocks.receiveShadow=true;group.add(rocks)
     for(const t of [.2,.5,.85])obstacles.push({x:spur.a[0]+dx*t,z:spur.a[1]+dz*t,radius:3,top:1})
-    const k=kit()
+    const k=kit(),rust=plain(0x6e4a33,.9)
     // Crooked stakes for the lines, and an iron mooring cone.
     moles.forEach(({a,b},i)=>{for(const t of i%3===1?[.55]:[.5,.9]){
-      const x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,h=.75+.55*rnd(i,t*9)
-      k.add(new T.CylinderGeometry(.035,.05,h+.4,6).rotateZ(.2*(rnd(t,i)-.5)),old,x+.5*(rnd(i,2)-.5),.6+h/2-.2,z)
+      const x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,h=.28+.5*rnd(i,t*9)
+      k.add(new T.CylinderGeometry(.028,.045,h+.4,7).rotateZ(.34*(rnd(t,i)-.5)).rotateX(.3*(rnd(i,t*5)-.5)),rnd(i,t)<.5?old:rust,x+.5*(rnd(i,2)-.5),.6+h/2-.2,z)
     }})
-    k.add(new T.CylinderGeometry(.13,.4,.42,14),grey,moles[9].b[0]*.3+moles[9].a[0]*.7,1,moles[9].b[1]*.3+moles[9].a[1]*.7)
+    k.add(new T.CylinderGeometry(.13,.4,.42,14),grey,moles[8].b[0]*.72+moles[8].a[0]*.28,.94,moles[8].b[1]*.72+moles[8].a[1]*.28)
     // Wall of the bank, with the doors of two stores.
     for(let i=1;i<terrace.length;i++){
       const [a,b]=terrace[i-1],[c,d]=terrace[i],long=Math.hypot(c-a,d-b),turn=Math.atan2(b-d,c-a)
@@ -130,13 +132,14 @@ export function calasVida(scene:T.Scene,height:Height,cove:ReturnType<typeof cov
   }
   {
     // The pink house on its rock, the stone terrace of the garden, the deck.
-    const k=kit(),rose=plain(0xd9707f,.9),faded=plain(0xe0939a,.92),boards=plain(0x9c8f80,.9),water=plain(0x55b4c4,.15),cream=plain(0xd9b58d,.95)
+    const k=kit(),rose=plain(0xd9828a,.92),faded=plain(0xdd9c9e,.94),boards=plain(0x9c8f80,.9),water=plain(0x55b4c4,.15),cream=plain(0xd9b58d,.95)
+    const tan=rubble.clone();tan.colorNode=(rubble.colorNode as ReturnType<typeof vec3>).mul(vec3(1.16,1,.82));tan.emissiveNode=(rubble.emissiveNode as ReturnType<typeof vec3>).mul(vec3(1.16,1,.82))
     const base=Math.max(...pink.south.map(([x,z])=>ground(x,z))),low=Math.min(...[...pink.south,...pink.garden,...pink.deck].map(([x,z])=>ground(x,z)))-1.5
     const g=Math.min(base,low+4.5),lip=(plan:readonly P[],y:number,m:T.Material)=>plan.forEach(([a,b],i)=>{const [c,d]=plan[(i+1)%plan.length],l=Math.hypot(c-a,d-b);k.add(new T.BoxGeometry(l+.3,.55,.3),m,(a+c)/2,y+.22,(b+d)/2,Math.atan2(b-d,c-a))})
     const part=(plan:readonly P[],top:number,m:T.Material,roof=faded)=>{k.prism(plan,low,top,m);k.prism(plan,top,top+.06,roof);lip(plan,top,m)}
     part(pink.south,g+5.6,rose);part(pink.middle,g+7.6,rose);part(pink.porch,g+7.9,rose,cream);part(pink.tower,g+9.6,rose)
     k.prism(pink.deck,low,g+5.4,rubble);k.prism(pink.deck,g+5.4,g+5.5,boards);k.prism(pink.pool,g+5.5,g+5.54,water)
-    k.prism(pink.garden,low,g+3.3,rubble);lip(pink.garden,g+3.2,rubble)
+    k.prism(pink.garden,low,g+3.3,tan,5.5);lip(pink.garden,g+3.2,worn)
     // Openings: a slit, a small square and a door on the face to the cove.
     const hole=(a:P,b:P,t:number,y:number,w:number,h:number)=>{const turn=Math.atan2(a[1]-b[1],b[0]-a[0]);k.add(new T.BoxGeometry(w,h,.5),dark,a[0]+(b[0]-a[0])*t,g+y,a[1]+(b[1]-a[1])*t,turn)}
     const [s0,s1,s2]=pink.south,[,,,m3]=pink.middle,m0=pink.middle[0]
@@ -147,14 +150,15 @@ export function calasVida(scene:T.Scene,height:Height,cove:ReturnType<typeof cov
   }
   {
     // Caves: the rock sinks into the dark, further behind the nearer one looks.
-    const shade=new T.MeshStandardNodeMaterial({roughness:1,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})
-    const look=positionWorld.sub(cameraPosition).normalize(),p=uv().sub(vec2(.5,0)).mul(vec2(3,1.3)),rough=mx_noise_float(positionWorld.mul(.42)).mul(.2).add(mx_noise_float(positionWorld.mul(1.5)).mul(.07))
+    // Nothing shines in there: its own light, that of the sky at the mouth.
+    const shade=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})
+    const look=positionWorld.sub(cameraPosition).normalize(),p=uv().sub(vec2(.5,0)).mul(vec2(3,1.3)),rough=mx_noise_float(positionWorld.mul(.42)).mul(.15).add(mx_noise_float(positionWorld.mul(1.5)).mul(.035))
     /** Under 1 inside an arch that leans, with the noise of the rock. */
-    const arch=(at:ReturnType<typeof vec2>)=>vec2(at.x.add(at.y.mul(.16)),at.y.max(0).pow(1.25)).length().add(rough)
+    const arch=(at:ReturnType<typeof vec2>)=>vec2(at.x.add(at.y.mul(.16)),at.y.max(0).pow(1.05)).length().add(rough)
     const mouth=arch(p as unknown as ReturnType<typeof vec2>),deep=arch(p.mul(1.12).add(vec2(look.x.mul(-.3),.1)) as unknown as ReturnType<typeof vec2>)
-    const wall=vec3(.30,.21,.12).mul(texture(stoneMap(),uv().mul(2.2)).r.mul(.7).add(.4))
-    shade.colorNode=mix(vec3(.012,.010,.009),wall,smoothstep(.55,1.02,deep).mul(.75))
-    shade.opacityNode=smoothstep(.86,1.02,mouth).oneMinus()
+    const wall=vec3(.23,.165,.10).mul(rockFace('caliza',{broad:9,fine:2.8,dip:.24}).tint)
+    shade.colorNode=mix(vec3(.010,.008,.007),wall,smoothstep(.74,1.08,deep)).mul(skyShare)
+    shade.opacityNode=smoothstep(.965,1,mouth).oneMinus()
     for(const c of caves){
       const mesh=new T.Mesh(caveGeometry(height,c),shade),group=new T.Group()
       mesh.renderOrder=1;group.name='Cueva de Cala Codolar';group.add(mesh);site(group,c.x,c.z,2600)
@@ -189,7 +193,7 @@ export function calasVida(scene:T.Scene,height:Height,cove:ReturnType<typeof cov
         }
       }
     }
-    strew('Agaves',blades,leaf,agaves,700,(x,z)=>ground(x,z)-.1,(x,z)=>.75+.7*rnd(z,x))
+    strew('Agaves',blades,leaf,agaves,700,(x,z)=>ground(x,z)-.1,(x,z)=>.95+.7*rnd(z,x))
     strew('Boyas de baño',float,yellow,buoys,900,()=>.04,()=>1)
   }
   for(const b of boats){
@@ -199,7 +203,7 @@ export function calasVida(scene:T.Scene,height:Height,cove:ReturnType<typeof cov
   for(const b of beaches)people.beach({...b,clear:[...boats.filter(q=>q.dry).map(q=>({x:q.x,z:q.z,r:3.2})),...huts.map(h=>({x:h.x,z:h.z,r:3.5}))]})
   // Two on the moles and one fishing off the last of them.
   const roll=dice(77)
-  for(const [n,t,posture] of [[0,.55,'de-pie'],[4,.4,'rodillas'],[5,.35,'sentado'],[8,.45,'visera']] as const){
+  for(const [n,t,posture] of [[0,.55,'de-pie'],[4,.4,'rodillas'],[5,.35,'sentado'],[3,.8,'visera']] as const){
     const {a,b}=moles[n],x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t
     people.add({...person(posture,x,z,Math.atan2(b[0]-a[0],b[1]-a[1])+.4*(roll()-.5),roll,.86),afloat:true})
   }

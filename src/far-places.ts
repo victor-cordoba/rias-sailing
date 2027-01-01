@@ -8,7 +8,7 @@ import {stamped} from './assets.ts'
 import {geodata,type Far} from './world.ts'
 import type {P} from './formentera-site.ts'
 import type {Skyline} from './coast-light.ts'
-import {dice,person,type People} from './beach-people.ts'
+import {clothGeometry,dice,person,type People} from './beach-people.ts'
 
 // What tells one town of Creus or Ibiza from the next: the castle of the
 // Trinitat over Roses, the tower of Llançà, the white church of the Puig de
@@ -215,7 +215,7 @@ export function places(scene:T.Scene,far:Far,height:Height,sky:T.Color,people?:P
     const pole=plain(0x9c8a6c,.9),thatch=plain(0xa88f63,1),cloth=plain(0xf1eee4,.9),bed=plain(0xeeece4,.8)
     const beds=new T.BoxGeometry(.66,.1,1.9).translate(0,.33,0),pair=[-1,1].map(s=>beds.clone().translate(s*.95,0,.35))
     for(const woven of [true,false])strew(shades.filter(s=>s.thatch===woven),[
-      [woven?new T.ConeGeometry(1.3,.75,9,1,true).translate(0,2.35,0):new T.ConeGeometry(1.25,.5,8,1,true).translate(0,2.25,0),woven?thatch:cloth],
+      [woven?new T.ConeGeometry(1.3,.75,9,1,true).translate(0,2.35,0):clothGeometry('sombrilla').scale(1.2,1.08,1.2),woven?thatch:cloth],
       [new T.CylinderGeometry(.04,.04,2.3,5).translate(0,1.15,0),pole],...pair.map(g=>[g,bed] as const)
     ],900,({x,z,turn})=>{o.position.set(x,height(x,z),z);o.rotation.set(0,turn,0);o.scale.setScalar(1);return .85+.2*rnd(x,z)})
   }
