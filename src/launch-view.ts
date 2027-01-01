@@ -8,6 +8,7 @@ import {gasparAboard,gasparFor,gasparPending} from './gaspar-crew.ts'
 import {planing} from './launch.ts'
 import {launchSeat} from './launch-seat.ts'
 import {launchHelm} from './launch-helm.ts'
+import {launchPanel} from './launch-panel.ts'
 import {outboardLegs} from './launch-outboards.ts'
 import {launchSpray} from './launch-spray.ts'
 import {type State} from './sim.ts'
@@ -129,6 +130,7 @@ export function launchView(boat:T.Group,scene:T.Object3D){
   boat.add(craft)
   const hull=runabout(craft,false)
   let dressed=false,drive:ReturnType<typeof outboardLegs>|undefined
+  let panel:ReturnType<typeof launchPanel>
   function finish(){
     // The model lands on its own time; paint it once it has.
     dressed=true
@@ -136,6 +138,7 @@ export function launchView(boat:T.Group,scene:T.Object3D){
     names(hull)
     arch(craft)
     drive=outboardLegs(craft)
+    panel=launchPanel(hull)
   }
   const people=new Map<SkipperId,Person>()
   function person(id:SkipperId){
@@ -171,6 +174,7 @@ export function launchView(boat:T.Group,scene:T.Object3D){
     if(!dressed&&afloat[0]&&hull.children.length)finish()
     const dt=s.time-then,jump=!(dt>=0&&dt<1),speed=Math.abs(s.speed)
     drive?.(dt,l.lever)
+    panel?.(s)
     then=s.time
     // At speed she runs over the crests instead of following each wave, and
     // in «Volando» she leaves the water altogether.
