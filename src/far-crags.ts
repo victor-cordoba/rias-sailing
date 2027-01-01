@@ -4,6 +4,7 @@ import {landCover,landTile} from './land-cover.ts'
 import {graniteColour} from './martino-land.ts'
 import {stamped} from './assets.ts'
 import {geodata} from './world.ts'
+import {clefts,limestone,type FinePlace} from './far-fine.ts'
 import type {Grid} from './height-field.ts'
 
 // Bare rock from relief of 2 m (scripts/mapas/creus_norte.py) in squares of
@@ -49,14 +50,16 @@ function rock(map:T.Texture,built:boolean,datum:ReturnType<typeof import('three/
   return m
 }
 
-export function cragMeshes(scene:T.Scene,g:Grid,{name,built=false}:{name:string,built?:boolean},datum:Parameters<typeof rock>[2],loader:T.TextureLoader){
+export function cragMeshes(scene:T.Scene,g:Grid,{name,built=false,stone}:{name:string,built?:boolean,stone?:FinePlace},datum:Parameters<typeof rock>[2],loader:T.TextureLoader,sky=new T.Color(1,1,1)){
   type Square={x:number,z:number,geometry:T.BufferGeometry,width:number,rows:number,meshes:Map<number,T.Mesh>,shown:number}
   const squares:Square[]=[],{surface:y,width:W,rows:R,x0,z0}=g
   // Until its photograph arrives, the rock takes the colour of the schist.
   const plain=new T.DataTexture(new Uint8Array([118,101,84,255]),1,1)
   plain.colorSpace=T.SRGBColorSpace
   plain.needsUpdate=true
-  let material:T.Material=rock(plain,built,datum),asked=false
+  // Ibiza is limestone, with the finish of the islets of far-fine.ts.
+  const finish=(map:T.Texture)=>stone?limestone(map,stone,sky):rock(map,built,datum),sunken=stone&&clefts(g)
+  let material:T.Material=finish(plain),asked=false
   for(let b=0;b<R-1;b+=side)for(let a=0;a<W-1;a+=side){
     const w=Math.min(side,W-1-a)+1,h=Math.min(side,R-1-b)+1,n=w*h
     let dry=false
@@ -68,7 +71,7 @@ export function cragMeshes(scene:T.Scene,g:Grid,{name,built=false}:{name:string,
     for(let i=0;i<w;i++)rim.push((h-1)*w+i)
     for(let j=0;j<h;j++)rim.push(j*w)
     for(let j=0;j<h;j++)rim.push(j*w+w-1)
-    const count=n+rim.length,pos=new Float32Array(3*count),nor=new Float32Array(3*count),uv=new Float32Array(2*count)
+    const count=n+rim.length,pos=new Float32Array(3*count),nor=new Float32Array(3*count),uv=new Float32Array(2*count),cleft=new Float32Array(stone?count:0)
     for(let k=0;k<count;k++){
       const s=k<n?k:rim[k-n],i=a+s%w,j=b+Math.floor(s/w),c=j*W+i
       const e=Math.min(W-1,i+1),o=Math.max(0,i-1),u=Math.max(0,j-1),d=Math.min(R-1,j+1)
@@ -76,11 +79,13 @@ export function cragMeshes(scene:T.Scene,g:Grid,{name,built=false}:{name:string,
       pos.set([x0+2*i,y[c]-(k<n?0:5),z0+2*j],3*k)
       nor.set([-dx/l,1/l,-dz/l],3*k)
       uv.set([i/(W-1),1-j/(R-1)],2*k)
+      if(sunken)cleft[k]=sunken(i,j,l)
     }
     const geometry=new T.BufferGeometry()
     geometry.setAttribute('position',new T.BufferAttribute(pos,3))
     geometry.setAttribute('normal',new T.BufferAttribute(nor,3))
     geometry.setAttribute('uv',new T.BufferAttribute(uv,2))
+    if(stone)geometry.setAttribute('cleft',new T.BufferAttribute(cleft,1))
     squares.push({x:x0+2*a+w-1,z:z0+2*b+h-1,geometry,width:w,rows:h,meshes:new Map(),shown:0})
   }
   function indices({geometry,width:w,rows:h}:Square,d:number){
@@ -122,13 +127,13 @@ export function cragMeshes(scene:T.Scene,g:Grid,{name,built=false}:{name:string,
       void loader.loadAsync(stamped(geodata+name+'.webp')).then(map=>{
         map.colorSpace=T.SRGBColorSpace
         map.anisotropy=8
-        material=rock(map,built,datum)
+        material=finish(map)
         for(const s of squares)for(const mesh of s.meshes.values())mesh.material=material
       },()=>console.warn('Sin foto de la roca en '+name))
     }
     for(const s of squares){
       const d=Math.hypot(s.x-x,s.z-z)
-      show(s,away>9500?0:d<520?1:d<1500?2:4)
+      show(s,away>9500?0:d<(stone?330:520)?1:d<(stone?1000:1500)?2:4)
     }
   }
 }

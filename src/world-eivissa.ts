@@ -80,8 +80,8 @@ export const eivissa:Far={
   ],
   beacons:[
     {name:'Punta Moscarter',x:10660,z:-21980,y:93,colour:'white',rhythm:flash(1,5),focal:93,range:'18',tower:52,look:'spiral'},
-    {name:'Tagomago',x:20684,z:-12518,y:86,colour:'white',rhythm:beats([.6,5.4],[.6,11.4],[.6,11.4]),focal:86,range:'21',tower:23,look:'masonry'},
-    {name:'Sa Conillera',x:-17075,z:-8186,y:85,colour:'white',rhythm:flash(4,20,.5,3),focal:85,range:'18',tower:18,look:'masonry'},
+    {name:'Tagomago',x:20684,z:-12518,y:86,colour:'white',rhythm:beats([.6,5.4],[.6,11.4],[.6,11.4]),focal:86,range:'21',tower:23,look:'own'},
+    {name:'Sa Conillera',x:-17075,z:-8186,y:85,colour:'white',rhythm:flash(4,20,.5,3),focal:85,range:'18',tower:18,look:'own'},
     {name:'Illa des Bosc · Bledes',x:-21713,z:-6655,y:28,colour:'white',rhythm:flash(3,15,.5,2.5),focal:28,range:'10',tower:10,look:'masonry'},
     {name:'Es Vedrà',x:-19140,z:6333,y:21,colour:'white',rhythm:flash(1,5),focal:21,range:'11',tower:3,look:'masonry'},
     {name:'Es Penjats',x:154.1,z:11727,y:27,colour:'white',rhythm:beats([2,2],[5,2],[1,2]),focal:27,range:'14',tower:17,look:'own'},
@@ -106,18 +106,21 @@ export const eivissa:Far={
     {name:'Santa Eulària · Verde',x:11085,z:-6794,y:8,colour:'green',rhythm:flash(3,9),range:'5',tower:5,look:'post'},
     {name:'Santa Eulària · Rojo',x:11106,z:-6925,y:8,colour:'red',rhythm:flash(3,9),range:'3',tower:5,look:'post'}
   ],
-  tiles:('1-7 2-7 1-6 2-6 1-4 1-5 2-4 2-5 3-4 3-5 6-6 5-6 7-6 4-8 5-8 5-7 4-7 5-9 6-9 6-10 5-10 5-11 6-11 0-4 0-5 0-7 3-7 3-3 2-3 7-5 8-4 8-5 '+
+  tiles:('1-7 2-7 1-6 2-6 1-3 1-4 1-5 2-4 2-5 3-4 3-5 6-6 5-6 7-6 4-8 5-8 5-7 4-7 5-9 6-9 6-10 5-10 5-11 6-11 0-4 0-5 0-7 3-7 3-3 2-3 7-5 8-4 8-5 '+
     '9-4 9-3 9-2 10-2 9-1 8-1 7-1 9-0 8-0 7-0 6-0 6-1 5-1 4-1 3-1 5-0 3-2 4-2 4-11 4-12 5-12 6-12 7-12 8-12 9-12 7-11 8-13 9-13 7-13 5-13 4-13 7-9').split(' '),
   walls:[0xf8f6f0,0xf6f4ee,0xfaf8f3,0xf3eee4,0xf7f3ea,0xf9f7f2,0xf4eee2,0xf5f1e8,0xefe6d6,0xf8f5ee],
   anchorages:[{x:1290,z:15760,r:200,n:26},{x:1560,z:18060,r:260,n:22},{x:1850,z:18010,r:170,n:18},{x:1600,z:19250,r:330,n:26},{x:-14420,z:-5760,r:150,n:12},{x:-16620,z:-4760,r:170,n:12},{x:-9230,z:-5960,r:330,n:58},{x:3560,z:-19060,r:160,n:12},{x:-1750,z:8950,r:230,n:16},{x:-2130,z:25020,r:130,n:9},{x:19700,z:-12600,r:150,n:7},{x:9330,z:-21750,r:130,n:8}],
   churches:[{name:'Catedral de Ibiza',x:2313,z:1482,turn:1.99,length:38,width:24,height:14,tower:31,stone:true},
     {name:'Iglesia de Sant Antoni',x:-9141,z:-6787,turn:-.17,length:30,width:22,height:9,tower:15}],
+  crags:[{name:'benirras',x:2976,z:-19808,w:960,d:1184,stone:{name:'benirras',islet:false,pale:[.42,.33,.235],warm:[.40,.235,.13],sand:true}}],
   fine:[
     {name:'vedra',islet:true,pale:[.35,.285,.215],warm:[.34,.215,.135]},
     {name:'bosc',islet:true,pale:[.42,.325,.23],warm:[.38,.215,.12]},
     {name:'espartar',islet:true,pale:[.43,.35,.27],warm:[.42,.28,.17]},
     {name:'bledes',islet:true,pale:[.42,.34,.265],warm:[.38,.255,.16]},
-    {name:'comte',islet:false,pale:[.44,.34,.235],warm:[.41,.245,.135],sand:true}
+    {name:'comte',islet:false,pale:[.44,.34,.235],warm:[.41,.245,.135],sand:true},
+    {name:'tagomago',islet:true,squares:true,pale:[.42,.335,.235],warm:[.40,.25,.145],sand:true},
+    {name:'conillera',islet:true,squares:true,pale:[.43,.345,.245],warm:[.41,.255,.15],sand:true}
   ],
-  names:[{name:'Es Vedranell',x:-17500,z:5450},{name:'S’Espardell',x:5900,z:13000},{name:'Es Trucadors',x:1700,z:16900}]
+  names:[{name:'Es Cap Bernat',x:3201,z:-18996},{name:'Es Vedranell',x:-17500,z:5450},{name:'S’Espardell',x:5900,z:13000},{name:'Es Trucadors',x:1700,z:16900}]
 }

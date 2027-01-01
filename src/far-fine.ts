@@ -17,7 +17,11 @@ export type FinePlace={name:string,
   /** Colour of the bare rock, light and dark of its stains, linear. */
   pale:readonly [number,number,number],warm:readonly [number,number,number],
   /** How much of the gentle ground is sand or bare earth. */
-  sand?:boolean}
+  sand?:boolean,
+  /** A rock with hardly a plant on it. */
+  bare?:boolean,
+  /** A whole island: near by it is drawn in squares, each with its detail. */
+  squares?:boolean}
 export type FineLand={place:FinePlace,grid:Grid,host?:Grid}
 
 /** Puts the fine grids in charge of their rectangles. */
@@ -61,6 +65,23 @@ export async function loadFine(far:Far,field:Field){
   return fineField(field,list)
 }
 
+/** How far each vertex lies under the ground around it, by two box blurs.
+ *  `l` is the length of its normal before it is made one. */
+export function clefts({width:w,rows:h,surface:y}:Grid){
+  const sum=new Float64Array((w+1)*(h+1))
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)sum[(j+1)*(w+1)+i+1]=y[j*w+i]+sum[j*(w+1)+i+1]+sum[(j+1)*(w+1)+i]-sum[j*(w+1)+i]
+  const mean=(i:number,j:number,r:number)=>{
+    const a=Math.max(0,i-r),b=Math.min(w,i+r+1),c=Math.max(0,j-r),d=Math.min(h,j+r+1)
+    return (sum[d*(w+1)+b]-sum[c*(w+1)+b]-sum[d*(w+1)+a]+sum[c*(w+1)+a])/((b-a)*(d-c))
+  }
+  // On a wall the ground around is half up and half down: measure along
+  // its normal, not in height.
+  return (i:number,j:number,l:number)=>{
+    const k=j*w+i
+    return Math.max(-1,Math.min(1,((mean(i,j,2)-y[k])/3.2+(mean(i,j,6)-y[k])/9)/l*1.5))
+  }
+}
+
 /** Vertices of the dry ground only, with the light lost in each cleft. */
 export function fineGeometry(g:Grid){
   const {width:w,rows:h,step,surface:y}=g,n=w*h,id=new Int32Array(n).fill(-1)
@@ -70,13 +91,7 @@ export function fineGeometry(g:Grid){
     for(let b=Math.max(0,j-4);b<=Math.min(h-1,j+4)&&wet;b+=1)for(let a=Math.max(0,i-4);a<=Math.min(w-1,i+4);a++)if(y[b*w+a]>0){wet=false;break}
     if(!wet)id[j*w+i]=count++
   }
-  // Two box blurs: how far a point lies under the ground around it.
-  const sum=new Float64Array((w+1)*(h+1))
-  for(let j=0;j<h;j++)for(let i=0;i<w;i++)sum[(j+1)*(w+1)+i+1]=y[j*w+i]+sum[j*(w+1)+i+1]+sum[(j+1)*(w+1)+i]-sum[j*(w+1)+i]
-  const mean=(i:number,j:number,r:number)=>{
-    const a=Math.max(0,i-r),b=Math.min(w,i+r+1),c=Math.max(0,j-r),d=Math.min(h,j+r+1)
-    return (sum[d*(w+1)+b]-sum[c*(w+1)+b]-sum[d*(w+1)+a]+sum[c*(w+1)+a])/((b-a)*(d-c))
-  }
+  const sunken=clefts(g)
   const pos=new Float32Array(3*count),nor=new Float32Array(3*count),uv=new Float32Array(2*count),cleft=new Float32Array(count)
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
     const k=j*w+i,q=id[k]
@@ -85,15 +100,23 @@ export function fineGeometry(g:Grid){
     pos.set([g.x0+i*step,y[k],g.z0+j*step],3*q)
     nor.set([-dx/l,1/l,-dz/l],3*q)
     uv.set([i/(w-1),1-j/(h-1)],2*q)
-    // On a wall the ground around is half up and half down: measure along
-    // its normal, not in height.
-    cleft[q]=Math.max(-1,Math.min(1,((mean(i,j,2)-y[k])/3.2+(mean(i,j,6)-y[k])/9)/l*1.5))
+    cleft[q]=sunken(i,j,l)
   }
-  const indices=(d:number)=>{
+  // A window of cells may be drawn coarser than its neighbour: then its rim
+  // keeps every vertex, in a fan, and no gap opens between them.
+  const indices=(d:number,at?:{i:number,j:number,size:number})=>{
     const list:number[]=[]
     const tri=(a:number,b:number,c:number)=>{if((y[a]>0||y[b]>0||y[c]>0)&&id[a]>=0&&id[b]>=0&&id[c]>=0)list.push(id[a],id[b],id[c])}
-    for(let j=0;j+d<h;j+=d)for(let i=0;i+d<w;i+=d){
+    const i0=at?.i??0,j0=at?.j??0,i1=at?Math.min(w-1,i0+at.size):w-1,j1=at?Math.min(h-1,j0+at.size):h-1
+    for(let j=j0;j+d<=j1;j+=d)for(let i=i0;i+d<=i1;i+=d){
       const a=j*w+i,b=a+d,c=a+d*w,e=c+d
+      if(at&&d>1&&(i===i0||j===j0||i+d===i1||j+d===j1)){
+        const mid=(a+e)/2,side=(p:number,by:number,rim:boolean)=>{
+          for(let n=0,s=rim?1:d;n<d;n+=s)tri(mid,p+by*n,p+by*(n+s))
+        }
+        side(a,w,i===i0);side(c,1,j+d===j1);side(e,-w,i+d===i1);side(b,-1,j===j0)
+        continue
+      }
       // The shorter diagonal keeps the edges of the rock from sawing.
       if(Math.abs(y[a]-y[e])<Math.abs(y[b]-y[c])){tri(a,c,e);tri(a,e,b)}else{tri(a,c,b);tri(b,c,e)}
     }
@@ -107,10 +130,43 @@ export function fineGeometry(g:Grid){
   return {geometry,indices}
 }
 
+/** An island in squares of 192 m over the same vertices: 2 m beside the boat,
+ *  4 and 8 m further on, and nothing behind the camera. */
+export function fineSquares(scene:T.Scene,g:Grid,{geometry,indices,material}:ReturnType<typeof fineGeometry>&{material:T.Material},name:string){
+  const size=96,position=geometry.getAttribute('position'),point=new T.Vector3()
+  const list:{x:number,z:number,i:number,j:number,shown:number,meshes:Map<number,T.Mesh>}[]=[]
+  for(let j=0;j<g.rows-1;j+=size)for(let i=0;i<g.width-1;i+=size)
+    list.push({i,j,x:g.x0+(i+size/2)*g.step,z:g.z0+(j+size/2)*g.step,shown:0,meshes:new Map()})
+  function show(s:typeof list[number],d:number){
+    if(s.shown===d)return
+    s.shown=d
+    if(d&&!s.meshes.has(d)){
+      const part=new T.BufferGeometry(),index=indices(d,{i:s.i,j:s.j,size}),box=new T.Box3()
+      for(const [key,a] of Object.entries(geometry.attributes))part.setAttribute(key,a)
+      part.setIndex(index)
+      for(let k=0;k<index.count;k++)box.expandByPoint(point.fromBufferAttribute(position,index.getX(k)))
+      part.boundingBox=box
+      part.boundingSphere=box.getBoundingSphere(new T.Sphere())
+      const mesh=new T.Mesh(part,material)
+      mesh.name='Relieve de '+d*g.step+' m · '+name
+      s.meshes.set(d,mesh)
+      // An empty draw would be an error in WebGPU.
+      if(index.count)scene.add(mesh)
+    }
+    for(const [key,mesh] of s.meshes)mesh.visible=key===d
+  }
+  return {list,hide(){for(const s of list)show(s,0)},update(x:number,z:number){
+    for(const s of list){
+      const r=size/2*g.step,d=Math.hypot(Math.max(0,Math.abs(s.x-x)-r),Math.max(0,Math.abs(s.z-z)-r))
+      show(s,d<220?1:d<800?2:4)
+    }
+  }}
+}
+
 const datum=uniform(0)
 /** Limestone: pale grey with pink and ochre stains, dark in the clefts,
  *  scrub on the ledges and a bleached foot over a thin dark waterline. */
-function limestone(map:T.Texture,place:FinePlace,sky:T.Color){
+export function limestone(map:T.Texture,place:FinePlace,sky:T.Color){
   const m=new T.MeshStandardNodeMaterial({map,roughness:.96})
   const q=positionLocal,n=normalLocal,photo=materialColor.rgb
   const light=photo.dot(vec3(.3,.6,.1)),away=positionView.length()
@@ -148,7 +204,7 @@ function limestone(map:T.Texture,place:FinePlace,sky:T.Color){
   const tuft=mix(wall(monte,46,46),ground(monte,46),flat).b,small=mix(wall(monte,15,15),ground(monte,15),flat).b
   const grown=place.sand?smoothstep(.50,.20,light):smoothstep(.34,.17,light),open=steep.oneMinus()
   const ledge=smoothstep(.34,.62,n.y)
-  const bush=smoothstep(.02,.16,tuft.mul(.55).add(small.mul(.45)).sub(.645).add(mix(ledge.mul(.15).sub(.015),grown.mul(.25).sub(place.sand?.05:.025),open))).mul(smoothstep(2.5,8,q.y))
+  const bush=smoothstep(.02,.16,tuft.mul(.55).add(small.mul(.45)).sub(.645).add(mix(ledge.mul(.15).sub(.015),grown.mul(.25).sub(place.sand?.05:.025),open))).mul(smoothstep(2.5,8,q.y)).mul(place.bare?.2:1)
   const leaf=mix(vec3(.060,.072,.036),vec3(.105,.108,.052),small).mul(tuft.mul(.9).add(.5))
   const dry=mix(rock,mix(rock,photo.mul(.72),.5),open)
   const high=q.y.sub(datum).add(broad.sub(.5).mul(2.2))
@@ -179,7 +235,8 @@ export function drawFine(scene:T.Scene,lands:readonly FineLand[],sky:T.Color){
   const loader=new T.TextureLoader()
   const sites=lands.map(({place,grid,host})=>{
     const cx=(grid.x0+grid.east)/2,cz=(grid.z0+grid.south)/2
-    return {place,grid,host,cx,cz,level:0,levels:new Map<number,T.Mesh>(),built:undefined as undefined|{geometry:T.BufferGeometry,indices:(d:number)=>T.BufferAttribute,material:T.Material}}
+    return {place,grid,host,cx,cz,level:0,levels:new Map<number,T.Mesh>(),squares:undefined as undefined|ReturnType<typeof fineSquares>,
+      built:undefined as undefined|ReturnType<typeof fineGeometry>&{material:T.Material}}
   })
   function update(x:number,z:number,level:number,near:(x:number,z:number)=>boolean){
     datum.value=level
@@ -187,17 +244,20 @@ export function drawFine(scene:T.Scene,lands:readonly FineLand[],sky:T.Color){
       const {grid}=s,reach=Math.hypot(Math.max(grid.x0-x,0,x-grid.east),Math.max(grid.z0-z,0,z-grid.south))
       // A stretch of coast shows only while its tile draws the 8 m relief.
       const shown=s.host?near(s.cx,s.cz):reach<26000
-      const d=!shown?0:reach<800?1:reach<4200?2:4
-      if(d===s.level)continue
+      const close=!!s.place.squares&&shown&&reach<4200
+      const d=!shown||close?0:reach<800?1:reach<4200?2:4
+      if(!close)s.squares?.hide()
+      if(d!==s.level)for(const m of s.levels.values())m.visible=false
+      if(d===s.level&&!close)continue
       s.level=d
-      for(const m of s.levels.values())m.visible=false
-      if(!d)continue
+      if(!d&&!close)continue
       if(!s.built){
         const map=loader.load(stamped(geodata+'fino-'+s.place.name+'.webp'))
         map.colorSpace=T.SRGBColorSpace
         map.anisotropy=8
         s.built={...fineGeometry(grid),material:limestone(map,s.place,sky)}
       }
+      if(close){(s.squares??=fineSquares(scene,s.grid,s.built,s.place.name)).update(x,z);continue}
       let mesh=s.levels.get(d)
       if(!mesh){
         const g=new T.BufferGeometry()
