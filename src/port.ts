@@ -61,6 +61,8 @@ import {carracido} from './nosa.ts'
 import {quayRodas,lightCies,causeway} from './rodas.ts'
 import type {Skyline} from './coast-light.ts'
 import {rande} from './navigation.ts'
+import {cargoContacts} from './rande-cargadero-site.ts'
+import {loadingPier} from './rande-cargadero-surface.ts'
 import {bridgePoint,randeRafts} from './rafts.ts'
 import * as T from 'three/webgpu'
 
@@ -1190,31 +1192,10 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   village(590,566,374,174,.46)
   village(121,332,362,89,.24)
   traced=false
-  // Narrow two-section industrial jetty to the east. Height and trusses
-  // are scenic. The footprint participates in the same contacts as the chart.
-  function jetty(a:number,b:number,c:number,d:number){
-    const p=bridgePoint(a,b),q=bridgePoint(c,d)
-    const span=Math.hypot(q.x-p.x,q.z-p.z)
-    const t=area((p.x+q.x)/2,(p.z+q.z)/2,Math.atan2(p.z-q.z,q.x-p.x))
-    t.solid(0,0,span,6.6)
-    t.put(0x6b5141,0,6,0,span,1.2,6.4)
-    const n=Math.ceil(span/14)
-    for(const side of [-1,1]){
-      const z=side*2.66
-      t.put(0x904e31,0,8.54,z,span,.32,.32)
-      for(let i=0;i<=n;i++){
-        const x=span*(i/n-.5)
-        t.put(0x554b41,x,2.47,z,.89,7.58,.89)
-        t.put(0x322f28,x,.15,z,1.03,1.72,1.03)
-        t.put(0x9a654d,x,7.52,z,.31,2.1,.31)
-        if(i===n)continue
-        t.beam(0x704632,[x,6.46,z],[x+span/n/2,8.51,z],.25)
-        t.beam(0x704632,[x+span/n/2,8.51,z],[x+span/n,6.46,z],.25)
-      }
-    }
-  }
-  jetty(544,466,579,450)
-  jetty(579,450,587,475)
+  // Coto Wagner on the east side of Rande. A mast can touch the lower
+  // chord even where the hull fits between the three concrete caissons.
+  cargoContacts(portObstacles)
+  port.add(loadingPier(finish.level))
 
   const city=area(0,0,0)
   function grove(cx:number,cz:number,rx:number,rz:number,count:number){
