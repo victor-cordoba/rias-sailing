@@ -54,7 +54,7 @@ export async function packed(picture:Picture,{colour=true,flip=true}:Way={}):Pro
 const sheets=new WeakMap<T.Texture,Sheet>()
 /** What a texture shows. The chart draws the same picture. */
 export const sheetOf=(map:T.Texture):Sheet=>sheets.get(map)??{picture:map.image as HTMLImageElement}
-/** Puts a sheet on a texture. GPU storage fixes the size, format and level count. */
+/** Puts a sheet on a texture. Once on the card, only another of its size. */
 export function show(map:T.Texture,sheet:Sheet){
   const {picture,levels}=sheet
   sheets.set(map,sheet)
