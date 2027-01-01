@@ -11,6 +11,7 @@ import {cadaques,inQuarter} from './cadaques.ts'
 import {creusNorte} from './creus-norte.ts'
 import {loadTown,town} from './eivissa-town.ts'
 import {port} from './eivissa-port.ts'
+import {santAntoni} from './antoni.ts'
 import {edgeObstacles,legObstacles,legsOf,moor,mooredObstacles,type Moored,type Work} from './far-works.ts'
 import {far as chosen,geodata,type Far} from './world.ts'
 import type {Obstacle} from './navigation.ts'
@@ -151,7 +152,7 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
 
   const heritage=monuments(scene,far,height,works)
   const pueblo=far.id==='creus'?cadaques(scene,height,sky):undefined,north=far.id==='creus'?creusNorte(scene,height,sky):undefined
-  const built=[...lights.pads,...heritage.pads,...north?.pads??[]],local=far.id==='eivissa'?[town(scene,height,sky,built),port(scene,height,sky,obstacles,built)]:[]
+  const built=[...lights.pads,...heritage.pads,...north?.pads??[]],local=far.id==='eivissa'?[town(scene,height,sky,built),port(scene,height,sky,obstacles,built),santAntoni(scene,height,sky)]:[]
   const casario=homes(scene,height,sky,far.tiles,built,pueblo&&inQuarter),rocks=coastRocks(scene,height)
   const skyline:Skyline[]=[...lights.skyline,...heritage.skyline,...pueblo?.skyline??[],...north?.skyline??[]]
   function update(x:number,z:number,magnified:boolean,level=0,_hidden?:Hidden){

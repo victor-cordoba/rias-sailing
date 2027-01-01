@@ -462,8 +462,8 @@ async function openSheet(sheet:Sheet,loader:T.TextureLoader){
   return {...field,sheet,atlas}
 }
 
-export async function loadTerrain(scene:T.Scene):ReturnType<typeof loadFar>{
-  if(far)return loadFar(scene,far)
+export async function loadTerrain(scene:T.Scene,sky:T.Color):ReturnType<typeof loadFar>{
+  if(far)return loadFar(scene,far,sky)
   const loader=new T.TextureLoader()
   const fields=(await Promise.all(sheets.map((sheet,i)=>openSheet(sheet,loader).catch(error=>{
     // Without the first sheet there is no game. Without another, the map
