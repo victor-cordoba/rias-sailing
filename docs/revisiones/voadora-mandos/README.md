@@ -34,6 +34,12 @@ En `codex/voadora-mandos`, [eeab27fc](https://github.com/victor-cordoba/rias-sai
 
 Al llevar la rueda con un dedo, Chromium suprimía el clic del segundo. Ahora se comprueba que el segundo dedo se levanta en el mismo botón. La prueba aislada cubre el uso de dos dedos en la rueda y en el acelerador, abrir con el segundo dedo, cancelar un toque, seleccionar los tres topes, recuperar el foco y mantener el punto muerto. Se comprobaron ocho tamaños de 320 × 568 a 1440 × 900. Las áreas de pulsación del limitador y de cada opción miden al menos 44 píxeles de alto.
 
+[![El desplegable se abre junto a la palanca y deja espacio para girar con el otro pulgar](paisaje.webp)](paisaje.webp)
+
+En 667 × 375 el eje de la rueda quedó a 333,5 píxeles del borde izquierdo. La captura muestra la apertura lateral para pantallas bajas. Con el primer dedo girando se puede cambiar la velocidad con el segundo o retirar ese dedo sin confirmar. Se comprobó sobre el juego en Chromium 156, con WebGL 2 a 667 × 375 y WebGPU a 844 × 390, ambos por software.
+
+En `bc4f97a0` se corrigió la lectura del velocímetro. Entre 1,10 y 1,45 nudos el número grande sigue en 1, pero la lectura en km/h debe pasar de 2 a 3. En `bac6ee00` se separó el indicador de los tres botones y se repitieron los ocho tamaños. En el [ensayo conjunto con Rande](https://github.com/victor-cordoba/rias-sailing/tree/codex/bajo-rande/docs/revisiones/rande-integracion) también se comprobó el cambio a Volando y la vuelta a punto muerto.
+
 Con `npm run dev` en una terminal, ejecuta en otra desde la raíz de la rama.
 
 ```sh
