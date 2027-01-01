@@ -30,10 +30,10 @@ const fetched=async(name:string)=>{
 // the photograph of each tile on approach.
 export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   const {bounds}=world,loader=new PhotoLoader()
-  const [west,relief,fine,atlas,...rock]=await Promise.all([
-    far.strip?fetched(far.strip).then(r=>r.arrayBuffer()):undefined,fetched('relieve.bin').then(r=>r.arrayBuffer()),fetched('finos.txt').then(r=>r.text()),loader.loadAsync(geodata+'mapa.webp'),
+  const [strips,relief,fine,atlas,...rock]=await Promise.all([
+    Promise.all((far.strips??[]).map(async name=>({name,bytes:new Uint8Array(await (await fetched(name)).arrayBuffer())}))),fetched('relieve.bin').then(r=>r.arrayBuffer()),fetched('finos.txt').then(r=>r.text()),loader.loadAsync(geodata+'mapa.webp'),
     ...(far.crags??[]).map(n=>fetched(n.name+'.bin').then(r=>r.arrayBuffer()))])
-  const field=await farField(new Uint8Array(relief),fine,rock.map(r=>new Uint8Array(r)),west&&new Uint8Array(west))
+  const field=await farField(new Uint8Array(relief),fine,rock.map(r=>new Uint8Array(r)),strips)
   const {base,patches,crags,strip}=field,cliffs=crags.filter((_,i)=>far.crags![i].stone),cragAt=(x:number,z:number)=>!!strip?.find(x,z)||crags.some(c=>c.contains(x,z))
   if(far.id==='eivissa')dredge(patches)
   // Before anything reads the relief: the fine lands take their place in it.
