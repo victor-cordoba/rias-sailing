@@ -27,6 +27,7 @@ Las copias de [esta carpeta](pruebas/bajo-rande/fotos/) son versiones a escala d
 | Imagen local | Fotografía, autor y ficha de origen | Licencia |
 | --- | --- | --- |
 | [Rande desde San Simón](pruebas/bajo-rande/fotos/rande-san-simon.jpg) | [Ponte de Rande dende San Simón](https://commons.wikimedia.org/?curid=201448171) · Bene Riobó, 2026 | [CC BY-SA 4.0][sa4] |
+| [Celosía central vista desde abajo](pruebas/0.45.0/dominio/rande-inferior.jpg) | [Puente de Rande](https://commons.wikimedia.org/?curid=456497) · Txo, agosto de 2005, anterior a las calzadas laterales | Dominio público por decisión del autor |
 | [Rande tras la ampliación](pruebas/bajo-rande/fotos/rande-cajones.jpg) | [Ponte de Rande en maio de 2021](https://commons.wikimedia.org/?curid=105304001) · HombreDHojalata, 2021 | [CC BY-SA 4.0][sa4] |
 | [Vano original](pruebas/bajo-rande/fotos/rande-2014.jpg) | [Bajo el puente de Rande](https://commons.wikimedia.org/?curid=41954226) · juantiagues, 2014 | [CC BY-SA 2.0][sa2] |
 | [Chapela y los pilonos](pruebas/bajo-rande/fotos/rande-chapela.jpg) | [Ponte de Rande](https://commons.wikimedia.org/?curid=156108808) · Bene Riobó, 2024 | [CC BY-SA 4.0][sa4] |
