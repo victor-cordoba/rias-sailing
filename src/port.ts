@@ -45,6 +45,7 @@ import {buildCangasQuay} from './cangas-quay.ts'
 import {towerCangas} from './cangas-baliza.ts'
 import {landingY,lanternAccess,lightCangas} from './cangas-baliza-site.ts'
 import {armourCangas} from './cangas-escollera.ts'
+import {stairAccess,stepsCangas} from './cangas-escalera.ts'
 import {domaio} from './domaio.ts'
 import {quayFinish,quayPad,shutter,wallGeometry,padStart,padPitch,fishPitch,type FenderRows,portPaint} from './quay-finish.ts'
 import {crown,species} from './trees.ts'
@@ -276,14 +277,15 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     const span=Math.hypot(bx-ax,bz-az)
     const arm=area((ax+bx)/2,(az+bz)/2,Math.atan2(az-bz,bx-ax))
     const top=rock?3.32:2.12,width=rock?6.2:5.8
+    const access=bx===cangasHead.x&&bz===cangasHead.z
     arm.quay(0,0,span,width,top)
     if(!rock)arm.facing(span,-width/2,top)
     for(const side of [-1,1]){
       const z=side*(width/2-.28)
-      // Solo se abre el acceso de la última baliza de Cangas, a estribor
-      // del paseo. La obra y la franja de contacto siguen enteras.
-      const access=side===1&&bx===cangasHead.x&&bz===cangasHead.z
-      const centre=span/2-lanternAccess.fromEnd,lo=centre-lanternAccess.half,hi=centre+lanternAccess.half
+      // En el segundo brazo de Cangas se baja a la dársena por dentro
+      // y se accede a la baliza por fuera. La obra sigue entera.
+      const {fromEnd,half}=side===1?lanternAccess:stairAccess
+      const centre=span/2-fromEnd,lo=centre-half,hi=centre+half
       function rail(col:number,y:number,d:number,h:number,w:number){
         if(!access)return arm.put(col,0,y,d,span,h,w)
         arm.put(col,(lo-span/2)/2,y,d,lo+span/2,h,w)
@@ -327,7 +329,9 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
         }
       }
     }
-    for(let x=12-span/2;x<span/2;x+=46){
+    for(let u=12-span/2;u<span/2;u+=46){
+      const stair=span/2-stairAccess.fromEnd
+      const x=access&&Math.abs(u-stair)<stairAccess.half?stair+stairAccess.lampOffset:u
       arm.put(steel,x,top+3.8,-2,.113,7.6,.113)
       arm.put(steel,x,top+.49,-2,.21,1.02,.21)
       arm.beam(steel,[x,top+7.56,-2],[x,top+7.91,-1.26],.084)
@@ -729,6 +733,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   const armour=armourCangas(batches.rock,batches.rubble,boulder,finish.level)
   for(const {a,b} of dikeCangas)breakwater(a.x,a.z,b.x,b.z,true)
   armour.arms()
+  port.add(stepsCangas(armour,batches.rock,batches.rubble,finish.level))
   for(const {x,y,z,a,b} of abutment(height)){
     pose.position.set(x,y,z)
     pose.rotation.set(b,a*4.6,1.18*b-.5)
