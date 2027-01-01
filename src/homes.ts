@@ -12,7 +12,7 @@ import {far,galicia,geodata,world} from './world.ts'
 // Every building of the coast, one body per roof in the LiDAR flight of the
 // Xunta (scripts/costa/relieve/casas.py): place, plan, turn, height and the
 // colour of its roof on the photograph. Doors and windows are scenery.
-export type Home={x:number,z:number,w:number,d:number,a:number,h:number,roof:[number,number,number]}
+export type Home={x:number,z:number,w:number,d:number,a:number,h:number,roof:[number,number,number],facade?:{colour:number,pattern:number}}
 type Height=(x:number,z:number)=>number
 type Built={x:number,z:number,r:number}
 const cell=1024
@@ -44,11 +44,20 @@ export function terrace(p:Home):Home[]{
   const cangas=p.x> -5060&&p.x< -4690&&p.z> -2060&&p.z< -1480&&p.w*p.d>=600
   if(!cangas&&(p.x< -10150||p.x> -9380||p.z<13650||p.z>14480||p.h>24||p.w*p.d<190))return [p]
   const pitch=cangas?13.5:10.5,high=cangas?Math.min(p.h,p.w*p.d>1500?16.5:19.5):p.h
+  // Salgueirón, tesela 4-3. Sólo las dos divisiones granates del frente
+  // de ocho plantas conservan la altura original de esta manzana.
+  const salgueiron=cangas&&p.x===-4856.3&&p.z===-1513.2&&p.w===60.5&&p.d===52.5&&p.a===3*Math.PI/4&&p.h===23.25
   const n=Math.max(1,Math.round(p.w/pitch)),m=p.d>19?Math.round(p.d/13):1,c=Math.cos(p.a),s=Math.sin(p.a),houses:Home[]=[]
   if(n*m<2)return [p]
   for(let i=0;i<n;i++)for(let j=0;j<m;j++){
     const u=((i+.5)/n-.5)*p.w,v=((j+.5)/m-.5)*p.d,k=Math.abs(Math.sin(p.x*3.1+p.z*7.7+i*12.9+j*4.1)*43758.5)%1
-    houses.push({...p,x:p.x+c*u-s*v,z:p.z+s*u+c*v,w:p.w/n,d:p.d/m,h:Math.max(5.5,high+(k-.6)*3.4),roof:[152+k*24,113+k*16,93+k*13]})
+    const house:Home={...p,x:p.x+c*u-s*v,z:p.z+s*u+c*v,w:p.w/n,d:p.d/m,h:Math.max(5.5,high+(k-.6)*3.4),roof:[152+k*24,113+k*16,93+k*13]}
+    if(salgueiron&&i===0&&(j===1||j===2)){
+      house.h=p.h
+      // Ventanas individuales. Una galería corrida taparía el revoco.
+      house.facade={colour:j===1?0xa84c50:0x9c4348,pattern:j===1?2:8}
+    }
+    houses.push(house)
   }
   return houses
 }
@@ -73,6 +82,7 @@ export function homesGeometry(list:Home[],height:Height,redondela=false){
     tone.setHex(shed?[0xd2cfc4,0xe0ddd2,0xb8b6ab,0xc9bfa8,0xa9b1ad][Math.floor(seed*5)]:plaster[Math.floor(seed*plaster.length)])
     const front=p.h>12?fronts.find(f=>Math.hypot(p.x-f.x,p.z-f.z)<f.r):undefined
     if(front)tone.setHex(front.wall)
+    if(p.facade)tone.setHex(p.facade.colour)
     const wall=[linear(tone.r),linear(tone.g),linear(tone.b),shed?40:255]
     const foot=redondela?randePlinth(p,wall,ground,low,eaves,corners):undefined
     const floors=Math.max(1,Math.round((eaves-ground)/3))
@@ -87,7 +97,7 @@ export function homesGeometry(list:Home[],height:Height,redondela=false){
     }
     // Which house and which side a wall belongs to travels in whole bays:
     // 128 for each house, 64 for its short sides.
-    const id=128*Math.floor(seed*64)
+    const id=128*(p.facade?.pattern??Math.floor(seed*64))
     for(let i=0;i<4;i++){
       const lead=id+(i%2&&p.w>p.d*1.2&&!(block&&p.d>13)?64:0)
       const q=ring[i],e=ring[(i+1)%4],length=i%2?p.d:p.w,n=[(e[1]-q[1])/length,0,(q[0]-e[0])/length]
@@ -124,7 +134,7 @@ export function homesGeometry(list:Home[],height:Height,redondela=false){
       idx.push(f[0],f[2],f[1],f[0],f[3],f[2])
       if(p.h>11&&p.w>11&&p.d>9){
         // Lift housing on the flat roofs of the blocks.
-        const o=(seed-.5)*p.w*.4,b=[at(o-2.6,-2),at(o+2.6,-2),at(o+2.6,2),at(o-2.6,2)],plain=[...wall.slice(0,3),20]
+        const o=(seed-.5)*p.w*.4,b=[at(o-2.6,-2),at(o+2.6,-2),at(o+2.6,2),at(o-2.6,2)],plain=[...(p.facade?top:wall).slice(0,3),20]
         for(let i=0;i<4;i++){
           const q=b[i],e=b[(i+1)%4],l=i%2?4:5.2,n=[(e[1]-q[1])/l,0,(q[0]-e[0])/l]
           const k=push([q[0],eaves,q[1]],n,plain,0,0)

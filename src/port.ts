@@ -40,6 +40,7 @@ import {noise} from './noise.ts'
 import type {Hidden} from './ridge'
 import {dikeCangas,cangasHead,market,landing,shed,marketHillside} from './cangas.ts'
 import {abutment,marketDetails,promenadeDetails,streetBase} from './cangas-front.ts'
+import {buildSalgueiron,salgueironTone} from './cangas-salgueiron.ts'
 import {northArm,platform,approaches,rampSet,promenadeRow,plot} from './cangas-marina.ts'
 import {buildCangasQuay} from './cangas-quay.ts'
 import {towerCangas} from './cangas-baliza.ts'
@@ -904,13 +905,14 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // individual balconies and roof colours are illustrative.
   const street=area(promenadeRow.x,promenadeRow.z,promenadeRow.angle)
   streetBase(street.put,height)
+  buildSalgueiron(area)
   const tones=[0xf1e4cf,0xfff8e6,0xead3b7,0xd6e1dd,0xc0b8ad,0xe0c6b9,0xebb794]
   for(let i=0;i<34;i++){
     const home=plot(i,height)
     if(!home)continue
     const {z,floor,top,toe,floors}=home
     if(toe<floor)street.put(0xc2b8a7,0,(toe+floor+.09)/2,z,16.08,floor+.09-toe,14.36,'ashlar')
-    street.put(tones[(i*5+Math.floor(i/6))%tones.length],0,(floor+top)*.5,z,16,top-floor,14.34,'house',floors)
+    street.put(salgueironTone(i)??tones[(i*5+Math.floor(i/6))%tones.length],0,(floor+top)*.5,z,16,top-floor,14.34,'house',floors)
     const covered=i%7===2||i%7===3||i%7===6
     street.put(covered?0xa99888:stone,0,top+.11,z,16.74,.27,14.53)
     if(covered)street.put(clay[i%4],0,top+.24,z,16.86,1.86+i%3*.49,14.53,'hip')

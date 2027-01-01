@@ -34,7 +34,8 @@ export function streetBase(put:Put,height:Height){
     put([0xece3ce,0xcfc6b6,0xd4d0c6][index%3],x,(base+top)/2,z,depth,top-base,span,'ashlar')
     put(0x635f54,edge,top-.14,z,.24,.26,span,'balcony')
     put(0xbab4a7,edge,top+.02,z,.63,.18,span,'balcony')
-    if(!rail)continue
+    // Las naves de Salgueirón ocupan el último tramo hasta el dique.
+    if(!rail||z>=promenadeOffset(29))continue
     for(const y of [.63,1.11])put(0x555d59,edge,top+y,z,.094,.088,span,'balcony')
     for(const v of [-.48,0,.48])put(0x4d5351,edge,top+.59,z+v*span,.11,1.12,.11,'balcony')
   }
