@@ -77,3 +77,11 @@ ASENTAR=0 PINTADAS=5 node scripts/qa/rande-referencias.mjs /tmp/rias-inicio cang
 El [guion](../scripts/qa/rande-referencias.mjs) registra el SHA, los cambios locales en código y recursos, motor, tamaño, calidad, ojo en metros, coordenadas geográficas, dirección, campo vertical, hora UTC, viento, barco, marea, reloj, avisos y carga. El eje X apunta al este y Z al sur. La posición del barco y la del ojo pueden diferir. Las vistas fijas apartan el casco del encuadre salvo si se indica su posición.
 
 Para comparar una ladera se realizan por defecto 148 actualizaciones de carga sin dibujar los pasos intermedios. Después se vuelve a dibujar con el motor real. El reloj del mar queda fijo. La serie de arranque usa cero pasos adicionales. Revisar los recuentos de casas y fotos de cada JSON antes de atribuir una diferencia al color o al relieve. **Ninguna de estas tomas mide los fotogramas por segundo de Safari**. La fluidez en M3, iPad y iPhone se evalúa en esos equipos.
+
+## El hueco de Domaio
+
+[![La sombra de la pila en Domaio y el agua junto a la defensa en el PNOA de 2023](revisiones/rande-cimentacion/vuelos/domaio.jpg)](revisiones/rande-cimentacion/fuentes.md)
+
+*PNOA julio de 2023, © IGN y Xunta de Galicia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [SCNE](https://www.scne.es/).*
+
+A los 27 s, desde `canal` y `huella`, el terreno interpolado en `79e13e51` une la pila norte y su defensa NE. [Los vuelos, la arcilla y las dos cámaras](revisiones/rande-cimentacion/) muestran el hueco. Se corrigen 26 vértices al cargar la superficie en `f89d5de6` y se mantienen los contactos contra los chaflanes. Verificado desde seis posiciones tanto en WebGL 2 como en WebGPU. En `coronacion` queda un cajetín con poco detalle sobre la defensa y falta su sombra de contacto. Seguimiento abierto para las balizas.

@@ -118,3 +118,9 @@ La textura del juego deriva de [Medieval Wall 02](https://polyhaven.com/a/mediev
 *Txo, agosto de 2005, dominio público. La [segunda toma de Joseolgon](https://commons.wikimedia.org/?curid=150142552) del 7 de julio de 2024 está bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*
 
 [Medidas, dos fotos y dos ortofotos](revisiones/rande-vehiculos/calzada/). Las imágenes cenitales son de PNOA Máxima Actualidad, © Instituto Geográfico Nacional de España y Xunta de Galicia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [scne.es](https://www.scne.es/). Se usan para medir la separación entre sombras en el vano y en el extremo sur. La altura se estima por perspectiva.
+
+### Vuelos sobre las cuatro defensas de Rande
+
+[![El puente del lado de Redondela y las dos defensas en julio de 2023](revisiones/rande-cimentacion/vuelos/redondela.jpg)](revisiones/rande-cimentacion/fuentes.md)
+
+PNOA Máxima Actualidad, © Instituto Geográfico Nacional y Xunta de Galicia. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [SCNE](https://www.scne.es/). [Ficha de procedencia](revisiones/rande-cimentacion/fuentes.md) de las seis imágenes conservadas, con el vuelo americano de 1956–57 del IGN y los vuelos PNOA 2014 y 2017 cedidos por © Instituto de Estudos do Territorio, Xunta de Galicia. Se contrastó la huella del puente con los vuelos. Las imágenes se guardan en la documentación y no se descargan al jugar.
