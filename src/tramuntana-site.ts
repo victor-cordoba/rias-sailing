@@ -1,0 +1,26 @@
+import type {Row} from './poniente-site.ts'
+
+// North coast of Ibiza, from the Cap des Mossons to Cala Sant Vicent: places
+// read on the aerial photograph of 2023 of the Institut Cartogràfic i Geogràfic
+// de les Illes Balears (CC BY 4.0). The boathouses of s’Illot des Renclí are
+// plans of OpenStreetMap (ODbL). Metres of the map of Ibiza.
+const east=Math.PI/2
+export const boathouses:readonly Row[]=[
+  {name:'Es Portitxol',sheds:[
+    [-1071,-17207,2.46,7.4,7.5],[-1063.3,-17191.7,2.44,5.8,9],[-1058.8,-17187.9,2.44,5.8,9],[-1054.3,-17184,2.44,5.8,9],
+    [-956.9,-17188.6,-2.17,6.5,8],[-960.6,-17183,-2.17,6.5,8],[-952.1,-17197.7,-1.35,6.4,5.5],[-949.6,-17205.4,-1.25,7.6,4.4],
+    [-936.7,-17233.1,-east,5.4,7],[-936.3,-17239.7,-east,7.2,7.5],[-936.3,-17247,-east,6,7],[-936,-17253.7,-east,6,7]]},
+  {name:'Cala des Moltons',sheds:[[2385.6,-17916.5,2.03,4.3,5.5],[2386.6,-17911.5,2.03,4.5,5.5],[2405.6,-17905.6,2.9,5,5.5]]},
+  {name:'S’Illot des Renclí',sheds:[0,1,2,3,4,5].map(i=>[8050.5+2*i,-20064.6-3.2*i,-2.13,3.7,6] as const)},
+  {name:'Cala Xuclar',sheds:[[8551.6,-20323,east,3.8,4.5],[8551.6,-20319,east,3.8,4.5]]},
+  {name:'Racó de sa Talaia',sheds:[
+    [12359.6,-19670.4,1.6,4.3,8.5],[12359.4,-19665.9,1.6,4.3,8.5],[12356,-19660,1.45,4.2,9],[12355.4,-19655.6,1.45,4.2,9],
+    [12357.7,-19649.8,2.1,4.3,8],[12359.9,-19646,2.1,4.3,8]]}
+]
+/** The hotel of Cala d’en Serra, left in bare concrete since the seventies:
+ *  middle, size along x and z, and storeys. */
+export const serra:readonly {x:number,z:number,w:number,d:number,floors:number}[]=[
+  {x:10941.5,z:-20856,w:35,d:12,floors:3},{x:10932.5,z:-20830.5,w:12.5,d:29,floors:3},{x:10894.5,z:-20815,w:11,d:20,floors:2},
+  {x:10915,z:-20799.5,w:30,d:9,floors:2},{x:10949,z:-20799,w:34,d:26,floors:1},{x:10896.5,z:-20772,w:11,d:33,floors:2}]
+/** The old lighthouse of Punta Grossa, in ruins: four walls without a roof. */
+export const grossa={x:17248,z:-17742,turn:-.16,side:15.5,height:4.6}
