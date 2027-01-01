@@ -4,9 +4,10 @@ import {clefts,limestone} from './far-fine.ts'
 import {packed,PhotoLoader,sheetOf,show as paint,takes} from './photo-pack.ts'
 import {stamped} from './assets.ts'
 import {geodata,world} from './world.ts'
+import type {FinePlace} from './far-fine.ts'
 import {rim,type Strip} from './poniente-land.ts'
 
-// Draws the strip of the west. A piece further than three kilometres is a
+// Draws the strips of coast. A piece further than three kilometres is a
 // single mesh with one sample in eight, under the general photograph. On
 // approach it opens in squares of 256 m with its own; left behind, it gives
 // back its squares and lends its texture to the next, so that a passage along
@@ -14,11 +15,17 @@ import {rim,type Strip} from './poniente-land.ts'
 const side=128,near=3000
 /** Blocks of grey limestone under Santa Agnès and from es Savinar to
  *  Llentrisca; between them, and at Es Cubells, flat beds of ochre marès. */
-export function rockOf({x0,z0}:{x0:number,z0:number}){
+type Rock=Pick<FinePlace,'pale'|'warm'|'sand'|'wood'>
+function west({x0,z0}:{x0:number,z0:number}):Rock{
   if(z0< -11400)return {pale:[.43,.355,.27],warm:[.40,.255,.155]} as const
   if(z0>3800&&x0< -12500)return {pale:[.425,.345,.255],warm:[.395,.25,.145]} as const
   return {pale:[.445,.34,.23],warm:[.415,.24,.13],sand:true,wood:true} as const
 }
+/** Rock of each strip, by the name of its file. */
+const rocks:Record<string,(piece:{x0:number,z0:number})=>Rock>={
+  poniente:west
+}
+export const rockOf=(g:{name:string,x0:number,z0:number})=>(rocks[g.name.split('-')[0]]??west)(g)
 type Print={map:T.Texture,free:boolean}
 
 export function stripView(scene:T.Scene,pieces:readonly Strip[],sky:T.Color,general:T.Material){
@@ -30,7 +37,7 @@ export function stripView(scene:T.Scene,pieces:readonly Strip[],sky:T.Color,gene
     for(let b=rim;b<rows-1-rim;b+=side)for(let a=rim;a<width-1-rim;a+=side)
       if(drawn(a+side/2,b+side/2))squares.push({a,b,w:side+1,h:side+1,x:x0+step*(a+side/2),z:z0+step*(b+side/2),shown:0,meshes:new Map()})
     const whole=new T.Mesh(cliffGeometry(g,{a:rim,b:rim,w:width-2*rim,h:rows-2*rim},8,undefined,{drawn,uv:atlas}),general)
-    whole.name='Costa de poniente · '+g.name+' · 16 m'
+    whole.name='Costa · '+g.name+' · 16 m'
     whole.receiveShadow=true
     scene.add(whole)
     let material:T.Material&{map:T.Texture|null}|undefined,image:HTMLImageElement|undefined,print:Print|undefined,asked=false,close=false
@@ -77,7 +84,7 @@ export function stripView(scene:T.Scene,pieces:readonly Strip[],sky:T.Color,gene
         const d=open?detail(Math.max(0,Math.hypot(s.x-x,s.z-z)-side)):0
         if(d!==s.shown&&d&&!s.meshes.has(d)){
           const mesh=new T.Mesh(cliffGeometry(g,s,d,crack??=clefts(g)),material)
-          mesh.name='Costa de poniente · '+g.name+' · '+step*d+' m'
+          mesh.name='Costa · '+g.name+' · '+step*d+' m'
           mesh.receiveShadow=true
           scene.add(mesh)
           s.meshes.set(d,mesh)
