@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## 0.49.0 · Hasta Tarragona, y a navegar antes
+
+- **El Garraf**, un mapa nuevo con trece salidas: Castelldefels, las 33 casetas de madera de Garraf, la cementera de Vallcarca, Sitges con su iglesia sobre el mar y Vilanova. [Entra directo](https://sailing.victorcordoba.com/?mapa=garraf).
+- **La Costa Daurada**, otras trece, de Cunit a Tarragona: Calafell, Torredembarra, el castillo de Tamarit y la Tarragona romana, con su anfiteatro junto al agua. [Entra directo](https://sailing.victorcordoba.com/?mapa=daurada).
+- **Unas 15.000 casas sobre su planta real**, 78 playas con gente y el tren junto al mar.
+- **Se elige entre 177 salidas** en los nueve mapas.
+- **El juego abre antes en el móvil.** Con una conexión de 10 Mbps simulada, la pantalla de inicio de Vigo pasa de 11,4 a 8,2 segundos, y la de Ibiza, de 33,9 a 22,8. Los dos mapas nuevos tardan unos 8,4.
+- **Los créditos del relieve** nombran ya al Institut Cartogràfic i Geològic de Catalunya en los mapas que usan sus datos.
+- Los alzados de los monumentos, las ventanas, casi todos los colores y el reparto de la gente son inventados. Falta probarlo en un teléfono real.
+
 ## 0.48.0 · A Voadora desde el volante
 
 - **A Voadora se lleva desde el centro.** El volante queda en medio de la pantalla y, en la cámara **Patrón**, giras el de la propia consola. Si el dedo pasa por encima del buje, el giro se mantiene.

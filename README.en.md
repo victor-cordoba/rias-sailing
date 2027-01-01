@@ -15,7 +15,7 @@
 <p align="center">Touch screen, mouse or keyboard. Nothing to install. The game itself is in Spanish.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.48.0 · 4 boats · 151 starting points · 8 guided trips"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.49.0 · 4 boats · 177 starting points · 8 guided trips"></a>
 </p>
 
 <p align="center">
@@ -172,9 +172,9 @@ There are people on 538 beaches in the Rías, and new harbours in Moaña, O Con,
 
 [![A J/80 sails towards Es Vedrà at sunset](docs/localizaciones/img/eivissa/portada.jpg)](https://sailing.victorcordoba.com/?mapa=eivissa)
 
-Six Mediterranean maps, each with its own terrain, lighthouses and chart. Pick one in **Ajustes → Salida → Mapa** (Settings → Start → Map). Races, guided trips, the sailing school and live weather stay in the Rías Baixas.
+Eight Mediterranean maps, each with its own terrain, lighthouses and chart. Pick one in **Ajustes → Salida → Mapa** (Settings → Start → Map). Races, guided trips, the sailing school and live weather stay in the Rías Baixas.
 
-The **Cap de Creus** map now runs from Cerbère, across the French border, to L'Estartit and the Medes islands, with Portbou and its railway station, Colera, Empúries and L'Escala. The **Costa Brava** carries on from there in two maps: one down to Palamós, with the coves of Begur, Llafranc and Calella, and another to Blanes, with Sant Feliu, Tossa and Lloret. Next come the **Maresme**, with its train along the beach, and **Barcelona**, from Vilassar to the Port Vell. The **Ibiza** map has detailed terrain all the way round the island: coves, boathouses, jetties and beach restaurants. There are people sunbathing and swimming on the beaches.
+The **Cap de Creus** map now runs from Cerbère, across the French border, to L'Estartit and the Medes islands, with Portbou and its railway station, Colera, Empúries and L'Escala. The **Costa Brava** carries on from there in two maps: one down to Palamós, with the coves of Begur, Llafranc and Calella, and another to Blanes, with Sant Feliu, Tossa and Lloret. Next come the **Maresme**, with its train along the beach, and **Barcelona**, from Vilassar to the Port Vell. Then the **Garraf**, with Sitges and the wooden huts on the beach, and the **Costa Daurada**, down to the amphitheatre in Tarragona. The **Ibiza** map has detailed terrain all the way round the island: coves, boathouses, jetties and beach restaurants. There are people sunbathing and swimming on the beaches.
 
 | [![A J/80 off Cadaqués at dawn](docs/localizaciones/img/creus/portada.jpg)](https://sailing.victorcordoba.com/?mapa=creus) | [![Sailing under the rocks of Cap de Creus](docs/localizaciones/img/creus/cabo.jpg)](docs/localizaciones/cap-de-creus.md) |
 | :---: | :---: |
@@ -191,6 +191,8 @@ The **Cap de Creus** map now runs from Cerbère, across the French border, to L'
 | **[Costa Brava Sur](https://sailing.victorcordoba.com/?mapa=bravasur)**, off Tossa | **Blanes**, where the Costa Brava ends |
 | [![The Hotel Vela in Barcelona from the water](docs/localizaciones/img/litoral/vela-juego.jpg)](https://sailing.victorcordoba.com/?mapa=barcelona) | [![The Maresme train next to the beach](docs/localizaciones/img/litoral/tren.jpg)](https://sailing.victorcordoba.com/?mapa=maresme) |
 | **[Barcelona](https://sailing.victorcordoba.com/?mapa=barcelona)**, off the Hotel Vela | **[The Maresme](https://sailing.victorcordoba.com/?mapa=maresme)** and its train |
+| [![Sitges and its church above the sea](docs/localizaciones/img/garraf-tarragona/agua-sitges.jpg)](https://sailing.victorcordoba.com/?mapa=garraf) | [![The amphitheatre in Tarragona from the water](docs/localizaciones/img/garraf-tarragona/agua-amfi.jpg)](https://sailing.victorcordoba.com/?mapa=daurada) |
+| **[Garraf](https://sailing.victorcordoba.com/?mapa=garraf)**, off Sitges | **[Costa Daurada](https://sailing.victorcordoba.com/?mapa=daurada)**, off Tarragona |
 
 <p align="center"><a href="docs/localizaciones/README.md"><strong>Locations: every place, next to its real photo (in Spanish)</strong></a></p>
 
@@ -268,7 +270,7 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, Captain
 ## Everything on board
 
 - **Four boats** with their own physics: J/80, Oceanis 34.1, ILCA 7 and a Cat 16 with trapeze.
-- **[Seven maps and 151 starting points](docs/revisiones/rande-integracion/mapas/siete/)**. There are 48 in the Rías Baixas, from San Simón and Baiona to Muros, 23 around Cap de Creus, from Cerbère to the Medes islands, 24 on the Costa Brava, down to Blanes, 23 in the Maresme and Barcelona, and 33 in Ibiza and Formentera. Plus **8 guided trips** around the Ría de Vigo.
+- **[Nine maps and 177 starting points](docs/localizaciones/README.md#en-nueve-mapas)**. There are 48 in the Rías Baixas, from San Simón and Baiona to Muros, 23 around Cap de Creus, from Cerbère to the Medes islands, 24 on the Costa Brava, down to Blanes, 23 in the Maresme and Barcelona, 26 from the Garraf to Tarragona, and 33 in Ibiza and Formentera. Plus **8 guided trips** around the Ría de Vigo.
 - **Racing** with four J/80s: right-of-way rules, penalties, spinnakers on all four boats, replay and a ghost boat.
 - **Sailing school**: a three-lesson guided course, reach the buoy, tacking, tacking from the deck, docking under power, man overboard and capsizing.
 - **PER licence training**: the whole of unit 1 with 91 terms and a test, six right-of-way lessons, day shapes and sound signals, and ten chart lessons, with compass error, dead reckoning, leading lines and tides.

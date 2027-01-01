@@ -307,6 +307,26 @@ En [Salgueirón](revisiones/cangas-salgueiron/talud/) la marea moja la piedra ba
 
 **Una cámara dentro de la arena.** Al poner gente en la playa de Samil aparecieron dos toallas volando sobre el Lagares. El objetivo estaba diez centímetros por debajo del suelo y encuadraba el agua a través de la orilla. En la [ortofoto de 2023 y las dos tomas](pruebas/0.47.0/lagares.md) se ve por qué trasladamos a Gabi al cauce. Ahora la cámara comprueba el relieve antes de disparar.
 
+### 0.49.0 · Hasta Tarragona, y a navegar antes
+
+Víctor pidió seguir Cataluña hacia el sur. También ofrecimos acortar la espera en el móvil, y dijo que adelante con todo.
+
+- **[El Garraf y la Costa Daurada](localizaciones/garraf-tarragona.md), en dos mapas.** Unas 15.000 casas salen de su planta real. Lo que se reconoce desde el mar se dibujó aparte: la iglesia de Sitges, las 33 casetas de Garraf, Tamarit y el anfiteatro.
+- **Menos descarga antes de jugar.** El programa de los mapas de fuera va en un archivo aparte, y quien navega en Galicia ya no lo baja. El relieve lleva las mismas cotas en menos bytes.
+- **Pedir todo a la vez salía peor.** El relieve y el programa se repartían la conexión, y el programa llegaba el último. Ahora el relieve se pide en cuanto llega el programa.
+
+| Hasta la pantalla de inicio | Antes | Ahora |
+| --- | :---: | :---: |
+| Vigo | 11,4 s | 8,2 s |
+| Cap de Creus | 11,5 s | 10,5 s |
+| Ibiza | 33,9 s | 22,8 s |
+
+*Con 10 Mbps simulados y dibujo por software, no en un teléfono real.*
+
+| ![Las casetas de Garraf en el juego](localizaciones/img/garraf-tarragona/agua-casetes.jpg) | ![El castillo de Tamarit en el juego](localizaciones/img/garraf-tarragona/agua-tamarit.jpg) |
+| :---: | :---: |
+| Las casetas de Garraf | El castillo de Tamarit |
+
 [![1.361 commits, 33 pull requests, 64 versiones, 1.352 pruebas automáticas, 81.464 líneas de TypeScript y 151 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
 
 *Cifras de la 0.48.0 hasta [723598c5](https://github.com/victor-cordoba/rias-sailing/commit/723598c5). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
@@ -371,7 +391,7 @@ La misma vista en tres capas. A la izquierda, los triángulos: el mar es una rej
 
 El proceso completo está en [Geodatos](../GEODATA.md).
 
-### De una ría a siete mapas
+### De una ría a nueve mapas
 
 ![Cadaqués al amanecer, con un J/80 delante](localizaciones/img/creus/portada.jpg)
 
