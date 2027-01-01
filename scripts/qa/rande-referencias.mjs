@@ -57,6 +57,8 @@ try{
   const backend=await page.evaluate(async quality=>{
     const [{makeScene},S,{presets},{bodyPending},{minutesOf},{groundAt}]=await Promise.all([
       import('/src/scene.ts'),import('/src/sim.ts'),import('/src/sky-studies.ts'),import('/src/crew-body.ts'),import('/src/carta.ts'),import('/src/seabed.ts')])
+    performance.setResourceTimingBufferSize(6000)
+    const {sheets,awayFromTile}=await import('/src/sheets.ts')
     const env=await makeScene()
     env.quality(quality)
     let frame,shot,face,s,w,onboard,bow,previous,instant,cam
@@ -101,6 +103,14 @@ try{
       env.helmView(onboard,()=>{})
       env.orient(f.giro??0,f.inclinacion??0)
       instant=presets[luz].utc
+    }
+    // networkidle may still refer to the previous view. Match the actual
+    // CAS1 files due around this boat, including a cold start on WebGPU.
+    window.housingReady=()=>{
+      const loaded=new Set(performance.getEntriesByType('resource')
+        .filter(r=>r.name.includes('/casas-')).map(r=>new URL(r.name).pathname.split('/').pop()))
+      return sheets.flatMap(sheet=>sheet.homes).every(key=>
+        awayFromTile(s.x,s.z,key)>=5600||loaded.has('casas-'+key+'.bin'))
     }
     function census(){
       let cells=0,visible=0,triangles=0
@@ -153,10 +163,11 @@ try{
       const meta=await page.evaluate(()=>window.capture(false))
       await page.waitForLoadState('networkidle')
       if(i===1&&+ASENTAR){
+        await page.waitForFunction(()=>window.housingReady())
         warmup=await page.evaluate(n=>window.settle(n),+ASENTAR)
         await page.waitForLoadState('networkidle')
       }
-      if(i+1>=+PINTADAS&&!meta.waiting&&(COTO!=='1'||meta.finish==='MeshStandardNodeMaterial'))break
+      if(i+1>=Math.max(+ASENTAR?2:1,+PINTADAS)&&!meta.waiting&&(COTO!=='1'||meta.finish==='MeshStandardNodeMaterial'))break
     }
     const {image,...info}=await page.evaluate(()=>window.capture(true))
     assert.ok(!info.waiting,'Falta la malla del navegante en '+name)
