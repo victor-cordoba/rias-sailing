@@ -15,7 +15,7 @@
 <p align="center">Touch screen, mouse or keyboard. Nothing to install. The game itself is in Spanish.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.38.0 · 4 boats · 75 starting points · 8 guided trips"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.39.0 · 4 boats · 80 starting points · 8 guided trips"></a>
 </p>
 
 <p align="center">
@@ -200,7 +200,7 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, Captain
 ## Everything on board
 
 - **Four boats** with their own physics: J/80, Oceanis 34.1, ILCA 7 and a Cat 16 with trapeze.
-- **Three maps and 75 starting points**: 43 in the Rías Baixas, from San Simón and Baiona to Corrubedo, 12 around Cap de Creus and 20 in Ibiza and Formentera. Plus **8 guided trips** around the Ría de Vigo.
+- **Three maps and 80 starting points**: 43 in the Rías Baixas, from San Simón and Baiona to Corrubedo, 12 around Cap de Creus and 20 in Ibiza and Formentera. Plus **8 guided trips** around the Ría de Vigo.
 - **Racing** with four J/80s: right-of-way rules, penalties, replay and a ghost boat.
 - **Sailing school**: a three-lesson guided course, reach the buoy, tacking, tacking from the deck, docking under power, man overboard and capsizing.
 - **PER licence training**: parts of the boat, right of way between sailing boats and seven chart lessons, with compass error.

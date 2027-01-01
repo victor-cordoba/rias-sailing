@@ -15,7 +15,7 @@
 <p align="center">Con pantalla táctil, ratón o teclado. Sin instalar nada.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.38.0 del repositorio · 4 veleros · 75 salidas · 8 paseos"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.39.0 del repositorio · 4 veleros · 80 salidas · 8 paseos"></a>
 </p>
 
 <p align="center">
@@ -196,7 +196,7 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, el Capi
 ## Todo lo que trae
 
 - **Cuatro veleros** con su física: J/80, Oceanis 34.1, ILCA 7 y Cat 16 con trapecio.
-- **Tres mapas y 75 salidas**: 43 en las Rías Baixas, de San Simón y Baiona a Corrubedo, 12 en el Cap de Creus y 20 en Ibiza y Formentera. Y **8 paseos con piloto** por la ría de Vigo.
+- **Tres mapas y 80 salidas**: 43 en las Rías Baixas, de San Simón y Baiona a Corrubedo, 12 en el Cap de Creus y 20 en Ibiza y Formentera. Y **8 paseos con piloto** por la ría de Vigo.
 - **Regata** de cuatro J/80 con reglas de paso, penalizaciones, repetición y fantasma.
 - **Escuela**: curso de tres lecciones guiadas, a la boya, virada, virar desde cubierta, atracar a motor, persona al agua y vuelco.
 - **Entrenamiento PER**: partes del barco, preferencias de paso entre veleros y siete lecciones de carta de navegación, con la corrección total.
