@@ -603,6 +603,7 @@ Las teselas `1-n1` y `1-n2` alargan el mapa 8,2 km al norte, hasta pasar Cerbèr
 - **Al otro lado**, [IGN de Francia](https://geoservices.ign.fr/): foto BD ORTHO, relieve RGE ALTI y alturas de LiDAR HD, [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) (Etalab). Consultados por WMS el 1-1-2027, recortados y remuestreados.
 - **Costa, casas y muelles**: OpenStreetMap, ODbL.
 - **Edificios propios**, en [creus-frontera-site.ts](src/creus-frontera-site.ts): plantas y alturas medidas en la foto aérea y el LiDAR; alzados, mirando fotografías de Wikimedia Commons que no se usan en el juego. Ventanas, nervios y molduras son supuestos, igual que la altura del faro de Cap Cerbère (unos 10 m) y el muro roto de la torre de Querroig.
+- **Casas que OpenStreetMap no tiene**, 84 entre Grifeu y Llançà y una en `1-n1`: planta y altura estimada de Microsoft GlobalMLBuildingFootprints, CDLA Permissive 2.0, con [faltan.py](scripts/mapas/faltan.py), que va el último.
 
 Lo hace [creus_frontera.py](scripts/mapas/creus_frontera.py); su cabecera da el orden y las consultas. Cose las filas nuevas a los archivos que ya había: no rehace el sur.
 
