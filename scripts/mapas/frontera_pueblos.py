@@ -27,6 +27,8 @@ m, d = MAPAS['creus'], pathlib.Path(sys.argv[1])
 LISTAS = (*TESELAS, '1-0')
 # Alero más alto de un pueblo cuyos pinos tapan los tejados, en metros.
 TOPES = {}
+# Lo más alto que se lee en el LiDAR y que se levanta: en las ciudades hay torres.
+TECHO = (45, 30)
 # Pueblos donde OpenStreetMap dibuja manzanas enteras: se cortan en casas.
 MANZANAS = ()
 # x0, z0, x1, z1 de cada pueblo. Las mismas cajas están en src/creus-pueblos-site.ts.
@@ -75,7 +77,7 @@ def baja(k):
         j, i = np.clip((n1 - N).astype(int), 0, n1 - n0 - 1), np.clip((E - e0).astype(int), 0, e1 - e0 - 1)
         s, t = (mosaico(v, e0, n0, e1, n1, d / f'icgc-pueblo-{k}-{v}.npy')[j, i] for v in ('suelo', 'todo'))
         h = np.nan_to_num(t - s); c = descarga.foto(m, x0, z0, a, b, 2 * a, 2 * b)
-    h = np.where((h < 0) | (h > 45), 0, h).astype('f4'); c = np.asarray(c); np.savez_compressed(f, h=h, c=c); return h, c
+    h = np.where((h < 0) | (h > TECHO[0]), 0, h).astype('f4'); c = np.asarray(c); np.savez_compressed(f, h=h, c=c); return h, c
 
 def dentro(p, x0, z0, s, forma):
     im = Image.new('1', (forma[1], forma[0])); ImageDraw.Draw(im).polygon([((x - x0) * s, (z - z0) * s) for x, z in p.exterior.coords], fill=1)
@@ -106,7 +108,7 @@ def pueblo(k, osm):
         luz = f @ np.array([.3, .6, .1]); g = f[(luz >= np.percentile(luz, 35)) & (luz <= np.percentile(luz, 90))]; f = g if len(g) else f
         color = np.median(f, 0); r = np.array(p.minimum_rotated_rectangle.exterior.coords); u, v = r[1] - r[0], r[2] - r[1]
         visto = VISTAS[k].get(n); paleta = PINTURA[k]; pared = visto or paleta[int(dado(c.x, c.y) * len(paleta))]
-        casas.append(dict(p=p, techo=tierra(k, c.x, c.y) + min(30, max(2.8, sube)), teja=color[0] - color[2] > 30, color=color, pared=pared, lados=(u, v) if np.hypot(*u) > np.hypot(*v) else (v, u)))
+        casas.append(dict(p=p, techo=tierra(k, c.x, c.y) + min(TECHO[1], max(2.8, sube)), teja=color[0] - color[2] > 30, color=color, pared=pared, lados=(u, v) if np.hypot(*u) > np.hypot(*v) else (v, u)))
     # Las que OpenStreetMap no dibuja siguen con la planta de las casas generales (faltan.py).
     for t in LISTAS:
         b = (m.salida / f'casas-{t}.bin').read_bytes(); tx, tz = m.esquina(t)

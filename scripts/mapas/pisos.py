@@ -12,7 +12,7 @@ from comun import MAPAS, TESELA
 
 m, d = MAPAS[sys.argv[1]], pathlib.Path(sys.argv[2])
 # Cadaqués; Dalt Vila y La Marina.
-PROPIO = {'creus': (-1150, -1700, 1100, 700), 'eivissa': (1976, 1120, 2744, 1732), 'brava': (0, 0, 0, 0), 'bravasur': (0, 0, 0, 0)}[m.nombre]
+PROPIO = {'creus': (-1150, -1700, 1100, 700), 'eivissa': (1976, 1120, 2744, 1732), }.get(m.nombre, (0, 0, 0, 0))
 otras = {}
 if os.environ.get('EDIFICIOS'):
     for h, p in json.load(gzip.open(os.environ['EDIFICIOS']))['edificios']:

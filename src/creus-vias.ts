@@ -124,9 +124,25 @@ function wagons(){
 }
 const liveries=[[0x5a3529,0x6b4030,0x4c4f4e,0x3a5548],[0x4a3429,0x2f4a63,0x3c3f3e,0x5b3a2b],[0x8b8f90,0x6f7474,0x7f7468],[0x3b5a73,0x6e3b30,0x43594d,0x837a68,0x9b9a93]]
 
-export function creusVias(scene:T.Scene,height:Height){
+/** Stopped suburban train of five cars: white with a red band and dark glass. */
+function commuter(){
+  const white=new T.MeshStandardMaterial({color:0xe9e8e3,roughness:.45,metalness:.1}),red=new T.MeshStandardMaterial({color:0xd2452b,roughness:.5}),glass=new T.MeshStandardMaterial({color:0x1d2429,roughness:.25}),grey=new T.MeshStandardMaterial({color:0x55595a,roughness:.8})
+  const section=(w:number,low:number,top:number)=>{const s=new T.Shape();s.moveTo(-w,low);s.lineTo(w,low);s.lineTo(w,top-.7);s.quadraticCurveTo(w*.96,top-.1,w*.5,top);s.lineTo(-w*.5,top);s.quadraticCurveTo(-w*.96,top-.1,-w,top-.7);s.closePath();return s}
+  const pull=(s:T.Shape,l:number)=>new T.ExtrudeGeometry(s,{depth:l,bevelEnabled:false,curveSegments:3}).translate(0,0,-l/2),k=kit()
+  k.add(pull(section(1.45,.95,3.95),18.9),white);k.add(new T.BoxGeometry(2.94,.34,18.92),red,0,1.35,0);k.add(new T.BoxGeometry(2.94,.95,17.6),glass,0,2.5,0)
+  for(const v of [-5.2,0,5.2])k.add(new T.BoxGeometry(2.96,2.1,1.5),red,0,2.1,v)
+  for(const v of [-5.2,0,5.2])k.add(new T.BoxGeometry(2.97,1,1.1),glass,0,2.5,v)
+  for(const v of [-7.4,7.4])k.add(new T.BoxGeometry(2.3,.75,3),grey,0,.55,v)
+  k.add(new T.BoxGeometry(1.7,.35,9),grey,0,4.05,0);k.add(new T.BoxGeometry(2.1,2.3,19.5),grey,0,2.2,0);k.add(new T.BoxGeometry(2.2,1,18.96),glass,0,2.85,0)
+  return k.done('').children as T.Mesh[]
+}
+/** What another coast asks of the same railway: when to lay it, and the
+ *  stations, x and z, where a suburban train waits. */
+export type Line={near:(x:number,z:number)=>boolean,trains:readonly (readonly [number,number])[]}
+
+export function creusVias(scene:T.Scene,height:Height,own?:Line){
   const root=new T.Group(),sites:{mesh:T.Object3D,x:number,z:number,reach:number}[]=[]
-  root.name='Vías de la frontera'
+  root.name=own?'Vía del tren':'Vías de la frontera'
   scene.add(root)
   let asked=false
   async function load(){
@@ -172,7 +188,7 @@ export function creusVias(scene:T.Scene,height:Height){
     for(const t of tracks){
       const s=t.at[0]
       // The platform side of Portbou stays free, as in the photographs.
-      if(!t.yard||t.length<110||rnd(s.x,s.z)<.42||s.z>-16000&&t.at[t.at.length>>1].x>-10480)continue
+      if(own||!t.yard||t.length<110||rnd(s.x,s.z)<.42||s.z>-16000&&t.at[t.at.length>>1].x>-10480)continue
       const from=18+rnd(s.z,s.x)*.25*t.length,to=t.length-20,kind=Math.floor(rnd(s.x+3,s.z)*4),tone=rnd(s.x,s.z+9)
       for(let run=from;run+14<to;run+=14.6){
         const a=along(t,run),b=along(t,run+9),k=rnd(run,s.x)<.12?3-kind:kind
@@ -190,11 +206,28 @@ export function creusVias(scene:T.Scene,height:Height){
       mesh.computeBoundingSphere();mesh.name='Vagones';mesh.receiveShadow=true
       const {center}=mesh.boundingSphere!;root.add(mesh);sites.push({mesh,x:center.x,z:center.z,reach:plain?480:4200})
     }
-    for(const s of patio.build(height)){root.add(s.mesh);sites.push(s)}
+    if(own){
+      const cars=commuter()
+      for(const [x,z] of own.trains){
+        let best:{t:Track,run:number,d:number}|undefined
+        for(const t of tracks)if(t.length>140)for(const s of t.at){const d=Math.hypot(s.x-x,s.z-z);if(d<90&&(!best||d<best.d))best={t,run:s.run,d}}
+        if(!best)continue
+        const from=Math.max(2,Math.min(best.t.length-100,best.run-49))
+        for(const part of cars){
+          const mesh=new T.InstancedMesh(part.geometry,part.material,5)
+          for(let i=0;i<5;i++){
+            const a=along(best.t,from+i*19.5+2),b=along(best.t,from+i*19.5+17.5)
+            pose.position.set((a.x+b.x)/2,(a.y+b.y)/2+.1,(a.z+b.z)/2);pose.rotation.set(0,Math.atan2(b.x-a.x,b.z-a.z),0);pose.scale.set(1,1,1);pose.updateMatrix();mesh.setMatrixAt(i,pose.matrix)
+          }
+          mesh.computeBoundingSphere();mesh.name='Tren de cercanías';mesh.castShadow=mesh.receiveShadow=true
+          const {center}=mesh.boundingSphere!;root.add(mesh);sites.push({mesh,x:center.x,z:center.z,reach:5000})
+        }
+      }
+    }else for(const s of patio.build(height)){root.add(s.mesh);sites.push(s)}
     for(const s of sites)s.mesh.visible=false
   }
-  return {pads:patioPads,update(x:number,z:number,magnified:boolean){
-    if(!asked&&Math.hypot(x+10400,Math.max(0,z+10600,-17600-z))<6500)void load()
+  return {pads:own?[]:patioPads,update(x:number,z:number,magnified:boolean){
+    if(!asked&&(own?own.near(x,z):Math.hypot(x+10400,Math.max(0,z+10600,-17600-z))<6500))void load()
     for(const s of sites)s.mesh.visible=Math.hypot(s.x-x,s.z-z)<s.reach*(magnified?2:1)
   }}
 }
