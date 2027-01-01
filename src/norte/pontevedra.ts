@@ -1,10 +1,13 @@
 import type {Zone} from './zone.ts'
 import {at,flashes} from './at.ts'
+import {buildCombarro,combarroPads} from './pontevedra-combarro.ts'
+import {buildMarin,marinPads} from './pontevedra-marin.ts'
+import {buildTambo,tamboPads} from './pontevedra-tambo.ts'
 
 export const pontevedra:Zone={
   name:'Pontevedra, Marín y Combarro',...at(42.412,-8.705),reach:6000,
   starts:[
-    {name:'Combarro',note:'Los hórreos al borde del agua',...at(42.4245,-8.7075),look:20},
+    {name:'Combarro',note:'Los hórreos al borde del agua',...at(42.43133,-8.70188),look:286},
     {name:'Marín · Illa de Tambo',note:'Entre la isla y el puerto',...at(42.401,-8.715),look:70}
   ],
   beacons:[
@@ -18,5 +21,11 @@ export const pontevedra:Zone={
     {name:'Illa de Tambo',...at(42.4112,-8.7093),y:70},
     {name:'Marín',...at(42.393,-8.702),y:15}
   ],
-  patches:[],pads:[]
+  patches:['combarro.bin','marin-oeste.bin','marin-este.bin','tambo.bin','mogor-portocelo.bin','chancelas.bin'],
+  pads:[...combarroPads,...marinPads,...tamboPads],
+  works(area,height){
+    buildCombarro(area,height)
+    buildMarin(area,height)
+    buildTambo(area,height)
+  }
 }
