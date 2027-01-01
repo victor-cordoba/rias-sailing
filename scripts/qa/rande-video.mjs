@@ -5,6 +5,7 @@ import {appendFile,mkdir,writeFile} from 'node:fs/promises'
 import {join,resolve} from 'node:path'
 import {chromium} from 'playwright-core'
 import {localServer} from './rande-video-server.mjs'
+import {prepareSkipperCheck} from './rande-tripulante.mjs'
 
 const [folder,plan='paso']=process.argv.slice(2),wheel=plan==='rueda'
 assert.ok(folder&&(wheel||plan==='paso'),'Indica una carpeta nueva y el plano, paso o rueda')
@@ -45,10 +46,11 @@ try{
   page.on('console',m=>{if(m.type()==='error'||/invalid shader|validation error|objeto sin pintar/i.test(m.text()))errors.push(m.text())})
   await page.route('**/toma',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><body></body>'}))
   await page.goto(server.url+'toma')
+  await page.evaluate(prepareSkipperCheck)
   const backend=await page.evaluate(async o=>{
-    const [{makeScene},S,{randeStart,passageWind,beyondRande,randeGaze},{bodyFor,bodyPending},
+    const [{makeScene},S,{randeStart,passageWind,beyondRande,randeGaze},
       {impactHistory,resolveContact},{resolveRig},{rimHand}]=await Promise.all([
-      import('/src/scene.ts'),import('/src/sim.ts'),import('/src/bajo-rande.ts'),import('/src/crew-body.ts'),
+      import('/src/scene.ts'),import('/src/sim.ts'),import('/src/bajo-rande.ts'),
       import('/src/contact-response.ts'),import('/src/rig-contact.ts'),import('/src/steer-hand.ts')])
     const env=await makeScene(),crew='capitan',inputs={...S.defaults(),...passageWind}
     const s=randeStart(env.tide.level),history=impactHistory()
@@ -60,6 +62,8 @@ try{
     else env.orient(o.yaw,o.pitch)
     let frame,tick=0
     env.film(camera=>{frame={fov:camera.fov,rotation:camera.quaternion.toArray()}})
+    const skipper=()=>window.skipperFrame(env.scene,crew,s.boat,true)
+    window.readyCrew=tick=>window.waitForSkipper(env.renderer,()=>window.toma(tick,false),skipper)
     window.carga=()=>{
       const [revision,arrivals,,,,loaded]=env.viewState()
       let homes=0,facades=0
@@ -67,7 +71,7 @@ try{
         homes++
         if(m.visible)facades+=m.geometry.drawRange.count/3
       }
-      return {revision,arrivals,loaded,homes,facades,ready:!!bodyFor(crew)&&!bodyPending(crew)}
+      return {revision,arrivals,loaded,homes,facades,...skipper()}
     }
     window.toma=(target,capture)=>{
       while(tick<target){
@@ -127,6 +131,7 @@ try{
   let population
   for(let pass=0;pass<2;pass++){
     await page.evaluate(t=>window.toma(t,false),ticks[0])
+    if(!pass)console.log('Patrón',await page.evaluate(t=>window.readyCrew(t),ticks[0]))
     let stable=0,previous
     for(let i=0;i<180&&stable<2;i++){
       await page.waitForTimeout(350)

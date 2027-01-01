@@ -8,6 +8,7 @@ import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
 import {localServer} from './rande-video-server.mjs'
 import {rendered} from './rande-imagen.mjs'
+import {prepareSkipperCheck} from './rande-tripulante.mjs'
 
 const {COTO,INMERSION,WEBGPU,CHROME_PATH='/usr/bin/chromium',CALIDAD='2',PINTADAS='4',ASENTAR='148',SIZE}=process.env
 const points=new URL(COTO==='1'?'rande-cargadero-vistas.json':'../../docs/pruebas/bajo-rande/puntos.json',import.meta.url)
@@ -22,10 +23,17 @@ if(INMERSION==='1'){
   if(process.env.LINEA==='1'){
     // Desplazamiento de la lente en milímetros sobre el triángulo de agua
     // que pasa bajo el ojo. Hora, casco y eje de visión no cambian.
-    const mm=(process.env.ALTURAS??'150 60 36 34 24 14 6 1 -1 -6 -14 -24 -34 -36 -60 -150').split(/\s+/).map(Number)
-    assert.ok(mm.length>1&&mm.length<=300&&mm.every(n=>Number.isFinite(n)&&Math.abs(n)<=3000))
     const fps=Number(process.env.TOMA_FPS??0)
-    assert.ok(fps===0||fps>=1&&fps<=120)
+    assert.ok(Number.isInteger(fps)&&fps>=0&&fps<=120)
+    // Slow the lens down at the surface. Keep a single uninterrupted
+    // take so the hull retains its response to earlier waves.
+    const mm=process.env.ALTURAS?process.env.ALTURAS.trim().split(/\s+/).map(Number):
+      fps?Array.from({length:4*fps},(_,i)=>{
+        const dt=2-(i+.5)/fps
+        return +(dt*26+dt**3*75).toFixed(2)
+      }):[150,60,36,34,24,14,6,1,-1,-6,-14,-24,-34,-36,-60,-150]
+    if(process.env.ASCENSO==='1')mm.reverse()
+    assert.ok(mm.length>1&&mm.length<=480&&mm.every(n=>Number.isFinite(n)&&Math.abs(n)<=3000))
     mm.forEach((offset,i)=>{
       shots['agua-'+String(i).padStart(3,'0')]={...under,sobreOla:offset/1000,segundos:27+(fps?i/fps:0)}
     })
@@ -65,10 +73,10 @@ try{
   await page.route('**/puntos?*',r=>r.fulfill({contentType:'text/html',body:
     '<!doctype html><link rel="icon" href="data:,"><style>body{margin:0}</style><title>Puntos de la ría</title><body></body>'}))
   await page.goto(server.url+'puntos?mapa=rias&mirada=libre')
+  await page.evaluate(prepareSkipperCheck)
   const backend=await page.evaluate(async quality=>{
-    const [{makeScene},S,{presets},{bodyPending},{minutesOf},{groundAt}]=await Promise.all([
-      import('/src/scene.ts'),import('/src/sim.ts'),import('/src/sky-studies.ts'),import('/src/crew-body.ts'),import('/src/carta.ts'),import('/src/seabed.ts')])
-    performance.setResourceTimingBufferSize(6000)
+    const [{makeScene},S,{presets},{minutesOf},{groundAt}]=await Promise.all([
+      import('/src/scene.ts'),import('/src/sim.ts'),import('/src/sky-studies.ts'),import('/src/carta.ts'),import('/src/seabed.ts')])
     const {sheets,awayFromTile}=await import('/src/sheets.ts')
     const env=await makeScene()
     env.quality(quality)
@@ -164,16 +172,37 @@ try{
       }finally{env.renderer.render=render}
       return {first,after:census(),updates:count}
     }
+    // Rays through the projected keel column. Report the first interface
+    // within 4.5 m, independently of the underwater shader and fog.
+    function tracePort(){
+      const cx=Math.round(s.x*2)*.5,cz=Math.round(s.z*2)*.5
+      const p=cam.position.clone(),v=p.clone(),samples=[]
+      for(let row=35;row<=75;row++){
+        v.set(-.20,1-row*.02,0).unproject(cam).sub(cam.position).normalize()
+        let under
+        for(let n=1;n<=450;n++){
+          p.copy(cam.position).addScaledVector(v,.01*n)
+          const wet=env.seaGrid.surfaceY(p.x-cx,p.z-cz)>p.y
+          if(under!==undefined&&wet!==under){samples.push([row,n]);break}
+          under=wet
+        }
+      }
+      return samples
+    }
+    const skipper=()=>window.skipperFrame(env.scene,face,s.boat,onboard)
+    window.readyCrew=()=>window.waitForSkipper(env.renderer,()=>window.capture(false),skipper)
     window.capture=save=>{
       env.ferry(s.time,true,1,true,w)
       env.draw(s,0,onboard,false,S.loadRatio(s,w),false,true,!onboard&&!bow,false,undefined,bow,undefined,face,false,w)
       // Read within the render tick. The WebGPU canvas may be cleared after presentation.
       const image=save?env.canvas.toDataURL('image/jpeg',.94):undefined
       if(cam.far!==58000||env.scene.fogNode!==fog||env.scene.getObjectByName('Inmersión')?.visible)throw Error('No se ha recuperado la cámara al salir del agua')
-      return {image,...frame,depthBelowWave:shot.sobreOla===undefined?undefined:env.listener.depthBelowWave,
+      const crew=onboard||bow?skipper():undefined
+      return {image,...frame,interfaces:save&&shot.sobreOla!==undefined?tracePort():undefined,
+        depthBelowWave:shot.sobreOla===undefined?undefined:env.listener.depthBelowWave,
         seabed:save?groundAt(cam.position.x,cam.position.z,env.tide.level):undefined,sim:s.time,utc:instant,boat:s.boat,hull:[s.x,s.z],heading:s.heading,heel:s.heel,
         wind:w.wind,from:w.from,sheet:w.sheet,level:env.tide.level,tiles:env.loaded(),homes:census(),canopy:save?canopy():undefined,stats:env.stats(),
-        waiting:(onboard||bow)&&bodyPending(face),lod:terminal?.getCurrentLevel(),
+        crew,waiting:!!crew&&!crew.ready,lod:terminal?.getCurrentLevel(),
         finish:terminal?.getObjectByName('Cajones')?.material?.type}
     }
     return env.backend
@@ -198,6 +227,7 @@ try{
     for(let i=0;!continued&&i<24;i++){
       const meta=await page.evaluate(()=>window.capture(false))
       await page.waitForLoadState('networkidle')
+      if(i===0&&meta.waiting)console.log('Patrón',await page.evaluate(()=>window.readyCrew()))
       if(i===1&&+ASENTAR){
         await page.waitForFunction(()=>window.housingReady())
         warmup=await page.evaluate(n=>window.settle(n),+ASENTAR)
