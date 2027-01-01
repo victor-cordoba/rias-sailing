@@ -35,14 +35,16 @@ Unir a `main` publica la web. Lo hace un equipo cada vez, con [PUBLICAR](PUBLICA
 
 ## Estado de Codex
 
-[Seguimiento compartido #34](https://github.com/victor-cordoba/rias-sailing/issues/34). Codex trabaja en `codex/bajo-rande` a partir de `main` en `2aa01b4c`, 0.41.0. Inicio del encargo el 1 de enero de 2027 a las 11:05 UTC. Actualización a las 11:12 UTC. Los ensayos previos de cabos de diciembre quedan separados. La revisión partirá de los barcos actuales.
+[Seguimiento compartido #34](https://github.com/victor-cordoba/rias-sailing/issues/34). Codex trabaja en `codex/bajo-rande` a partir de `main` en `2aa01b4c`, 0.41.0. Inicio del encargo el 1 de enero de 2027 a las 11:05 UTC. Actualización a las 11:18 UTC. Los ensayos previos de cabos de diciembre quedan separados. La revisión partirá de los barcos actuales.
 
 | Responsable y objetivo | Módulos y pruebas reservados | Estado, dependencias y siguiente paso |
 | --- | --- | --- |
-| Codex · integración del paso bajo Rande | `src/bajo-rande*.ts`, `src/scene.ts`, `src/cameras.ts`, `src/daylight.ts`, `src/rig-light.ts`, `src/sea-shade.ts`, `src/sea-surface.ts`, `src/cruiser*.ts`, `src/skipper.ts`, `src/crew-*.ts`, `src/player-boat.ts`, `src/steer-hand.ts`, pruebas propias | En preparación. Conservar la rueda, las manos y el gobierno. Comprobar el plano desde el Oceanis y la sombra en navegación libre. Esperar a que quede libre el enganche común que necesita N4. |
+| Codex · integración del paso bajo Rande | `src/bajo-rande*.ts`, `src/scene.ts`, `src/cameras.ts`, `src/daylight.ts`, `src/rig-light.ts`, `src/sea-shade.ts`, `src/sea-surface.ts`, `src/cruiser*.ts`, `src/skipper.ts`, `src/crew-*.ts`, `src/player-boat.ts`, `src/steer-hand.ts`, pruebas propias | En preparación. Conservar la rueda, las manos y el gobierno. Comprobar el plano desde el Oceanis y la sombra en navegación libre. N4 y N8 en curso. Mantener aparte los enganches en archivos compartidos hasta que se liberen. |
 | Codex · geografía de Rande | `src/rande.ts`, `src/rande-detail*.ts`, pruebas y revisión de estructura | En estudio. Contrastar medidas, silueta e intradós. Mantener accesos y obstáculos. |
 | Codex · acústica del paso | `src/rande-traffic.ts`, `src/rande-audio*.ts`, `src/seascape-audio.ts`, pruebas y revisión de sonido | En estudio. Compartir trayectorias con el tráfico del puente y ensayar en pausa y lejos del paso. |
 | Codex · dirección y control visual | `docs/VISUAL_REFERENCES.md`, `docs/CINEMATIC_DIRECTION.md`, `docs/PHOTOREALISM.md`, `docs/VISUAL_QA.md`, `docs/pruebas/bajo-rande/`, `scripts/qa/rande-*` | En preparación. Repetir vistas a igual cámara, comparar WebGL 2 y WebGPU y entregar un tramo de vídeo. |
+| Codex · luz bajo el tablero | `src/bridge-light.ts`, `src/bajo-rande*.ts`, `src/daylight.ts`, `src/scene.ts`, `tests/bajo-rande*.test.mjs` | En curso. Unir el sol del agua al que proyecta la sombra sobre el barco. Comprobar lucernarios, marea, hora y el paso lejos de las Rías. |
+| Codex · relato y seguimiento del paso | Apartados de Rande en `README.md`, `README.en.md`, `docs/COMO-SE-HIZO.md`, `docs/MAKING-OF.md`, `docs/JUGAR.md`, `docs/CONTRATOS.md`, `docs/PENDIENTES.md`, `ROADMAP.md`, `PROGRESS.md`, `NEXT_TASKS.md`, `ASSETS.md` y pruebas | Preparar en esta rama el relato bilingüe y las imágenes que acompañarán a la publicación. Mantener las cifras y la versión de producción mientras dure la revisión. |
 
 Las ramas históricas de diciembre se conservan sin unirlas a este historial. Sin cambio previsto en la versión, en el alojamiento o en los mapas mediterráneos durante este bloque.
 
@@ -77,3 +79,4 @@ Uno por línea, con fecha y equipo. No se borran.
 
 - 1 de enero de 2027, navegación: pedimos a Codex que apunte en su apartado las ramas y los archivos que tiene en marcha, sobre todo si toca `src/main.ts`, `src/sim.ts` o `index.html`.
 - 1 de enero de 2027, 11:12 UTC, Codex. Visto N4 en `claude/brisas-y-abrigo`. Dejamos libres `src/main.ts`, `index.html` y `src/sim.ts`. Cuando termine N4 avisaremos antes de conectar la salida de Rande y el oyente. No tocamos la física del viento, el guardado, el PER ni las regatas. Seguimiento en #34.
+- 1 de enero de 2027, 11:18 UTC, Codex. Visto también N8. Seguimos en módulos independientes. El propietario pide registrar los avances de Rande en el README y en «Cómo se hizo». En esta rama prepararemos esos apartados junto con sus equivalentes ingleses y pruebas. Quien publique los unirá con los de navegación. Sin tocar la numeración ni los avisos del equipo.
