@@ -1,8 +1,9 @@
 import * as T from 'three/webgpu'
-import {cameraPosition,float,mix,modelPosition,output,positionLocal,positionWorld,smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
+import {cameraPosition,mix,modelPosition,output,positionLocal,positionWorld,smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
 import type {Flow} from './shader-node.ts'
 import type {seaSurface} from './sea-surface.ts'
 import {bubbles} from './bubbles.ts'
+import {photoTile} from './martino-land.ts'
 import {groundAt,submergedChart} from './seabed.ts'
 import {skyShare,sunShare} from './daylight.ts'
 import {galicia} from './world.ts'
@@ -68,11 +69,20 @@ export function belowWater(scene:T.Scene,sea:Sea,surface:Surface,light:T.Vector3
   const relief=ground.stones.g.pow(2).mul(ground.sand.oneMinus()).mul(.39)
   floorMat.positionNode=vec3(positionLocal.x,ground.depth.negate().add(relief),positionLocal.z)
   const bottom=submergedChart(positionWorld.xz)
-  const grain=texture(bubbles(),positionWorld.xz.div(1.9)).g.mul(.38).add(.77)
+  // Orient the ripples of real sand across the swell. A second rotated
+  // sample and flow around stones break up the repeated small features.
+  const x=positionWorld.x,z=positionWorld.z
+  const swath=vec2(x.mul(.84).add(z.mul(.54)),z.mul(.84).sub(x.mul(.54)))
+  const drifted=swath.add(bottom.stones.gb.mul(.21)).add(texture(bubbles(),swath.div(17.4)).rg.mul(.27))
+  const beach=photoTile('arena')
+  const grain=texture(beach,drifted.div(3.8)).rgb.div(vec3(.595,.454,.32))
+  const driftSand=texture(beach,vec2(z.mul(.93).sub(x.mul(.37)),x.mul(.93).add(z.mul(.37))).div(10.7)).g
+  const ridges=grain.sub(1).mul(.88).add(1).mul(driftSand.mul(1.4).add(.364)).max(.18)
   const stone=mix(vec3(.105,.088,.064),vec3(.054,.081,.037),bottom.stones.b).mul(bottom.stones.r.pow(2).mul(2.8).add(.14))
-  const pale=vec3(.345,.268,.167).mul(grain)
+  const pale=vec3(.385,.318,.228).mul(ridges)
   const sand=smoothstep(.17,.78,bottom.sand.sub(bottom.stones.g.mul(.24)))
-  floorMat.colorNode=mix(stone,pale,sand).mul(skyShare)
+  const occlusion=surface.shade.fromBelow(projected,depth)
+  floorMat.colorNode=mix(stone,pale,sand).mul(skyShare).mul(occlusion.oneMinus())
   const floor=new T.Mesh(floorGeometry,floorMat)
   floor.name='Inmersión · fondo de la carta'
   const horizonMat=new T.MeshBasicNodeMaterial({side:T.BackSide,fog:false})
