@@ -92,7 +92,7 @@ El segundo mapa del Mediterráneo: veintiocho salidas, de Portinatx al cap de Ba
 
 **Qué es supuesto.** La roca de menos de 20 metros, las puertas y colores de los varaderos, los balcones, los huecos del hotel a medias, el alzado del faro viejo de Punta Grossa y la gente de las playas.
 
-**Qué falta.** El pinar de Cala Sant Vicent es más espeso en la realidad. Faltan los chiringuitos.
+**Qué falta.** El pinar es bastante más espeso en la realidad, sobre todo en Cala Sant Vicent. Faltan ahí la fila de varaderos rojizos del extremo norte de la playa y, en todas, los chiringuitos.
 
 ## Dalt Vila y el puerto
 
