@@ -13,4 +13,4 @@ function write(name,x0,z0,step,w,h){
   writeFileSync(out+'/'+name+'.f32',Buffer.from(grid.buffer))
 }
 write('mapa16',bounds.x,bounds.z,16,bounds.width/16,bounds.depth/16)
-for(const t of tiles){const [c,f]=t.split('-').map(Number);write(t+'-juego',bounds.x+c*4096,bounds.z+f*4096,4,1024,1024)}
+for(const t of tiles){const [c,f]=t.split('-').map(n=>Number(n.replace('n','-'))),net=far.net??bounds;write(t+'-juego',net.x+c*4096,net.z+f*4096,4,1024,1024)}

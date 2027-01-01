@@ -1,7 +1,7 @@
 """Roca del Cap de Creus, s'Encalladora y Tudela a 2 m, y altura de las casas
 de Port de la Selva.
 
-python creus_norte.py carpeta cabo|tudela|port -> public/geodata/creus/<zona>.bin y .webp
+python creus_norte.py carpeta cabo|tudela|port|grifeu|castellar|colera|portbou -> public/geodata/creus/<zona>.bin y .webp
 python creus_norte.py carpeta selva             -> alturas en casas-2-1.bin y copas en arboles-2-1.bin
 python creus_norte.py carpeta fondo             -> agua al pie de la roca en fondo.webp (hace falta el relieve de las dos zonas)
 
@@ -21,7 +21,10 @@ from teselas import rellena, tono
 m = MAPAS['creus']
 # Esquina noroeste, ancho y fondo: múltiplos de 32 m, como el relieve general.
 ZONAS = {'cabo': (1984, -4512, 1312, 1408), 'tudela': (256, -5056, 1728, 736), 'selva': (-7168, -6464, 1024, 1024),
-         'port': (-7040, -6464, 416, 704)}
+         'port': (-7040, -6464, 416, 704),
+         # Norte: playas y peñas de Grifeu, el Castellar de Llançà, Colera y Portbou.
+         'grifeu': (-10784, -10912, 448, 608), 'castellar': (-10016, -9856, 256, 256),
+         'colera': (-10720, -13760, 800, 704), 'portbou': (-10304, -16224, 768, 704)}
 PIXEL = .64
 
 def utm(x, z):

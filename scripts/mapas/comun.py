@@ -9,10 +9,12 @@ GRADO = 111195
 TESELA = 4096
 
 class Mapa:
-    def __init__(self, nombre, lat, lon, x0, z0, columnas, filas):
+    def __init__(self, nombre, lat, lon, x0, z0, columnas, filas, arriba=0):
         self.nombre, self.lat, self.lon, self.x0, self.z0 = nombre, lat, lon, x0, z0
         self.columnas, self.filas = columnas, filas
         self.ancho, self.fondo = columnas * TESELA, filas * TESELA
+        # Filas añadidas al norte después: 1-n1, 1-n2. La 0-0 no se mueve.
+        self.arriba, self.destino = arriba, None
         self.escala = GRADO * math.cos(math.radians(lat))
 
     def grados(self, x, z):
@@ -31,16 +33,16 @@ class Mapa:
         return o, s, e, n
 
     def esquina(self, clave):
-        c, f = map(int, clave.split('-'))
-        return self.x0 + c * TESELA, self.z0 + f * TESELA
+        c, f = (int(n.replace('n', '-')) for n in clave.split('-'))
+        return self.x0 + c * TESELA, self.z0 + (f + self.arriba) * TESELA
 
     @property
     def salida(self):
-        d = RAIZ / 'public/geodata' / self.nombre
+        d = self.destino or RAIZ / 'public/geodata' / self.nombre
         d.mkdir(parents=True, exist_ok=True)
         return d
 
 MAPAS = {m.nombre: m for m in (
-    Mapa('creus', 42.285, 3.285, -16384, -12288, 6, 5),
+    Mapa('creus', 42.285, 3.285, -16384, -20480, 6, 7, arriba=2),
     Mapa('eivissa', 38.92, 1.41, -22528, -24576, 11, 14),
 )}

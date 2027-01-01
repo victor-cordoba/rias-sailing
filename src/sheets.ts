@@ -24,7 +24,7 @@ export type Sheet=Extent & {
 }
 
 export const span=4096
-const origin={x:world.bounds.x,z:world.bounds.z}
+const origin=world.net??{x:world.bounds.x,z:world.bounds.z}
 const write=(n:number)=>n<0?'n'+-n:String(n)
 /** Column and row from the corner of the first sheet. West and north of it
  *  the numbers are negative and «n» stands for the sign: 3-n2. */
