@@ -43,17 +43,20 @@ export function guideTiller(u:V,base:V,body:Frame,span:number,shift:number,cross
 // both hands pass behind the sailor. The arm can then slide back down.
 export function underBoom(u:V,base:V,boom:number,shift:number){
   const angle=Math.abs(boom)
-  if(!shift||shift>=.976||angle>=16||!angle)return u
+  if(!shift||shift>=1||angle>=16||!angle)return u
   // In the boom frame X is across the spar and Z points towards its end.
   const a=boom*Math.PI/180,c=Math.cos(a),s=Math.sin(a),side=Math.sign(boom)
   const h=j80Rig.tack[1]-base[1],z=base[2]-j80Rig.tack[2]
   const across=base[0]*c-z*s,aft=3.57-(base[0]*s+z*c)
   const turn=.42*smooth(.4,.91,shift)
   const n=unit([(side*c-turn*s)*h,side*across+turn*aft,(-side*s-turn*c)*h])
-  // Start gently at the bench and let go when the shaft points aft.
-  // Four degrees is the side-change threshold in crossCockpit.
-  const weight=smooth(0,.29,shift)*smooth(.976,.88,shift)*smooth(1.23,1.04,Math.hypot(h,across))
-    *smooth(0,4,angle)*smooth(16,11,angle)
+  // Below four degrees crossCockpit may send the sailor back to the
+  // same bench. Keep guiding the tube until the boom is almost centred,
+  // and spread the release over more of the return to avoid a jerk.
+  const returning=smooth(5,3,angle)
+  const release=smooth(.976+.024*returning,.88-.05*returning,shift)
+  const weight=smooth(0,.29,shift)*release*smooth(1.23,1.04,Math.hypot(h,across))
+    *smooth(0,2,angle)*smooth(16,11,angle)
   // Over the 577 mm of rise, .177 gives the spar, the foam and a
   // little over 20 mm of air when the tube stands straight up.
   const current=dot(n,u)

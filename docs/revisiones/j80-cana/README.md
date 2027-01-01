@@ -53,7 +53,23 @@ El patrón saliente ahora mantiene el prolongador bajo al moverlo hacia proa y l
 
 En los mismos dos instantes los ejes quedan a 166,4 y 166,3 mm, respectivamente. Un barrido adicional a ±5° y ±8° dio 111 y 117 mm como distancias mínimas entre ejes en 24.108 poses. Se combinaron 41 posiciones de la caña y tres escoras fijas de −28°, 0° y 28° con las 49 posiciones de la primera mitad del cruce, incluidas las dos orientaciones de la botavara. La prueba automática del repositorio cubre el recorrido completo en ambas direcciones para seis posiciones de la caña, escora variable y los dos extremos fijos. La separación se mide contra el segmento que llega al remate a 3,57 m del mástil. Se sigue usando un eje de referencia para el tronco, sin prometer holgura en cada pliegue de la manga.
 
-**Límite conocido al interrumpir la virada.** Un cambio brusco de orden durante el cruce puede dejar la botavara cerca de crujía mientras el patrón retrocede. A 1,742° y 2,405° se detectaron intersecciones con las superficies reales al invertir la orden o reducir su amplitud. El barrido de 5° y 8° no cubre esta maniobra. Se conserva como caso específico de seguimiento.
+## Volver a la misma banda al cazar a crujía
+
+En [`e67f25da`](https://github.com/victor-cordoba/rias-sailing/commit/e67f25da) aún podía producirse contacto al interrumpir la virada. Por debajo de 4° la física puede devolver al patrón a su bancada. La mano soltaba demasiado pronto la guía lateral y al retroceder el prolongador atravesaba la botavara. En dos ensayos de inversión de la orden, con la botavara a 1,742° y a 2,405°, se cruzaban 82 y 46 pares de caras. En ambos se miden cero al mantener la guía completa hasta 2° y repartir su retirada a lo largo de una parte mayor del regreso. Se conserva el umbral físico de 4° y la trayectoria anterior a partir de 5°.
+
+La prueba larga usa `sim.step` a 60 pasos por segundo con viento fijo de 12 nudos. Combina las dos amuras, viento a 28° o 48° del rumbo inicial, tres aperturas de escota, nueve momentos para cazar a crujía y nueve órdenes de caña. Solo se inspeccionan las posturas cerca del riesgo, con la botavara a 5° o menos y el patrón entre las bancadas. Primero se descartan las piezas que no pueden tocarse por distancia. En las demás se comprueba el cruce de aristas y triángulos del prolongador y la botavara en metros. Este recuento no incluye el paño de la vela ni los dedos.
+
+| Medida | Antes | Después |
+| --- | ---: | ---: |
+| Maniobras con contacto de 972 | 118 | 0 |
+| Posturas con contacto de 33.588 | 548 | 0 |
+| Mayor recorrido del agarre en un paso consecutivo | 135,6 mm | 90,5 mm |
+
+En el peor caso anterior, con viento a 28° por estribor y escota de 14°, se caza a crujía y se pone la caña a −0,1 cuando la posición de bancada baja de 0,39. A los 0,45 s de la orden la botavara está a 2,637° y se cruzan 203 pares de caras. Es la misma maniobra a ambos lados de la comparación. El ensayo cubre esas órdenes con viento fijo, sin descartar otros contactos en cambios simultáneos de viento y gobierno.
+
+**Antes a la izquierda y después a la derecha.** La fila central corresponde al peor instante. Las filas superior e inferior están cuatro pasos antes y después, a 60 pasos por segundo. Es una vista de diagnóstico en arcilla desde popa con las mallas reales del patrón, el prolongador y la botavara, sin el resto de la cubierta. Se comprobó el mismo recorrido del prolongador con los seis patrones humanos. El punto de agarre y el tubo son comunes a todos ellos.
+
+![El puño de espuma atraviesa la botavara en la parte central izquierda y la libra a la derecha](retorno.webp)
 
 ## Cómo repetirlo
 
@@ -62,6 +78,7 @@ Desde la raíz del repositorio con las dependencias instaladas y Chromium dispon
 ```sh
 node --experimental-strip-types --test tests/crew-tiller-hands.test.mjs
 node --experimental-strip-types --test --test-concurrency=1 tests/{crew-*,steer-hand,skipper,race-crew,cameras}.test.mjs
+node --experimental-strip-types scripts/qa/j80-cana-retorno.mjs capitan
 SIZE=864x486 node scripts/qa/j80-cana.mjs /tmp/cana-arcilla arcilla eje babor descansa libre paso43 paso44 paso48
 SIZE=640x360 node scripts/qa/j80-cana.mjs /tmp/cana-97 arcilla $(printf 'paso%s ' {0..96})
 SIZE=864x486 node scripts/qa/j80-cana.mjs /tmp/cana-webgl juego cana eje babor descansa libre paso43 paso44 paso48
@@ -70,6 +87,8 @@ SIZE=704x396 node scripts/qa/j80-cana.mjs /tmp/cana-botavara arcilla cinco menos
 ```
 
 Para repetir el antes, usar `CANA_ROOT` con una copia de la base que tenga `src/`, `node_modules/` y `public/`. El guion sirve esa copia por Vite sin recarga y registra junto a cada JPEG la API, el tamaño, patrón, banda, ángulo de mando, posición local, escora y recuentos disponibles. En WebGL 2 comprueba la captura de la página y en WebGPU lee el lienzo antes de presentarlo.
+
+El ensayo `j80-cana-retorno.mjs` funciona sin navegador y admite también `gabi`, `infiesta`, `patoso`, `pirata` y `nemo`. Con `CANA_ROOT` apuntando a la versión anterior de la guía, muestra los contactos y termina con error deliberadamente. Para la comparación de la virada interrumpida se mantuvo la geometría de `e67f25da` en la copia de control.
 
 La cámara `cana` utiliza el montaje del juego. Los macros enfocan el agarre a 38° de campo vertical y las tomas `paso0` a `paso96` lo siguen desde una cámara de inspección fija a popa, con campo de 54°. El reloj empieza en 27 s. Se usa el cielo de la tarde y viento de 12 nudos. El recorrido de control cambia de banda en 1,6 s, interpola escora y botavara con la posición y mantiene la caña a crujía. Es un barrido de posturas reproducibles. No representa la velocidad de una virada capturada en tiempo real.
 

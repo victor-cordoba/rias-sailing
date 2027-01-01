@@ -8,6 +8,7 @@ import {copied} from '../src/crew-stand.ts'
 import {tillerHands} from '../src/crew-tiller-hands.ts'
 import {crossCockpit} from '../src/hiking.ts'
 import {j80Rig} from '../src/j80-shrouds.ts'
+import {defaults,start as initial,step} from '../src/sim.ts'
 import {crewOrder,skipperPose} from '../src/skipper.ts'
 
 const file=name=>{
@@ -53,24 +54,28 @@ test('J/80 · paso de una bancada a otra sin el salto de los pasos 43 y 44',()=>
   }
 })
 
+function clearance(boom,hinge,v){
+  const a=boom*Math.PI/180,start=vector(j80Rig.tack)
+  const ray=new T.Ray(start,new T.Vector3(Math.sin(a),0,Math.cos(a)))
+  const tip=ray.at(3.57,new T.Vector3()),hit=new T.Vector3()
+  // The cap of the 3.55 m spar reaches 3.57 m. Include the round
+  // end at 1.018 times the nominal length of the tiller extension.
+  const stick=new T.Line3(hinge,hinge.clone().addScaledVector(v,1.018))
+  const gap=Math.sqrt(ray.distanceSqToSegment(stick.start,stick.end,hit))
+  if(hit.distanceTo(start)>3.57)return stick.closestPointToPoint(tip,true,hit).distanceTo(tip)
+  return gap
+}
+
 test('J/80 · el prolongador libra la botavara cazada a cinco y ocho grados',()=>{
-  const start=vector(j80Rig.tack),along=new T.Vector3(),tip=new T.Vector3()
-  const ray=new T.Ray(),stick=new T.Line3(),hit=new T.Vector3(),closest=new T.Vector3()
   for(const sign of [-1,1])for(const angle of [5,8]){
-    const boom=sign*angle,a=boom*Math.PI/180
-    along.set(Math.sin(a),0,Math.cos(a))
-    ray.set(start,along)
-    // The cap of the 3.55 m extrusion reaches 3.57 m in player-boat.
-    ray.at(3.57,tip)
+    const boom=sign*angle
     for(const helm of [-.65,-.4,-.1,0,.15,.6])for(const heel of [-28,undefined,28]){
       let last,post=sign
       for(let i=0;i<=96;i++){
         const s={boat:'j80',post,time:27+i/60,boom,heel:heel??-8.7*post}
         const {base,frames,grip}=skipperPose(s,sign*helm)
         const hinge=vector(base),v=vector(frames[14].y),hand=vector(grip)
-        stick.set(hinge,vector(base).add(v))
-        let gap=Math.sqrt(ray.distanceSqToSegment(stick.start,stick.end,hit))
-        if(hit.distanceTo(start)>3.57)gap=stick.closestPointToPoint(tip,true,closest).distanceTo(tip)
+        const gap=clearance(boom,hinge,v)
         assert.ok(gap>.09,'botavara '+[boom,helm,i,heel,gap])
         assert.ok(v.y>0&&Math.abs(v.length()-1.005)<1e-6)
         if(i===31&&helm===-.1&&angle===5&&heel===undefined)assert.ok(gap>.16)
@@ -83,6 +88,29 @@ test('J/80 · el prolongador libra la botavara cazada a cinco y ocho grados',()=
       }
       assert.ok(Math.abs(post+sign)<1e-6)
     }
+  }
+})
+
+test('J/80 · cazar a crujía en plena virada deja volver a la bancada sin tocar la botavara',()=>{
+  for(const sign of [-1,1]){
+    const s=initial('j80'),c={...defaults(),from:285+sign*28,sheet:12}
+    s.boom=-sign*12
+    for(let i=0;i<60;i++)step(s,c,1/60)
+    c.tiller=-sign*.8
+    for(let i=0;i<850&&s.post*sign>=.49;i++)step(s,c,1/60)
+    assert.ok(s.post*sign>0&&s.post*sign<.49)
+    c.sheet=0
+    c.tiller=-sign*.1
+    let previous,under=0
+    for(let i=0;i<140;i++){
+      step(s,c,1/60)
+      const p=skipperPose(s,c.tiller),hand=vector(p.grip)
+      if(Math.abs(s.boom)<4&&Math.abs(s.post)<.75)under++
+      assert.ok(clearance(s.boom,vector(p.base),vector(p.frames[14].y))>.09)
+      if(previous)assert.ok(hand.distanceTo(previous)<.1)
+      previous=hand
+    }
+    assert.ok(under>5&&s.post===sign)
   }
 })
 
