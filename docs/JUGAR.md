@@ -329,6 +329,10 @@ En el menú del logo, **Entrenamiento PER** abre las lecciones de las partes del
 
 Las dos primeras lecciones se hacen en el barco que lleves. Las otras dos pasan al Oceanis 34.1 y al salir te devuelven tu barco. Si estás pegado a un muelle y el Oceanis no cabe, aléjate y vuelve a entrar. Las partes se señalan por la banda de barlovento, la que dejan libre las velas.
 
+Las trece lecciones siguientes completan la unidad 1 con **láminas dibujadas**, para lo que no se ve desde fuera: crujía y flotación, el esqueleto del barco, la sentina, el molinete, las partes y las formas del ancla, las palabras del fondeo, el timón, la hélice, las medidas, los calados y la escora. Van igual que las del barco. Antes de empezar, toca un nombre y lees qué es.
+
+Al final está el **Test de la unidad 1**: diez preguntas con cuatro respuestas, al menos una de cada apartado. Tras cada una ves la correcta, con su explicación y, si tiene lámina, la pieza iluminada. Al acabar te dice qué lección repasar. Lo que falles sale antes en el test siguiente. Las preguntas están escritas para el juego: no son de examen oficial.
+
 Los términos son los de la unidad 1, «Nomenclatura náutica», del temario oficial del PER. Las explicaciones son del juego y no sustituyen al temario. El progreso se guarda solo en el dispositivo, sin cuenta.
 
 Debajo están las **preferencias de paso**. Tres lecciones son entre veleros: **Distinta amura**, **Misma amura** y **Barco que alcanza**. Tu barco y otro navegan hacia el mismo punto. Un plano los enseña desde lo alto, con el viento llegando desde arriba y la vela de cada uno a su banda. Antes de que se acabe la barra eliges **Cedo el paso** o **Sigo a rumbo**. Después ves la maniobra de quien se aparta y la explicación, con la regla del RIPA citada tal cual. Un cruce fallado, o sin contestar a tiempo, vuelve a salir.
