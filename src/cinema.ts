@@ -89,13 +89,18 @@ export function openCinema(set:MovieSet,done:()=>void){
   function load(){
     marks=[]
     select('seconds').value='8'
-    try{
-      const take=readTake(localStorage.getItem(takeKey())??'')
-      if(take&&take.rig===lens.rig){
-        marks=take.marks
-        if([...select('seconds').options].some(o=>+o.value===take.seconds))select('seconds').value=String(take.seconds)
+    let take:ReturnType<typeof readTake>
+    try{take=readTake(localStorage.getItem(takeKey())??'')}catch{stored=false}
+    if(take&&take.rig===lens.rig){
+      marks=take.marks
+      const seconds=String(take.seconds)
+      if([...select('seconds').options].some(o=>o.value===seconds))select('seconds').value=seconds
+      if(lens.format!==take.format){
+        lens.format=take.format
+        set.viewfinder(lens)
+        printSize()
       }
-    }catch{stored=false}
+    }
     markList(0)
     input('scrub').value='0'
     at=0
