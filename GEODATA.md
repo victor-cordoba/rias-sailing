@@ -500,6 +500,10 @@ Posición, color, ritmo y alcance: © colaboradores de OpenStreetMap, ODbL 1.0 (
 
 [ribeira.ts](src/norte/ribeira.ts). Bordes de muelles, diques y pantalanes, plantas de las naves y sitio de cada barco: leídos en la ortofoto de 2023 y en el relieve de 2 m; algunos pantalanes y la posición de las luces, de © colaboradores de OpenStreetMap, ODbL. Forma y altura de los faros: The Lighthouse Directory. Alturas de las naves, puertas, colores y superestructuras son decorado. Los siete retales de relieve salen de `python3 ribeira.py <trabajo>/sectores`, que devuelve el terreno al mar al pie de los muelles. En Sálvora ninguna de las casas del vuelo era real (eran bolos y árboles): se quitan todas y la aldea, el pazo, la capilla y el faro se levantan aparte.
 
+### Rianxo, Boiro y A Pobra do Caramiñal
+
+[barbanza-site.ts](src/norte/barbanza-site.ts) son los planos y [barbanza.ts](src/norte/barbanza.ts), la obra: puertos de A Pobra, Cabo de Cruz, Escarabote, Rianxo y Bodión. Bordes de muelles y diques, naves, rampas y barcos abarloados, leídos en la ortofoto de 2023 y en el relieve de 2 m; pantalanes y luces, de © colaboradores de OpenStreetMap, ODbL. El sitio y el largo de las filas de barcos son los de la foto; cada barco suelto, su color, las alturas de las naves y las puertas son decorado. Las dos balizas de la bocana de Rianxo están en su sitio, pero no se encontró su ritmo y no se encienden. Los cinco retales de relieve salen de `python3 barbanza.py <trabajo>/sectores`: devuelve al mar el terreno al pie de los muelles y debajo de los diques, que se levantan enteros en el código.
+
 ### Añadir o completar una zona
 
 Cada tramo de costa es un archivo de [src/norte](src/norte) y nadie más lo toca. El tipo está en [zone.ts](src/norte/zone.ts).
