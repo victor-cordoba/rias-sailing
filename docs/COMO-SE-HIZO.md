@@ -278,7 +278,7 @@ En la 0.17.0 llegaron Sito Miñanco, con una cara inventada, y la canción de Ga
 
 ## El tráiler
 
-[![Gaspar salta junto a un láser con la vela de España, al atardecer](trailer/portada.jpg)](trailer/trailer.mp4)
+[![Gaspar salta junto a un láser con la vela de España, al atardecer](trailer/portada.jpg)](https://drive.google.com/file/d/10GzYz-QpMnCOq5ZF0jwNYEtCV-ZmwTqZ/view)
 
 El encargo fue llevar al juego el lenguaje del tráiler de un gran videojuego de mundo abierto, sin copiar nada suyo. El texto entero está en [trailer/PROMPT.md](trailer/PROMPT.md). No se generó ningún plano con vídeo por IA: una grabadora mueve la cámara dentro de la escena del juego, para el reloj y guarda una imagen por fotograma. Cada toma es una ficha con la salida, el barco, la tripulación, el viento, la luz y el recorrido de la cámara.
 

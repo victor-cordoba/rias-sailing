@@ -1,8 +1,8 @@
 # El tráiler
 
-[![Gaspar salta junto a un láser con la vela de España, al atardecer y con las Cíes al fondo](portada.jpg)](trailer.mp4)
+[![Gaspar salta junto a un láser con la vela de España, al atardecer y con las Cíes al fondo](portada.jpg)](https://drive.google.com/file/d/10GzYz-QpMnCOq5ZF0jwNYEtCV-ZmwTqZ/view)
 
-**[Ver el tráiler](trailer.mp4)** · 1 min 34 s · 1280 × 720 · con la canción «Gaspar»
+**[Ver el tráiler](https://drive.google.com/file/d/10GzYz-QpMnCOq5ZF0jwNYEtCV-ZmwTqZ/view)** · 1 min 34 s · 1920 × 1080 · con la canción «Gaspar»
 
 Todo lo que se ve está grabado dentro del propio juego, fotograma a fotograma, con una cámara libre. No hay ni un plano generado con vídeo por IA. El encargo original, copiado tal cual, está en [PROMPT.md](PROMPT.md); los guiones para repetirlo, en [scripts/trailer](../../scripts/trailer/README.md).
 
@@ -70,7 +70,7 @@ Todo lo que se ve está grabado dentro del propio juego, fotograma a fotograma, 
 
 ## Lo que queda lejos del encargo
 
-- Se grabó a 1920 × 1080 y 30 fotogramas por segundo, no en 4K a 24. El archivo del repositorio va a 1280 × 720 para que pese poco.
+- Se grabó a 1920 × 1080 y 30 fotogramas por segundo, no en 4K a 24. El tráiler enlazado, en Google Drive, va a 1920 × 1080; en el repositorio queda una copia, `trailer.mp4`, a 1280 × 720 para que pese poco.
 - No hay diálogos ni foley de pasos o ropa: el juego no los tiene.
 - La mezcla se ajustó midiendo niveles, sin escucharla en el entorno donde se montó.
 - Las tomas se grabaron con WebGL por software. No se probó ninguna con WebGPU.
