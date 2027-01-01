@@ -30,6 +30,8 @@ export type Far=Shore&{
   crags?:readonly {name:string,x:number,z:number,w:number,d:number,built?:boolean,beach?:boolean,
     /** Limestone cliffs (cliffs.ts): light and dark of the rock, as in `fine`. */
     stone?:Pick<FinePlace,'pale'|'warm'|'sand'|'wood'>}[],
+  /** A whole coast in one strip of 2 m (poniente-land.ts): its file. */
+  strip?:string,
   /** Wind the map opens with: direction in degrees and knots. */
   wind:{from:number,knots:number},
   /** Colours of the walls, as sRGB hexadecimals. */

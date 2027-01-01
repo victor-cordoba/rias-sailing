@@ -16,6 +16,8 @@ import {canidoBasin,canidoEdge} from './canido-site.ts'
 // Shared by the navigation checks, chart and renderer. VIG1 stores metre
 // elevations, in row order from the north-west vertex. The sea is a mask.
 export const decode=(encoded:string|Uint8Array<ArrayBuffer>)=>unpack(typeof encoded==='string'?Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)):encoded)
+/** A grid of its own file, in one array: below zero it is sea. */
+export const sheet=(bytes:Uint8Array<ArrayBuffer>)=>unpack(bytes,true)
 async function unpack(bytes:Uint8Array<ArrayBuffer>,sheet=false) {
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
   const view = new DataView(await new Response(stream).arrayBuffer())
