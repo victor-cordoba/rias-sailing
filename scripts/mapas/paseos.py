@@ -1,7 +1,7 @@
 """Palmeras de los paseos y sombrillas de las playas de Roses, Llançà, Santa
 Eulària y Portinatx. Escribe public/geodata/MAPA/paseos.json.
 
-  python3 scripts/mapas/paseos.py creus|eivissa|bravasur|barcelona|maresme|garraf|daurada [palmeras-osm.json]
+  python3 scripts/mapas/paseos.py creus|eivissa|bravasur|barcelona|maresme|garraf|daurada|dauradasur|delta [palmeras-osm.json]
 
 Las palmeras salen de los árboles que mide el LiDAR (verde.py, que va antes)
 junto a cada paseo, y de las que OpenStreetMap marca como palmera. Se quitan
@@ -50,6 +50,17 @@ PASEOS = {
         [(-5930, 1684), (-5970, 1692), (-6210, 1775), (-6362, 1842), (-6553, 1945), (-6802, 2052), (-7069, 2222), (-7356, 2404)],
         [(-13400, 4134), (-13201, 4055), (-13082, 3996), (-12903, 3926), (-12763, 3882), (-12604, 3836), (-12400, 3775), (-12150, 3700)],
         [(-5600, 1565), (-5520, 1520), (-5420, 1510)],
+    ],
+    # Passeig de Jaume I de Salou y paseo de Cambrils; en el delta, los de La Ràpita y Les Cases.
+    'dauradasur': [
+        [(12760, -10600), (13000, -10575), (13300, -10520), (13600, -10450)],
+        [(11720, -10592), (11950, -10594), (12200, -10612), (12560, -10625)],
+        [(6620, -9470), (6750, -9505), (6920, -9545), (7080, -9555)],
+        [(7350, -9640), (7500, -9670), (7750, -9665), (7900, -9610)],
+    ],
+    'delta': [
+        [(-9240, 7360), (-9100, 7290), (-8960, 7240)],
+        [(-14330, 14310), (-14420, 14420), (-14560, 14600)],
     ],
     'daurada': [[(11997, -5204), (12265, -5241), (12509, -5271), (12753, -5288), (12972, -5320)]],
 }
@@ -120,6 +131,15 @@ HAMACAS = {
         ([(-13241, 4236), (-13241, 4248), (-13186, 4242), (-13186, 4230)], 0),  # Ribes Roges
         ([(-6240, 1808), (-6236, 1816), (-6180, 1794), (-6184, 1786)], 0),  # Sitges, la Ribera
     ],
+    # Llevant de Salou y el Regueral de Cambrils.
+    'dauradasur': [
+        ([(12960, -10480), (12958, -10462), (13100, -10448), (13102, -10466)], 0),
+        ([(13330, -10430), (13326, -10412), (13420, -10392), (13424, -10410)], 0),
+        ([(7175, -9495), (7182, -9484), (7225, -9508), (7218, -9518)], 0),
+        ([(7352, -9572), (7360, -9558), (7405, -9576), (7398, -9588)], 0),
+        ([(7637, -9622), (7637, -9606), (7678, -9607), (7678, -9622)], 0),
+    ],
+    'delta': [],
     # Las filas de Calafell y las de Roda de Berà.
     'daurada': [
         ([(12241, -5204), (12242, -5195), (12376, -5212), (12375, -5221)], 0),
@@ -131,7 +151,7 @@ HAMACAS = {
 # Donde las palmeras ya las pone otro archivo: Sant Antoni, La Marina y Formentera.
 YA = [(-11000, -7600, -8000, -5300), (1900, 1000, 3900, 2700), (-9000, 14000, 20000, 33000)]
 
-FILAS = {'barcelona': (0, 1, 2, 3), 'garraf': (0, 1, 2), 'daurada': (0,)}
+FILAS = {'barcelona': (0, 1, 2, 3), 'garraf': (0, 1, 2), 'daurada': (0,), 'dauradasur': (0, 1, 2, 3), 'delta': (0, 1)}
 
 
 def lejos(x, z, linea):

@@ -1,6 +1,6 @@
-"""Mapas del litoral central: el Maresme, Barcelona, el Garraf y la Costa Daurada.
+"""Mapas del litoral central: el Maresme, Barcelona, el Garraf la Costa Daurada y el Delta de l'Ebre.
 
-python litoral.py maresme|barcelona|garraf|daurada carpeta datos|hace|manzanas|cola
+python litoral.py maresme|barcelona|garraf|daurada|dauradasur|delta carpeta datos|hace|manzanas|cola
 
 Dos mapas aparte, para no cargar más el de la Costa Brava Sur. Fuentes, las de brava.py:
 IGN y PNOA (CC BY 4.0 scne.es), EMODnet (CC BY 4.0) y OpenStreetMap (ODbL), que aquí
@@ -16,7 +16,12 @@ from comun import MAPAS
 TODAS = {'maresme': '3-2 1-3 7-0 7-1 6-1 6-2 5-2 4-2 4-3 3-3 2-3 2-4 1-4 0-4 0-5'.split(),
          'barcelona': '6-0 7-0 4-1 5-1 6-1 2-2 3-2 4-2 5-2 2-3 1-3 1-4 2-4 0-4 0-5 1-5 0-6 1-6'.split(),
          'garraf': '9-1 9-2 8-1 8-2 7-2 6-2 5-2 5-3 4-2 4-3 3-3 2-3 2-4 1-3 1-4 0-4'.split(),
-         'daurada': '8-1 7-1 6-1 6-2 5-2 4-2 4-3 3-2 3-3 2-3 1-3 0-3 0-4'.split()}
+         'daurada': '8-1 7-1 6-1 6-2 5-2 4-2 4-3 3-2 3-3 2-3 1-3 0-3 0-4'.split(),
+         'dauradasur': '9-0 9-1 8-1 7-1 6-1 5-1 5-2 4-2 4-3 3-3 3-4 2-4 2-5 1-5 1-6 0-6 1-7 0-7'.split(),
+         'delta': '5-0 4-0 4-1 5-1 6-1 5-2 6-2 7-2 7-3 8-3 6-3 5-3 7-4 6-4 6-5 5-5 4-5 3-5 2-6 3-6 4-6 5-6 4-7 3-7 2-7 1-7 1-6 0-7 0-8 1-8'.split()}
+
+# Las teselas del mapa del delta con costa de roca: el Cap Roig y de La Ràpita al Sénia.
+ROCOSAS = '5-0 4-0 4-1 2-6 1-6 1-7 0-7 0-8 1-8'.split()
 
 def manzanas(d, lejos=650):
     """Lejos del mar, las casas pegadas se levantan por manzanas: una ciudad entera casa
@@ -68,6 +73,10 @@ def obras():
     f = brava.m.salida / 'obras.json'; l = [o for o in json.loads(f.read_text()) if o['c'] not in ('muelle', 'muralla')]
     # Los diques de los puertos también vienen en el relieve, con su escollera.
     from litoral_rocas import ZONAS
+    # El delta es arena y fango: las peñas que verde.py adivina en sus orillas sobran.
+    if brava.m.salida.name == 'delta':
+        for g in brava.m.salida.glob('rocas-*.bin'):
+            if g.stem[6:] not in ROCOSAS: g.unlink()
     zonas = ZONAS[brava.m.salida.name]
     def dentro(o):
         x, z = np.mean(o['p'][::2]), np.mean(o['p'][1::2]); return any(a < x < a + w and b < z < b + h for a, b, w, h in zonas.values())

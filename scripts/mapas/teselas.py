@@ -18,7 +18,7 @@ from casas import cuerpos
 
 LADO = 1536
 # El vuelo de Baleares es más oscuro que el de Cataluña.
-LUZ = {'creus': 1.0, 'eivissa': 1.3, 'brava': 1.0, 'bravasur': 1.0, 'maresme': 1.0, 'barcelona': 1.0, 'garraf': 1.0, 'daurada': 1.0}
+LUZ = {'creus': 1.0, 'eivissa': 1.3, 'brava': 1.0, 'bravasur': 1.0, 'maresme': 1.0, 'barcelona': 1.0, 'garraf': 1.0, 'daurada': 1.0, 'dauradasur': 1.0, 'delta': 1.0}
 
 def tono(im, luz):
     """Contraste y color que el vuelo de mediodía pierde, sin quemar lo claro."""

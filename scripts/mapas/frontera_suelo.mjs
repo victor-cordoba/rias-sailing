@@ -10,7 +10,9 @@ import {maresme} from '../../src/world-maresme.ts'
 import {barcelona} from '../../src/world-barcelona.ts'
 import {garraf} from '../../src/world-garraf.ts'
 import {daurada} from '../../src/world-daurada.ts'
-const [out,which]=process.argv.slice(2),map={brava,bravasur,maresme,barcelona,garraf,daurada}[which]??creus
+import {dauradasur} from '../../src/world-dauradasur.ts'
+import {delta} from '../../src/world-delta.ts'
+const [out,which]=process.argv.slice(2),map={brava,bravasur,maresme,barcelona,garraf,daurada,dauradasur,delta}[which]??creus
 const at=n=>new URL('../../public/geodata/'+map.id+'/'+n,import.meta.url)
 const field=await farField(new Uint8Array(readFileSync(at('relieve.bin'))),readFileSync(at('finos.txt'),'utf8'),map.crags.map(c=>new Uint8Array(readFileSync(at(c.name+'.bin')))))
 const index={},parts=[]

@@ -11,7 +11,7 @@ from comun import MAPAS
 
 def interesa(t):
     return ('building' in t or 'building:part' in t and 'height' in t or t.get('man_made') in ('pier', 'breakwater', 'groyne', 'lighthouse', 'quay', 'tower', 'chimney', 'storage_tank') or
-            'seamark:type' in t or t.get('leisure') == 'marina' or t.get('natural') in ('coastline', 'beach', 'wood') or
+            'seamark:type' in t or t.get('leisure') == 'marina' or t.get('natural') in ('coastline', 'beach', 'wood') or t.get('natural') == 'water' and t.get('water') not in ('canal', 'pool', 'basin', 'reservoir', 'wastewater') or
             t.get('landuse') in ('forest', 'harbour') or t.get('place') in ('town', 'village', 'suburb', 'city') or
             t.get('historic') in ('castle', 'tower', 'citywalls') or t.get('barrier') == 'city_wall' or t.get('railway') in ('rail', 'station', 'platform'))
 

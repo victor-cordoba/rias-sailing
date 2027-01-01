@@ -1,7 +1,7 @@
-"""Pueblos del Maresme, Barcelona, el Garraf y la Costa Daurada casa a casa, vía del tren, torres y playas.
+"""Pueblos del Maresme, Barcelona, el Garraf, la Costa Daurada y el Delta de l'Ebre casa a casa, vía del tren, torres y playas.
 
-node --experimental-strip-types frontera_suelo.mjs carpeta maresme|barcelona|garraf|daurada
-python litoral_pueblos.py maresme|barcelona|garraf|daurada carpeta [casas] [copas] [vias] [frente] [playas] [claros]
+node --experimental-strip-types frontera_suelo.mjs carpeta maresme|barcelona|garraf|daurada|dauradasur|delta
+python litoral_pueblos.py maresme|barcelona|garraf|daurada|dauradasur|delta carpeta [casas] [copas] [vias] [frente] [playas] [claros]
 
 Plantas, vías, andenes y playas de OpenStreetMap (ODbL 1.0) y, donde faltan casas, del
 mapa base del ICGC (CC BY 4.0, icgc_casas.py), todo leído de osm.json. Alturas: LiDAR
@@ -26,19 +26,22 @@ nombre, d, *QUE = sys.argv[1:]; d = pathlib.Path(d); sys.argv[1:] = [str(d)]
 import frontera_pueblos as f
 f.m = m = MAPAS[nombre]; f.LISTAS = TODAS[nombre]; f.TECHO = (90, 62)
 f.CAJAS = json.loads((pathlib.Path(__file__).parent / f'{nombre}-cajas.json').read_text())
-# Lo que se levanta aparte en src/maresme.ts, barcelona.ts, garraf.ts y daurada.ts.
+# Lo que se levanta aparte en src/maresme.ts, barcelona.ts, garraf.ts, daurada.ts, dauradasur.ts y delta.ts.
 f.APARTE = {'maresme': [(931, -234, 13)], 'barcelona': [(-9938, 8346, 6), (-9007, 7107, 30)],
             'garraf': [(-5712, 1702, 18), (2166, -618, 6), (1886, -498, 8), (-11945, 3674, 18), (-12936, 3945, 6), (-5227, 1507, 9),
                        # Las casetas de Garraf, en su hilera.
                        (1903, -446, 9), (1912, -455, 9), (1922, -461, 9), (1932, -466, 9), (1943, -471, 9), (1954, -475, 9), (1965, -480, 9), (1976, -484, 9), (1987, -489, 9), (1999, -492, 9), (2010, -495, 9)],
-            'daurada': [(-5346, 1097, 34), (-5478, 1154, 6), (-2526, 864, 9), (-13982, 2606, 16), (-13977, 2311, 52), (-6957, 1575, 8), (-13920, 2830, 62)]}[nombre]
+            'daurada': [(-5346, 1097, 34), (-5478, 1154, 6), (-2526, 864, 9), (-13982, 2606, 16), (-13977, 2311, 52), (-6957, 1575, 8), (-13920, 2830, 62)],
+            'dauradasur': [(16110, -8424, 16), (6717, -9494, 9), (6737, -9597, 20), (8813, -9383, 6), (-2804, -3448, 8), (-7473, 1511, 7), (-12418, 7630, 15), (-12399, 7647, 5), (-14881, 10764, 13), (-4850, -1303, 40), (-4773, -1232, 14),
+                           (-9624, 3256, 60), (-9594, 3222, 110), (-8723, 2803, 48), (-9287, 2262, 80)],
+            'delta': [(5773, -12284, 8), (-3250, 13294, 9), (-9676, 8040, 9), (-9102, 6721, 23), (792, -14770, 13), (-9625, 6273, 7), (628, 4971, 10), (-15990, 17471, 13), (-14293, 14174, 9), (13285, -4436, 12), (-13030, 11640, 60)]}[nombre]
 claro = [0xf1ece0, 0xf4f1e9, 0xefe8d9, 0xefe4cd, 0xe9ddc6, 0xe6d3b0]
 ciudad = [0xe3cba6, 0xd9c3a0, 0xdfc3a4, 0xcf9a78, 0xc08a68, 0xd8cdb8, 0xe9ddc6, 0xb98a6a, 0xd9b48c, 0xe8dcc4]
 f.PINTURA = {k: [*claro, 0xe2c79c, 0xdfc3a4, 0xd9b48c, 0xcf9a78] for k in f.CAJAS}
 f.PINTURA |= {k: v for k, v in {'pol': [0xf6f3ec, 0xf4f1e9, 0xf5f2ea, 0xf1ece0, 0xefe4cd, 0xf3efe5], 'susanna': [*claro, 0xf4f1e9, 0xf1ece0], 'olimpica': [0xb98a6a, 0xb07a58, 0xc08a68, 0xd8cdb8, 0xe3cba6],
                                'barceloneta': ciudad, 'fusta': ciudad, 'badalona': [*ciudad, *claro], 'mataro': [*ciudad, *claro],
                                'sitges': [0xf6f3ec, 0xf4f1e9, 0xf5f2ea, 0xf1ece0, 0xefe4cd, 0xf3efe5, 0xe6d3b0], 'garraf': [0xf6f3ec, 0xf4f1e9, 0xf1ece0, 0xefe4cd], 'vallcarca': [0xc9c3b6, 0xbdb7aa, 0xd2ccbf],
-                               'roc': [0xd9a070, 0xcf9a78, 0xe3cba6, 0xf1ece0, 0xc98d62], 'partalta': ciudad, 'tamarit': [0xb98f5f, 0xc49a68, 0xb08a60, 0xcaa577], 'serrallo': [*ciudad, *claro]}.items() if k in f.CAJAS}
+                               'roc': [0xd9a070, 0xcf9a78, 0xe3cba6, 0xf1ece0, 0xc98d62], 'partalta': ciudad, 'tamarit': [0xb98f5f, 0xc49a68, 0xb08a60, 0xcaa577], 'serrallo': [*ciudad, *claro], 'almadrava': [0xf6f3ec, 0xf4f1e9, 0xf1ece0], 'riumar': [0xf6f3ec, 0xf4f1e9, 0xf1ece0, 0xefe4cd]}.items() if k in f.CAJAS}
 f.MANZANAS = tuple(f.CAJAS)
 f.VISTAS = {k: {} for k in f.CAJAS}
 TORRE = 45
@@ -69,7 +72,7 @@ def carriles():
         t = q['t']
         if t.get('railway') != 'rail' or len(q['p']) < 2 or t.get('tunnel') in ('yes', 'building_passage'): continue
         l = LineString(q['p'])
-        if t.get('bridge') and l.length > 150 or al_mar(l.centroid) > (1400 if nombre in ('garraf', 'daurada') else 750) or l.centroid.x < -10100 and nombre == 'barcelona': continue
+        if t.get('bridge') and l.length > 150 or al_mar(l.centroid) > (1400 if nombre in ('garraf', 'daurada', 'dauradasur', 'delta') else 750) or l.centroid.x < -10100 and nombre == 'barcelona': continue
         grupos.setdefault((1 if t.get('service') else 0, 1668 if '1668' in t.get('gauge', '1668') else 1435), []).append(l)
     for (s, g), l in grupos.items():
         u = linemerge(l)
@@ -97,11 +100,13 @@ def frente():
     s = m.salida / 'frente.json'; s.write_text(json.dumps({'andenes': andenes, 'torres': torres}, separators=(',', ':'))); print(len(andenes), 'andenes,', len(torres), 'torres', s.stat().st_size // 1024, 'KB')
 
 # Trozo de costa que cuenta cada mapa: lo demás es del de al lado.
-TRAMO = {'maresme': (-14500, 13900), 'barcelona': (-10000, 8300), 'garraf': (-18600, 20400), 'daurada': (-15200, 18300)}[nombre]
+TRAMO = {'maresme': (-14500, 13900), 'barcelona': (-10000, 8300), 'garraf': (-18600, 20400), 'daurada': (-15200, 18300), 'dauradasur': (-17200, 18300), 'delta': (-16200, 16600)}[nombre]
 # Playas con barcas o velas ligeras en la arena: nombre y cuántas.
 VARADAS = {'Platja de les Barques': 9, 'Platja Gran de Calella': 10, 'Platja dels Pescadors': 12, 'Platja de Canet': 8, 'Platja de la Picòrdia': 8, 'Platja del Varador': 10, 'Platja de Malgrat Centre': 8,
            "Platja d'Ocata": 12, 'Platja de Llevant': 8, 'Platja de la Nova Mar Bella': 14, 'Platja de la Barceloneta': 8, "Platja de l'Almadrava": 8, "Platja de l'Estació": 6,
-           'Platja de la Fragata': 8, 'Platja de Sant Sebastià': 5, 'Platja de la Farola': 6, 'Platja de Ribes Roges': 8, 'Platja de Calafell': 14, 'Platja de Baix a Mar': 9, 'Platja d\'Altafulla': 7, 'Platja de Segur de Calafell Llevant': 6}
+           'Platja de la Fragata': 8, 'Platja de Sant Sebastià': 5, 'Platja de la Farola': 6, 'Platja de Ribes Roges': 8, 'Platja de Calafell': 14, 'Platja de Baix a Mar': 9, 'Platja d\'Altafulla': 7, 'Platja de Segur de Calafell Llevant': 6, 'Platja del Regueral': 8, "Platja de les Cases d'Alcanar": 7, 'Platja de Garbí': 6, 'Platja de Riumar': 6}
+# Arena protegida o a la que solo se llega a pie: pocos, y sin sombrillas.
+SOLAS = ('Costa de Fora', 'Platja del Trabucador', 'la Corballera')
 def claros():
     """El LiDAR toma por copa la punta de un faro o de un campanario: esos árboles se quitan."""
     for s in sorted(m.salida.glob('arboles-*.bin')):
@@ -126,8 +131,9 @@ def playas():
     for i, (n, p) in enumerate(sal):
         if nombre == 'barcelona' and p.centroid.x > -3000: por, tope = 130, 170
         elif nombre == 'barcelona': por, tope = 70, 230
-        g = max(10, min(tope, round(p.area / por)))
-        lineas.append(f"  {{name:{json.dumps(n, ensure_ascii=False)},people:{g},bathers:{round(g * .16)},parasols:{round(g * .26)},seed:{7 + 6 * i},sand:[{','.join(f'[{round(x)},{round(z)}]' for x, z in p.exterior.coords[:-1])}]}}")
+        g = max(10, min(tope, round(p.area / por))); solas = n in SOLAS
+        if solas: g = 14
+        lineas.append(f"  {{name:{json.dumps(n, ensure_ascii=False)},people:{g},bathers:{round(g * .16)},parasols:{0 if solas else round(g * .26)},seed:{7 + 6 * i},sand:[{','.join(f'[{round(x)},{round(z)}]' for x, z in p.exterior.coords[:-1])}]}}")
         if VARADAS.get(n) and p.area > 5000:
             # En fila, tierra adentro, a un tercio de la playa.
             r = np.array(p.minimum_rotated_rectangle.exterior.coords); u, v = r[1] - r[0], r[2] - r[1]

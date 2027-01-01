@@ -10,9 +10,11 @@ import {maresme} from './world-maresme.ts'
 import {barcelona} from './world-barcelona.ts'
 import {garraf} from './world-garraf.ts'
 import {daurada} from './world-daurada.ts'
+import {dauradasur} from './world-dauradasur.ts'
+import {delta} from './world-delta.ts'
 import type {FinePlace} from './far-fine.ts'
 
-export type WorldId='rias'|'creus'|'eivissa'|'brava'|'bravasur'|'maresme'|'barcelona'|'garraf'|'daurada'
+export type WorldId='rias'|'creus'|'eivissa'|'brava'|'bravasur'|'maresme'|'barcelona'|'garraf'|'daurada'|'dauradasur'|'delta'
 type Spot={x:number,z:number}
 export type Shore={
   id:WorldId,name:string,
@@ -65,7 +67,7 @@ export type Far=Shore&{
 
 const rias:Shore={id:'rias',name:'Rías de Galicia',sea:'Ría de Vigo',origin:{lat:42.244,lon:-8.728},
   bounds:{x:-22016,z:-14848,width:38912,depth:30720}}
-export const worlds:readonly Shore[]=[rias,creus,eivissa,brava,bravasur,maresme,barcelona,garraf,daurada]
+export const worlds:readonly Shore[]=[rias,creus,eivissa,brava,bravasur,maresme,barcelona,garraf,daurada,dauradasur,delta]
 export const worldKey='ria-mapa'
 const known=(id:unknown):id is WorldId=>worlds.some(w=>w.id===id)
 
@@ -82,7 +84,7 @@ function current():WorldId{
   return worldOf(location.search,location.search?null:stored)
 }
 const id=current()
-export const far:Far|undefined=([creus,eivissa,brava,bravasur,maresme,barcelona,garraf,daurada] as const).find(w=>w.id===id)
+export const far:Far|undefined=([creus,eivissa,brava,bravasur,maresme,barcelona,garraf,daurada,dauradasur,delta] as const).find(w=>w.id===id)
 export const world:Shore=far??rias
 export const galicia=!far
 /** Who measured what is seen on this map: under the controls and on the chart. */

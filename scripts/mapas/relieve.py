@@ -15,6 +15,9 @@ import importlib.util
 _c = importlib.util.spec_from_file_location('costa_comun', pathlib.Path(__file__).resolve().parents[1] / 'costa/relieve/comun.py')
 costa = importlib.util.module_from_spec(_c); _c.loader.exec_module(costa)
 
+# Puente de Deltebre a Sant Jaume d'Enveja, en metros del mapa delta.
+PUENTE = 4400
+
 def mar(m, d):
     """Máscara del mar a 4 m: lo que queda fuera de la costa de OpenStreetMap.
 
@@ -29,9 +32,23 @@ def mar(m, d):
     marca, _ = label(~np.asarray(lienzo))
     # La esquina sureste es siempre mar abierto, y la noreste también, salvo al sur de Palamós.
     a = marca == marca[-1, -1]
-    assert not a[0, 0] if m.nombre in ('bravasur', 'maresme', 'barcelona', 'garraf', 'daurada') else a[0, -1], 'La costa no cierra'
+    assert not a[0, 0] if m.nombre in ('bravasur', 'maresme', 'barcelona', 'garraf', 'daurada', 'dauradasur', 'delta') else a[0, -1], 'La costa no cierra'
     a = binary_dilation(a)
+    if m.nombre == 'delta': a |= lagunas(m, d, a.shape)
     np.save(f, a)
+    return a
+
+def lagunas(m, d, forma):
+    """El Ebro, de Deltebre al mar, y las lagunas del Delta: agua a ras del mar."""
+    lienzo = Image.new('1', forma[::-1]); pinta = ImageDraw.Draw(lienzo)
+    for q in json.loads((d / 'osm.json').read_text()):
+        if q['t'].get('natural') != 'water' or len(q['p']) < 4: continue
+        x, z = np.array(q['p']).T
+        if abs((x[:-1] * z[1:] - x[1:] * z[:-1]).sum()) / 2 < 5e4 or not (-7000 < x.mean() and -12500 < z.mean() < 8000) or 'canal' in (q['t'].get('water'), q['t'].get('waterway')): continue
+        pinta.polygon([((a - m.x0) / 4, (b - m.z0) / 4) for a, b in q['p']], fill=1)
+    a = np.asarray(lienzo).copy()
+    # Aguas arriba del puente de Deltebre el río se queda en la foto.
+    a[:int((-500 - m.z0) / 4), :int((PUENTE - m.x0) / 4)] &= np.indices(forma)[0][:int((-500 - m.z0) / 4), :int((PUENTE - m.x0) / 4)] < (-9500 - m.z0) / 4
     return a
 
 def corrige(m, d, x0, z0, paso, r):
