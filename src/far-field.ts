@@ -1,10 +1,11 @@
 import {decode,type Grid} from './height-field.ts'
+import {westStrip} from './poniente-land.ts'
 
 // Relief of the maps away from the Rías: one grid of 32 m for the whole map
 // and fine grids of 8 m, each inside one tile (scripts/mapas/relieve.py).
 // Both hold decimetres with a submerged slope, so the shoreline falls where
 // OpenStreetMap draws it. Same shape as the relief of the Rías.
-export async function farField(relief:Uint8Array<ArrayBuffer>,fine:string,rock:Uint8Array<ArrayBuffer>[]=[]){
+export async function farField(relief:Uint8Array<ArrayBuffer>,fine:string,rock:Uint8Array<ArrayBuffer>[]=[],west?:Uint8Array<ArrayBuffer>){
   const [base,...patches]=await Promise.all([decode(relief),...fine.trim().split(/\s+/).filter(Boolean).map(t=>decode(t))])
   if(base.step!==32)throw Error('Paso del mapa inválido')
   const stride=1+Math.floor((base.east-base.x0)/4096),index=new Map<number,Grid[]>()
@@ -40,12 +41,16 @@ export async function farField(relief:Uint8Array<ArrayBuffer>,fine:string,rock:U
       c.surface[k]=under(c.x0+2*i,c.z0+2*j)*(1-weight)+c.surface[k]*weight
     }
   }
+  const strip=west&&await westStrip(west,under)
+  if(strip)peak=Math.max(peak,strip.peak)
   function height(x:number,z:number){
     if(!base.contains(x,z))return NaN
+    const own=strip?.find(x,z)
+    if(own)return Math.max(0,own.sample(x,z))
     for(const c of crags)if(c.contains(x,z))return Math.max(0,c.sample(x,z))
     const bucket=index.get(keyAt(x,z))
     if(bucket)for(const p of bucket)if(p.contains(x,z))return Math.max(0,p.sample(x,z))
     return Math.max(0,base.sample(x,z))
   }
-  return {base,patches,crags,height,peak}
+  return {base,patches,crags,strip,height,peak}
 }
