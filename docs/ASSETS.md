@@ -45,3 +45,19 @@ Para la bañera y las ruedas del **Oceanis 34.1**, consultar las [fotos de Benet
 [sa3]: https://creativecommons.org/licenses/by-sa/3.0/
 [sa2]: https://creativecommons.org/licenses/by-sa/2.0/
 [by2]: https://creativecommons.org/licenses/by/2.0/
+
+## Coto Wagner · superficies y señales de uso
+
+| El cargadero en julio de 2026 | Hormigón de encofrado | Óxido sobre pintura | Marcas de lavado |
+| --- | --- | --- | --- |
+| [![Bene Riobó, desde el agua](pruebas/bajo-rande/fotos/rande-coto-wagner.jpg)](https://commons.wikimedia.org/?curid=197121478) | [![Hormigón](../public/geodata/coto-hormigon.webp)](https://polyhaven.com/a/concrete_layers_02) | [![Acero](../public/geodata/coto-acero.webp)](https://polyhaven.com/a/rusty_metal_05) | [![Manchas](../public/geodata/coto-lavado.webp)](https://polyhaven.com/a/wet_mossy_concrete_wall) |
+
+La fotografía de [Bene Riobó](https://commons.wikimedia.org/?curid=197121478), [CC BY-SA 4.0][sa4], se usa aquí para comparar. Los otros tres recuadros son muestras de materiales [CC0 de Poly Haven](https://polyhaven.com/license) preparados para el juego. El [ensayo de la cámara](revisiones/rande-cargadero/) incluye la ortofoto de 2023 y una segunda vista desde el mar tomada en 2014.
+
+- [Concrete Layers 02](https://polyhaven.com/a/concrete_layers_02), Rob Tuytel. Muestra de 2 × 2 m para los cajones y los apoyos.
+- [Rusty Metal 05](https://polyhaven.com/a/rusty_metal_05), Amal Kumar. Chapa oxidada de 1,25 × 1,25 m.
+- [Wet Mossy Concrete Wall](https://polyhaven.com/a/wet_mossy_concrete_wall), Dario Barresi. Difuso de 2 × 2 m para estudiar manchas y modular el lavado. La máscara se estira en la dirección de la escorrentía.
+
+El [preparador de mapas](../scripts/costa/rande-cargadero.mjs) verifica siete originales de 1024 píxeles por su SHA-256. Se reduce el color en sRGB con la oclusión de poros. Cada archivo de relieve guarda dos componentes de normal OpenGL en rojo y verde y la rugosidad en azul, cuantizados y codificados sin submuestreo. No se incluye el mapa de metal de origen, casi nulo en las superficies oxidadas.
+
+Para reproducirlos con Node 24, curl e ImageMagick 7 basta con ejecutar `node scripts/costa/rande-cargadero.mjs /tmp/coto-originales /tmp/coto-mapas`. El primer directorio es una caché. El segundo recibe cinco WebP. Una copia con ImageMagick diferente puede variar en la compresión.
