@@ -40,5 +40,8 @@ for q in json.load(open(carpeta / 'osm.json')):
     obras.append({'c': 'dique' if clase in ('breakwater', 'groyne') else 'muelle' if clase == 'quay' else 'pantalan',
                   'f': int(t.get('floating') == 'yes'), 'w': round(ancho, 1), 'a': int(cerrada),
                   'p': [round(v, 1) for s in p for v in s]})
+# Muelles pequeños que OpenStreetMap no trae, leídos en la ortofoto de 2023: Portinatx y Port de Sant Miquel.
+if sys.argv[1] == 'eivissa': obras += [{'c': 'muelle', 'f': 0, 'w': w, 'a': 0, 'p': p} for w, p in ((2.6, [9467.4, -21516.0, 9467.4, -21544.0]),
+    (5.0, [9476.0, -21539.5, 9517.0, -21540.0]), (5.0, [2681.5, -17884.0, 2675.5, -17893.0]))]
 (mapa.salida / 'obras.json').write_text(json.dumps(obras, separators=(',', ':')))
 print(len(obras), 'obras', {c: sum(o['c'] == c for o in obras) for c in ('pantalan', 'muelle', 'dique')}, (mapa.salida / 'obras.json').stat().st_size, 'bytes')
