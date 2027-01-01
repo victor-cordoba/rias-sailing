@@ -16,6 +16,10 @@ const shots={
   palma:['capitan',1,0,1,'debajo'],cambio:['capitan',1,.32,1,'debajo'],
   babor:['capitan',-1,0,-1],zurda:['capitan',-1,-.32,-1],gabi:['gabi',1,0,1],gabiAbre:['gabi',1,.32,1],
   patoso:['patoso',-1,0,-1],nemo:['nemo',1,0,1],pirata:['pirata',-1,-.32,-1],infiesta:['infiesta',1,.32,1],
+  // Vista interior de las horquillas. 22 % de mando pone el dedo medio
+  // de Patoso sobre la bifurcación que más penetraba en la piel.
+  radioCapitan:['capitan',1,0,1,'radio'],radioBabor:['capitan',-1,0,-1,'radio'],
+  radioPatoso:['patoso',1,2.36*.22,1,'radio'],radioIzquierda:['patoso',1,2.36*.22,-1,'radio'],
   ojos:['capitan',1,0,1,'ojos'],maniobra:['capitan',1,.32,1,'ojos'],
   alCostado:['nemo',1,-2.36,1,'ojos',90,-47.56],gabiCostado:['gabi',1,-2.36,1,'ojos',90,-47.56],
   infiestaCostado:['infiesta',-1,2.36,-1,'ojos',-90,-47.56],
@@ -137,7 +141,7 @@ try{
           camera.updateProjectionMatrix()
           return
         }
-        const offset=view==='debajo'?[hand*.08,-.146,-.203]:view==='fuera'?[hand*.18,.23,-.31]:
+        const offset=view==='radio'?[-hand*.105,-.102,-.169]:view==='debajo'?[hand*.08,-.146,-.203]:view==='fuera'?[hand*.18,.23,-.31]:
           view==='trailer'?[.61,.25,-.87]:[hand*.15,.122,-.19]
         const eye=new T.Vector3(...centre).add(new T.Vector3(...offset))
         const target=new T.Vector3(...centre)

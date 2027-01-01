@@ -83,3 +83,15 @@ El [ensayo automático](../../../tests/oceanis-radios.test.mjs) carga los dedos 
 ```sh
 BARRIDO_RADIOS=1 node --test tests/oceanis-radios.test.mjs
 ```
+
+### Por el lado de dentro
+
+[![Antes a la izquierda y ahora a la derecha. Arriba, agarre del Capitán. Abajo, el dedo corazón de Patoso cuando cierra la mano sobre el radio horizontal](horquillas.jpg)](horquillas.jpg)
+
+Al girar la rueda un 22 % de su recorrido hacia un lado, el corazón de Patoso se hundía en la horquilla. La rama de carbono se estrecha y se retira un poco hacia la consola al acercarse al aro. Fíjate en la luz que queda entre el dedo y la horquilla en la fila inferior. La mano y la cámara conservan la misma posición. El gris ayuda a ver el contacto sin que interfieran los reflejos.
+
+Para repetir las vistas con la geometría anterior, prepara una copia de `7718cb44` con las dependencias instaladas y apunta `MANOS_ROOT` a esa carpeta. Para la segunda columna basta con la rama que contiene `031274ae` y esta prueba.
+
+```sh
+node scripts/qa/rande-manos.mjs /tmp/mirada arcilla radioCapitan radioBabor radioPatoso radioIzquierda
+```
