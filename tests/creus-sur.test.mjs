@@ -5,6 +5,7 @@ import * as W from '../src/world-creus.ts'
 import {farField} from '../src/far-field.ts'
 import {crowd} from '../src/beach-people.ts'
 import {beaches} from '../src/creus-sur-vida.ts'
+import {borderBeaches} from '../src/creus-frontera-vida.ts'
 import {legsOf,moor} from '../src/far-works.ts'
 import {anna,bastion,castle,clock,forestal,marti,meda,mole,montgo,pere,southPads} from '../src/creus-sur-site.ts'
 
@@ -48,7 +49,7 @@ test('Los edificios propios pisan tierra y apartan las casas generales',()=>{
   assert.ok(Math.hypot(light.x-meda.light.x,light.z-meda.light.z)<12)
 })
 test('Las playas tienen gente en la arena, bañistas en el agua y nadie fuera',()=>{
-  for(const b of beaches){
+  for(const b of [...beaches,...borderBeaches]){
     const {folk}=crowd(b,height),sea=folk.filter(p=>p.afloat)
     assert.ok(folk.length-sea.length>=b.people*.9,b.name)
     assert.ok(sea.length>=(b.bathers??0)*.8,b.name)
