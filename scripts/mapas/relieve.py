@@ -9,7 +9,7 @@ y solo sirve para situar la orilla. No es batimetría."""
 import base64, json, pathlib, sys
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import binary_dilation, gaussian_filter, label
+from scipy.ndimage import binary_dilation, gaussian_filter, label, map_coordinates
 from comun import MAPAS, TESELA
 import importlib.util
 _c = importlib.util.spec_from_file_location('costa_comun', pathlib.Path(__file__).resolve().parents[1] / 'costa/relieve/comun.py')
@@ -51,9 +51,24 @@ def general(m, d):
     p = m.salida / 'relieve.bin'; p.write_bytes(base64.b64decode(texto))
     print(m.nombre, s.shape, 'agua', round(float((s <= 0).mean()), 3), p.stat().st_size // 1024, 'KB', 'cima', s.max())
 
+def relieve2(m, d, t):
+    """Relieve de 2 m de una tesela. El MDT02 tiene huecos a cero en algún cabo:
+    ahí vale el de 5 m."""
+    x, z = m.esquina(t)
+    r = np.load(d / f'{t}-relieve.npy')
+    g = np.load(d / 'relieve8.npy')
+    i, j = (x - m.x0) // 8, (z - m.z0) // 8
+    b = np.pad(np.minimum(g[j:j + 514, i:i + 514], 2000), ((0, 1), (0, 1)), 'edge')
+    n = np.arange(r.shape[0]) / 4
+    b = map_coordinates(b, np.meshgrid(n, n, indexing='ij'), order=1, mode='nearest')
+    hueco = (b > 3) & (r < .5)
+    if hueco.sum() < 300: return r
+    w = gaussian_filter(binary_dilation(hueco, iterations=12).astype('f4'), 4)
+    return np.where(hueco, b, r * (1 - w) + b * w)
+
 def fino(m, d, t):
     x, z = m.esquina(t)
-    r = corrige(m, d, x, z, 2, np.load(d / f'{t}-relieve.npy'))
+    r = corrige(m, d, x, z, 2, relieve2(m, d, t))
     agua = r < .3
     # Caja que abarca la orilla y 250 m más, dentro de la tesela.
     b = 128  # bloques de 256 m

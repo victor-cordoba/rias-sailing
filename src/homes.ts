@@ -62,7 +62,7 @@ export function homesGeometry(list:Home[],height:Height){
     const low=Math.min(ground,...ring.map(q=>height(q[0],q[1])))-.6
     if(!Number.isFinite(low))continue
     const [r,g,b]=p.roof,warm=r-b,light=(r+g+b)/3
-    const tiled=p.h<16&&p.d<22&&(warm>16||light<96&&p.w*p.d<300),shed=!tiled&&p.w*p.d>520&&p.h<13
+    const tiled=p.h<16&&p.d<22&&(warm>16||light<96&&p.w*p.d<300),shed=galicia&&!tiled&&p.w*p.d>520&&p.h<13
     const seed=Math.abs(Math.sin(p.x*12.9898+p.z*78.233)*43758.5453)%1
     const eaves=ground+(tiled?Math.max(2.5,p.h-Math.min(1.5,p.d*.12)):p.h)
     // Walls: bays across and storeys up, so windows are never cut.

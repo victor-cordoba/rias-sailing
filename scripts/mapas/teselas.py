@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import binary_dilation, binary_opening, distance_transform_edt, gaussian_filter, maximum_filter, zoom
 from comun import MAPAS, TESELA
-from relieve import corrige
+from relieve import corrige, relieve2
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1] / 'costa/relieve'))
 from casas import cuerpos
 
@@ -78,7 +78,7 @@ def casas(m, lista, x0, z0, foto, azar):
             dado = azar.random()
             if t.get('building') in ('garage', 'shed', 'hut', 'service') or area < 45: pisos = 1
             elif t.get('building') in ('industrial', 'warehouse', 'retail', 'supermarket'): pisos = 2
-            elif t.get('building') in ('apartments', 'hotel'): pisos = 4 + (dado > .5)
+            elif t.get('building') in ('apartments', 'hotel'): pisos = (3 if m.nombre == 'creus' else 4) + (dado > .6)
             elif area > 420: pisos = 2 + (dado > .4) + (dado > .8)
             else: pisos = 1 + (dado > .42) + (dado > (.8 if m.nombre == 'creus' else .93))
         alto = min(60, 3 * pisos + .5 + azar.random() * .5)
@@ -118,7 +118,7 @@ def copas(m, bosques, foto, r, tierra, casa, azar):
 
 def tesela(m, d, t):
     x0, z0 = m.esquina(t); azar = np.random.default_rng(int(t.replace('-', '')) + 7)
-    r = corrige(m, d, x0, z0, 2, np.load(d / f'{t}-relieve.npy'))[:2048, :2048]
+    r = corrige(m, d, x0, z0, 2, relieve2(m, d, t))[:2048, :2048]
     foto = np.asarray(Image.open(d / f'{t}-foto.jpg')); agua = r < .3
     media = np.asarray(Image.fromarray(foto).resize((2048, 2048), Image.BILINEAR)).astype('f4')
     roca, alto, rug, tierra = penas(r, media, agua)
