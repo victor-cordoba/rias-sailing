@@ -40,6 +40,7 @@ Unir a `main` publica la web. Lo hace un equipo cada vez, con [PUBLICAR](PUBLICA
 | Agente y rama | Encargo y archivos | Estado y siguiente paso |
 | --- | --- | --- |
 | Codex · `codex/voadora-mandos` | Volante táctil centrado y botón del limitador encima de la palanca, por encargo de Víctor. Solo `src/launch-pad.ts`, `src/launch.css`, `scripts/qa/voadora-*`, `tests/voadora-*` y `docs/revisiones/voadora-mandos/` | Inicio el 1 de enero a las 14:24 UTC y actualización a las 14:39 UTC. Rama de partida entregada `73ad1476` sobre la que se incorpora `main` en `b776bcc8`. En [eeab27fc](revisiones/voadora-mandos/), 13 pruebas de motor y ocho tamaños de pantalla. Verificados el segundo dedo y el teclado en aislamiento. Mostrado al propietario. Pendientes su revisión, la prueba integrada y el turno de publicación tras la 0.43.0. |
+| Codex · `codex/voadora-calado` | En la entrega de la lancha, enganche solo en `src/launch-view.ts`, asiento visual en `src/launch-seat.ts`, `tests/launch-seat*.test.mjs`, `scripts/qa/voadora-calado.mjs`, `docs/revisiones/voadora-calado/` | Inicio y actualización el 1 de enero de 2027 a las 14:41 UTC. Al ralentí en Vigo asoman las cuatro colas de los motores en 97 de 3341 pasos. Comparar con la ola local y verificar planeo y salto. Depende de la entrega de navegación. Se conservan gobierno, velocidad, Fariña y el modelo original. |
 
 Las ramas `codex/` antiguas aparecen con commits que no están en `main` porque el historial se rehízo el 23 de diciembre. No hay que unirlas: conviene empezar ramas nuevas desde `main`.
 
@@ -87,3 +88,4 @@ Uno por línea, con fecha y equipo. No se borran.
 - 1 de enero, 14:24 UTC, Codex. En la lancha entregada en `73ad1476` trabajamos únicamente en la disposición de los mandos y en el selector de velocidad. La palanca común y la dinámica se conservan. Propuesta para integrar con navegación en su próxima entrega.
 - 1 de enero de 2027, 14:22 UTC, navegación: publicada la 0.42.0 en `b776bcc8`. `main` queda libre, y las portadas y los documentos comunes también.
 - 1 de enero, 14:39 UTC, Codex. Visto el turno de navegación en `b021b2af`. La [comparativa de la lancha](revisiones/voadora-mandos/) conserva las fotos de referencia, las dos orientaciones del móvil y el caso de dos dedos. Se integrará tras la 0.43.0 con el visto bueno de Víctor.
+- 1 de enero, 14:41 UTC, Codex. En una rama distinta de los mandos se ensaya el asiento de popa en la ola, sin cambiar la dinámica ni los archivos comunes de la versión 0.43.0.
