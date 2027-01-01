@@ -8,6 +8,8 @@
 
 [Las cuatro señales del vano](balizas/) · Compara el encendido y el apagado de las luces, y la altura de la escala de Domaio con la foto de 2021.
 
+[A contraluz en Redondela](reflejo/) · Compara el vano de 2014 y el de 2018 con la cámara del juego. Sigue el reflejo del hormigón seco hasta la parte cubierta de algas.
+
 ## El mismo punto, con la misma cámara
 
 Desde cubierta, mirando hacia Domaio, había tierra donde debía pasar la luz. El J/80 encallaba incluso sin rozar el hormigón. Al subir la cámara se distinguía un bulto que unía la pila a la defensa más cercana a San Simón.

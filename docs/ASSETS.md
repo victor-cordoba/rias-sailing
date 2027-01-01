@@ -144,3 +144,11 @@ PNOA Máxima Actualidad, © Instituto Geográfico Nacional y Xunta de Galicia. [
 | [![La escala de la defensa y el poste rojo](revisiones/rande-cimentacion/balizas/fotos/escala-hombredhojalata.png)](https://commons.wikimedia.org/?curid=105304001) | [![La cara del canal y la señal verde](revisiones/rande-cimentacion/balizas/fotos/sur-juantiagues.png)](https://commons.wikimedia.org/?curid=41954226) |
 
 Recortes de HombreDHojalata, 2021, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), y juantiagues, 2014, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). La [ficha de medidas y créditos](revisiones/rande-cimentacion/balizas/fuentes.md) incluye también [la vista oeste](https://commons.wikimedia.org/?curid=52986598) de farrangallo, 2010, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), y dos ortoimágenes expeditas del PNOA LiDAR 2024, © Instituto Geográfico Nacional y Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Las fotos originales y las ortofotos solo sirven de referencia. El [modelo del poste, la óptica y la escala](../src/rande-balizas.ts) se construye en el juego.
+
+### El travesaño de Redondela y sus reflejos
+
+| Antes de la ampliación | Con los cajones laterales |
+| --- | --- |
+| [![Dos defensas separadas de la base del pilono de Redondela](revisiones/rande-cimentacion/reflejo/rande-contraluz.jpg)](https://commons.wikimedia.org/?curid=41954141) | [![Las tres calzadas y sus tirantes](revisiones/rande-cimentacion/reflejo/rande-ampliado.jpg)](https://www.flickr.com/photos/juantiagues/42606824885/) |
+
+*juantiagues, 22 de junio de 2014 y 27 de junio de 2018, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Copias de Wikimedia Commons y Flickr sin recortar. Solo para [comprobar la perspectiva y el reflejo](revisiones/rande-cimentacion/reflejo/). Los materiales y la geometría del juego se crean por separado.*

@@ -52,3 +52,15 @@ A los 27 s, desde `canal` y `huella`, el terreno interpolado en `79e13e51` une l
 | Mediodía, 27,00 s, `47072191` | En Domaio el último peldaño toca el agua. El primer modelo extrapolaba la escala hasta el pie sumergido. | [Fotografía de 2021, antes y después](revisiones/rande-cimentacion/balizas/). En `37aa712b` la base de los montantes pasa a 1,42 m y quedan 11 peldaños. | Revisado en ambos motores. La cota depende de la marea de la fotografía. |
 | Mediodía, 27,00 s, `47072191` | La antigua pasarela dejaba un rectángulo oscuro sobre el frente. | La huella pasa a ser una [mancha que sigue la junta](revisiones/rande-cimentacion/balizas/#la-superficie-a-la-luz-del-día) en el mismo material de hormigón. | Revisado en `37aa712b`. |
 | Noche, 27,12 y 27,62 s, `37aa712b` | Desde la entrada, las luces apenas ocupan unos píxeles. Una mirada al plano general puede confundirlas con tierra. | [Seis parejas por motor](revisiones/rande-cimentacion/balizas/#dos-instantes-de-la-misma-noche), cuatro a distancia y dos cerca. Se comprueban el aumento en el canal de color del destello y el tinte del halo. | Pasan WebGL 2 y WebGPU por software. Pendiente la fase real. |
+
+## Redondela desde el agua
+
+[![El hueco entre las defensas, antes de la ampliación de Rande](revisiones/rande-cimentacion/reflejo/rande-contraluz.jpg)](https://commons.wikimedia.org/?curid=41954141)
+
+*juantiagues, 2014, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). [Fotograma desde un punto equivalente y dos fechas reales](revisiones/rande-cimentacion/reflejo/).*
+
+| Instante | Problema y causa | Cambio | Evidencia y estado |
+| --- | --- | --- | --- |
+| 27 s, Domaio y Redondela | El mar reflejaba el cielo donde la defensa tapa la vista. | `cedf845d` comprueba las ocho caras de cada bloque. | [Desde el sureste](revisiones/rande-cimentacion/reflejo/espejo-se-piedra.jpg). Se recuperó el objeto, aunque aún brillaba demasiado. |
+| 27 s, mismo oleaje | La reflexión usaba un solo gris en toda la altura de la piedra. | `f6dafe04` consulta la cota del primer impacto y el color de las algas. | Comparadas cuatro caras en WebGL 2 y dos en WebGPU. [WebGL 2](revisiones/rande-cimentacion/reflejo/espejo-se-algas.jpg) y [WebGPU](revisiones/rande-cimentacion/reflejo/espejo-se-webgpu.jpg) resueltos en Chromium por software. |
+| 27 s, vista de la pila sur desde el vano | En la cámara aproximada el travesaño se desvía dos píxeles por eje, pero la defensa oeste se ve unos 33 píxeles hacia el centro. | Se conserva el vuelo georreferenciado y se anota la incertidumbre de la focal y del punto de vista. | [Medición repetible](../scripts/qa/rande-contraluz.mjs). Pendiente de una segunda referencia desde el agua con posición conocida. |
