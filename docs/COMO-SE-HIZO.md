@@ -205,6 +205,16 @@ Víctor quería un modo medio oculto y gracioso: una lancha para ver toda la cos
 4. **No se rompe.** Ni daños ni averías. Contra la orilla se para, y se sale marcha atrás.
 5. **La lona también es 3D.** El programa deja caer una tela sobre la lancha, la ata con cabos y hace la foto de la tarjeta.
 
+**Desde el volante, en pruebas.** El patrón gira la misma rueda que se ve desde fuera. Los puntos de agarre siguen al aro. Fijamos el centro del gesto hasta levantar el dedo para que una ola no dé un volantazo por ti. El límite de velocidad se elige encima de la palanca y deja libre la vista hacia proa.
+
+| [Interboot, 2023](https://commons.wikimedia.org/?curid=139942975) | [La prueba en la ría](revisiones/voadora-patron/acabado/) |
+| --- | --- |
+| [![Goma, costura y acero mojado](revisiones/voadora-patron/acabado/pespunte-interboot.webp)](https://commons.wikimedia.org/?curid=139942975) | [![Las puntadas y los reflejos de los radios en el simulador](revisiones/voadora-patron/acabado/acero-mesa.webp)](revisiones/voadora-patron/acabado/acero-mesa.webp) |
+
+*Detalle de la [foto de MB-one](https://commons.wikimedia.org/?curid=139942975), recortada para la comparación. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*
+
+La primera toma nos dio una sorpresa. Se veía la costura, pero en una de las pruebas con WebGL 2 los seis tubos salían negros. El acero reapareció al dejar el filtro trilineal sin anisotropía en la textura del aro. [Las dos tomas](revisiones/voadora-patron/acabado/#por-qué-desaparecía-el-acero) explican por qué ahora medimos la luz de los radios en seco y con lluvia.
+
 Falta llevarla en un teléfono de verdad.
 
 Y la 0.44.0, con los dos mapas del Mediterráneo mucho más grandes:

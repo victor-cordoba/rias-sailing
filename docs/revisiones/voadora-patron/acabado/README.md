@@ -66,6 +66,31 @@ El [revestimiento](../../../../src/launch-finish-grip.ts) genera el grano, la ru
 
 En [`286fb760`](https://github.com/victor-cordoba/rias-sailing/commit/286fb760), repetí el plano general, la lluvia y tres detalles por motor. El plano general sigue en 132.413 triángulos y 51 dibujos. Los tres detalles dan 130.129 y 48 con los ojos a 1,653 m y un campo vertical de 21°. La cámara no se desplaza al llevar la rueda hasta su tope de 0,42 radianes.
 
+## Por qué desaparecía el acero
+
+Al rodar en WebGL 2 con Mesa se veía el pespunte pero el centro del volante quedaba negro. Separamos la rueda del oleaje y repetimos el plano con la misma iluminación. El aro recorre la textura y cada tubo utiliza una coordenada fija. En esa combinación, el filtro anisotrópico a 2 daba negro. Dejamos la interpolación trilineal y los niveles de detalle con anisotropía 1.
+
+| Antes, en Mesa | Mismo plano con el filtro corregido |
+| --- | --- |
+| [![El buje y los tubos no reflejan luz](acero-negro.webp)](acero-negro.webp) | [![Se distinguen el acero y la cabeza de los tornillos](acero-mesa.webp)](acero-mesa.webp) |
+
+En [`d6647e51`](https://github.com/victor-cordoba/rias-sailing/commit/d6647e51) repetimos la prueba con la versión anterior del aro y verificamos que la alarma saltaba con los dos radios negros. El [control de imagen](../../../../scripts/qa/voadora-finish.mjs) mide la luma de dos recortes en la captura de 1056 × 704, antes de pasarla a WebP. En cada zona la media tiene que superar 70 sobre 255 y menos del 5 % puede tener los tres canales por debajo de 4. Son umbrales de esta toma, a plena luz.
+
+| Chromium por software | Seco, arriba y abajo | Con lluvia, arriba y abajo |
+| --- | --- | --- |
+| WebGL 2 · Mesa antes | 2,78 y 29,55 | Sin medir |
+| WebGL 2 · Mesa | 116,49 y 124,91 | 116,10 y 123,45 |
+| WebGL 2 · SwiftShader | 116,67 y 125,13 | 116,28 y 123,66 |
+| WebGPU · SwiftShader | 116,66 y 125,13 | 116,27 y 123,66 |
+
+## De la mesa de pruebas a la ría
+
+| Rueda en el centro | Toque sobre el limitador |
+| --- | --- |
+| [![El tope de 70 nudos se lee encima de la palanca](patron-aro.webp)](patron-aro.webp) | [![Paseo, A fondo y Volando sin tapar el horizonte](patron-palanca.webp)](patron-palanca.webp) |
+
+Dos fotogramas de la misma partida, separados un segundo. En el navegador táctil de prueba, de 1194 × 834, el eje del gesto sigue a 597 píxeles del borde izquierdo. Queda la comprobación sobre iPad.
+
 ## Repetición
 
 El [guion de taller](../../../../scripts/qa/voadora-finish.mjs) dibuja la consola antes de recibir la sombra de contacto y espera su llegada. Se probaron cinco tomas en cada motor a 1056 × 704 en Chromium por software. [Detalle mojado en WebGPU](menisco-gpu-canto-lluvia.webp). La disponibilidad de los controles se comprueba [en la partida](../), por separado.
@@ -81,4 +106,6 @@ WEBGPU=0 node scripts/qa/voadora-finish.mjs /tmp/despues-gl
 WEBGPU=1 node scripts/qa/voadora-finish.mjs /tmp/despues-gpu
 ```
 
-La segunda orden contrasta el mapa existente con Blender 4.3, NumPy y Pillow. Añade `--hornear` para regenerarlo. Las imágenes de material representan [`a232c0e6`](https://github.com/victor-cordoba/rias-sailing/commit/a232c0e6). [Procedencia de la geometría y las texturas](../../../../ASSETS.md#gelcoat-de-a-voadora--1-1-2027).
+Para el control negativo en Mesa, `WEBGPU=0 BASE=adfe71ad node scripts/qa/voadora-finish.mjs /tmp/fallo aro` debe guardar `aro.png` y parar con «Radio de acero sin luz». Usa un Chromium configurado para Mesa a través de `CHROME_PATH`.
+
+El guion `voadora-contact.mjs` contrasta el mapa existente con Blender 4.3, NumPy y Pillow. Añade `--hornear` para regenerarlo. Las imágenes de material representan [`a232c0e6`](https://github.com/victor-cordoba/rias-sailing/commit/a232c0e6). [Procedencia de la geometría y las texturas](../../../../ASSETS.md#gelcoat-de-a-voadora--1-1-2027).

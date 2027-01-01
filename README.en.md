@@ -99,6 +99,14 @@ At the end of the boat list, in **Ajustes → Barco** (Settings → Boat), somet
 
 There is no damage and nothing breaks. If you hit the shore, pull the lever back, turn round and carry on. It is there to see the whole coast quickly, not to race.
 
+**In testing · Patrón.** Steer with a finger on the wheel in the middle of the screen. Tap **Limitador** above the throttle with your other thumb. Pick a speed limit to close the menu. The throttle stays where you left it.
+
+| [Real helm at Interboot](https://commons.wikimedia.org/?curid=139942975) | [On board A Voadora in the test build](docs/revisiones/voadora-patron/) |
+| --- | --- |
+| [![Paired steel spokes and a throttle on the right](docs/revisiones/voadora-mandos/interboot.jpg)](https://commons.wikimedia.org/?curid=139942975) | [![Centred wheel and the three speed limits above the throttle](docs/revisiones/voadora-patron/acabado/patron-palanca.webp)](docs/revisiones/voadora-patron/acabado/patron-palanca.webp) |
+
+*Photo by [MB-one](https://commons.wikimedia.org/?curid=139942975), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*
+
 <a name="costa"></a>
 
 ## From San Simón to Baiona
