@@ -118,6 +118,7 @@ import {press} from './press'
 import {pace as keepPace,shares} from './pace'
 import {bench,type Leg} from './bench'
 import {makeScene} from './scene'
+import {idleHomes} from './homes.ts'
 import {hoist,painted} from './hoist'
 import {clearSide,covered,film as roll,landed,titleCard,type TitleCard} from './title'
 import {start,defaults,step} from './sim'
@@ -1893,6 +1894,7 @@ async function launch(){
   // suppress direct draws made by the scene or its QA harness.
   let sampleStart=performance.now(),frames=0,sight=0,still=''
   const stillKey=(buoy:boolean|Point)=>JSON.stringify([viewState(),s,c,onboard,buoy,!!race,magnified,closeUp,rigView,visit,railView,crew.value,portrait])
+  const shoreVisible=()=>!opening&&!settings.open&&school.hidden&&get('chart-panel').hidden&&!document.querySelector('dialog[open]')
   function invalidate(){still=''}
   // Inicio: la cámara rodea una copia del barco. La partida espera intacta y
   // vuelve cuando el barrido tapa la pantalla.
@@ -2154,7 +2156,7 @@ async function launch(){
       // final view, otherwise each target in pause costs a second frame.
       still=paused?stillKey(buoy):''
       frames++
-    }
+    }else if(galicia)idleHomes(scene,shoreVisible)
     if(s.deck)deckHands.place(side=>{
       if(!inspecting)return
       const [x,y,z]=cleatAt(side)

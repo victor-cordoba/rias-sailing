@@ -73,3 +73,46 @@ export function shoreOrder(height:Height,large:(p:Home)=>boolean,span:number){
     return index
   }
 }
+
+// Este trabajo solo avanza si la vista en pausa ya iba a saltarse el
+// dibujo. La llegada de una lista habilita el siguiente turno. Sin
+// temporizadores ni bucle de render propio.
+type Step='empty'|'hidden'|'shown'
+export function shoreRest(build:(x:number,z:number,mag:boolean)=>Step,
+                          relevant:(key:string,x:number,z:number,mag:boolean)=>boolean){
+  let east=Infinity,south=Infinity,lens=false,queued=false,preview=false,changed=false,steps=0
+  const waiting=new Set<string>()
+  function request(key:string){waiting.add(key)}
+  function settled(){
+    for(const key of waiting)if(relevant(key,east,south,lens))return false
+    return true
+  }
+  function ready(key:string){
+    waiting.delete(key)
+    if(Number.isFinite(east)&&relevant(key,east,south,lens))queued=settled()
+  }
+  function frame(x:number,z:number,mag:boolean,result:Step){
+    if(!vigoCrossing(x,z)){east=Infinity;queued=false;return}
+    if(x!==east||z!==south||mag!==lens){
+      east=x;south=z;lens=mag;steps=0;preview=false
+    }
+    // Un dibujo normal ya incluye los edificios preparados.
+    queued=result!=='empty'&&settled()
+    changed=false
+  }
+  function idle(canBuild?:()=>boolean){
+    if(!queued||canBuild&&!canBuild())return false
+    const result=build(east,south,lens)
+    if(result==='empty')queued=false
+    else{
+      steps++
+      if(result==='shown')changed=true
+      if(preview||steps<16)return false
+    }
+    if(!changed)return false
+    changed=false
+    preview=true
+    return true
+  }
+  return {request,ready,frame,idle}
+}
