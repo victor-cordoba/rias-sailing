@@ -200,3 +200,17 @@ test('Las dos yemas del índice siguen los triángulos del aro durante el giro y
     assert.ok(mm>=-1&&mm<=1.25,'Índice a '+mm+' mm en el fotograma '+i)
   }
 })
+
+test('Las falanges distales de los dos meñiques se acercan al aro y dejan libres los radios',()=>{
+  const {hull}=boat()
+  launchHelm(hull,0,size)
+  const body=parseBody(bytes('tripulacion/capitan.bin'))
+  const digits=parseFingers(bytes('tripulacion/capitan-dedos.bin'))
+  // La base del meñique toca la goma incluso si la yema queda a 13 mm.
+  // Medir solo la última falange. La prueba de toda la mano vigila los radios.
+  const tips=tipStudy(hull,hull.getObjectByName(wheelName),body,digits,undefined,5)
+  assert.equal(tips.length,216)
+  for(const [i,pair] of tips.entries())for(const mm of pair){
+    assert.ok(mm>=-1&&mm<9,'Meñique a '+mm+' mm en el fotograma '+i)
+  }
+})

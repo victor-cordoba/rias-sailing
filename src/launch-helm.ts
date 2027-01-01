@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import {attribute} from 'three/tsl'
 import {bodyFor,crewSolver,type Body} from './crew-body.ts'
-import {articulate,fingersFor,type Fingers} from './crew-fingers.ts'
+import {articulate,fingersFor,type Fingers,type Little} from './crew-fingers.ts'
 import {cross,minus,dot,plus,unit,type Frame,type V} from './crew-frames.ts'
 import type {Role} from './crew-greet.ts'
 
@@ -141,13 +141,9 @@ export function launchHands(id:Role,body:Body,f:Fingers){
     const a=attrs[key] as T.InterleavedBufferAttribute
     geo.setAttribute(key,new T.InterleavedBufferAttribute(facing,a.itemSize,a.offset,a.normalized))
   }
-  const fingers=articulate(geo,f)
+  // atWheel mantiene la copia estática y actualiza solo la franja de los dedos.
+  const fingers=articulate(geo,f,true)
   if(!fingers)return
-  // En Three 180 DynamicDrawUsage fuerza el envío en cada dibujo, incluso
-  // si hold() no cambia la postura. En estas dos copias basta la versión
-  // que avanzan los dedos al girar y el intervalo de manos de abajo.
-  pos.setUsage(T.StaticDrawUsage)
-  facing.setUsage(T.StaticDrawUsage)
   const joints={...body.header.joints},{x,y,u,v,curl,thumb,indexLift=0}=fit(id)
   for(const side of ['.L','.R']){
     const grip=joints['grip'+side],axis=unit(joints['thumb'+side])
@@ -158,8 +154,7 @@ export function launchHands(id:Role,body:Body,f:Fingers){
     joints['thumb'+side]=unit(plus(plus(axis,along,u),out,v))
   }
   const {solve}=crewSolver({bones:body.header.bones,joints})
-  let start=Infinity,end=0,last=NaN
-  for(const i of f.index){start=Math.min(start,i);end=Math.max(end,i+1)}
+  let last=NaN
   function hold(steer:number){
     if(Math.abs(last-steer)<.004)return
     last=steer
@@ -167,13 +162,11 @@ export function launchHands(id:Role,body:Body,f:Fingers){
       const t=.5+.5*(side?steer:-steer)
       // Al rotar la muñeca del Capitán también cambia el ángulo del
       // índice. Sin esa compensación la yema se separaba hasta 4,56 mm.
-      fingers!.shape(side,'puño','suelta',[thumb(t),curl[0]+indexLift*t,curl[1],curl[2],curl[3]])
+      // El meñique queda fuera del radio doble. Flexionar el nudillo a
+      // 77° y repartir el cierre entre las dos últimas falanges al virar.
+      const little:Little|undefined=id==='capitan'?[-.62,.53+.27*(1-t)**2,.92-.68*t]:undefined
+      fingers!.shape(side,'puño','suelta',[thumb(t),curl[0]+indexLift*t,curl[1],curl[2],curl[3]],little)
     }
-    // Solo se sube a la GPU la franja que contiene las dos manos.
-    pos.clearUpdateRanges()
-    pos.addUpdateRange(3*start,3*(end-start))
-    facing.clearUpdateRanges()
-    facing.addUpdateRange(facing.stride*start,facing.stride*(end-start))
   }
   return {geo,solve,hold}
 }

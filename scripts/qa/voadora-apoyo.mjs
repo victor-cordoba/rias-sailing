@@ -45,14 +45,14 @@ function rubber(geometry){
   }
 }
 
-export function tipStudy(hull,wheel,body,digits,record=JSON.parse(readFileSync(take,'utf8'))){
+export function tipStudy(hull,wheel,body,digits,record=JSON.parse(readFileSync(take,'utf8')),digit=2){
   const distance=rubber(wheel.geometry),size=pilotScale(false)
   const {geo,hold,solve}=launchHands('capitan',body,digits)
-  const {position,skinWeight,skinIndex}=geo.attributes,tips=[[],[]]
+  const {position,skinWeight,skinIndex}=geo.attributes,tips=[[],[]],tip='finger'+digit+'-3.'
   // La primera influencia identifica la falange distal. Excluir del
   // diagnóstico la base del dedo y los vértices de la palma.
   for(let j=0;j<digits.vertices;j++){
-    if(!digits.bones[digits.bone[4*j]].startsWith('finger2-3.'))continue
+    if(!digits.bones[digits.bone[4*j]].startsWith(tip))continue
     tips[j<digits.left?0:1].push(digits.index[j])
   }
   assert.ok(tips.every(row=>row.length))
@@ -96,4 +96,7 @@ if(import.meta.main){
   const all=readings.flat()
   console.log('Índices en mm · mínimo, máximo y muestra 156',Math.min(...all),Math.max(...all),readings[156])
   console.log('Contactos a menos de 1 mm',all.filter(v=>Math.abs(v)<1).length,'de',all.length)
+  const little=tipStudy(hull,hull.getObjectByName('Volante · A Voadora'),body,fingers,undefined,5)
+  const pinkies=little.flat()
+  console.log('Meñiques en mm · mínimo, máximo y muestra 156',Math.min(...pinkies),Math.max(...pinkies),little[156])
 }

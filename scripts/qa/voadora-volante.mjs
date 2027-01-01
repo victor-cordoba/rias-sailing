@@ -12,7 +12,7 @@ const root=resolve(process.env.ROOT||'.'),gpu=process.env.WEBGPU==='1'
 const inspect=join(root,'src','inspeccion-qa.ts')
 const base=process.env.ANTES
 if(base)assert.match(base,/^[0-9a-f]{7,40}$/)
-const macro=['indice-izq','indice-der']
+const macro=['indice-izq','indice-der','meñique-izq','meñique-der']
 let grip
 if(shots.some(s=>macro.includes(s))){
   const data=new URL('../../docs/revisiones/voadora-patron/giro.json',import.meta.url)
@@ -124,9 +124,15 @@ try{
         if(key==='indice-izq'){
           camera.position.set(-.278,1.470,1.203)
           camera.lookAt(-.3062,1.5971,1.1534)
-        }else{
+        }else if(key==='indice-der'){
           camera.position.set(-.248,1.474,1.211)
           camera.lookAt(-.1532,1.5477,1.1764)
+        }else if(key==='meñique-izq'){
+          camera.position.set(-.454,1.426,1.208)
+          camera.lookAt(-.411,1.55,1.180)
+        }else{
+          camera.position.set(-.111,1.333,1.248)
+          camera.lookAt(-.105,1.452,1.219)
         }
         camera.near=.072
         camera.fov=29
