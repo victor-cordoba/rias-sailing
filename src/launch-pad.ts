@@ -29,10 +29,21 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
   pad.setAttribute('role','group')
   pad.setAttribute('aria-label','Mandos de la lancha')
   pad.innerHTML=`<div id="launch-wheel" role="slider" tabindex="0" aria-label="Volante" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">${wheelArt}</div>
+  <p class="pace"><b id="launch-speed">0</b><span>nudos<small id="launch-kmh">0 km/h</small></span></p>
   <div class="throttle">
-    <div class="pace"><p><b id="launch-speed">0</b><span>nudos<small id="launch-kmh">0 km/h</small></span></p>
-      <div class="tops" role="group" aria-label="Velocidad máxima"><span aria-hidden="true">Velocidad máxima</span>${gears.map((g,i)=>
-        `<button type="button" data-gear="${i}" aria-pressed="false">${g.name}<i>${g.label}</i></button>`).join('')}</div></div>
+    <div class="limiter">
+      <button type="button" id="launch-limit" aria-controls="launch-limits" aria-expanded="false">
+        <svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 20a12 12 0 1 1 20 0M6 7l2 2m6-5v3m8 0-2 2"/>
+          <path d="M14 16l6-6"/><circle cx="14" cy="16" r="2" fill="currentColor"/>
+        </svg>
+        <span>Limitador<strong id="launch-limit-value"></strong></span>
+      </button>
+      <div class="tops" id="launch-limits" role="group" aria-labelledby="launch-limits-title" hidden>
+        <span id="launch-limits-title">Velocidad máxima</span>
+        ${gears.map((g,i)=>`<button type="button" data-gear="${i}" aria-pressed="false">${g.name}<i>${g.label}${g.label==='∞'?'':' kn'}</i></button>`).join('')}
+      </div>
+    </div>
     <div id="launch-lever"><input id="launch-gas" type="range" min="-100" max="100" value="0" aria-label="Palanca de velocidad"></div>
   </div>`
   document.querySelector('footer')!.append(pad)
@@ -69,16 +80,61 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
 
   // The lever of the auxiliary engine, over its own range.
   gas.addEventListener('input',()=>{if(s.launch)s.launch.lever=detent(+gas.value/100)})
-  for(const button of tops)button.addEventListener('pointerdown',()=>select(+button.dataset.gear!))
-  for(const button of tops)button.addEventListener('click',()=>select(+button.dataset.gear!))
-  function select(gear:number){
-    if(!s.launch||s.launch.gear===gear)return
-    s.launch.gear=gear
-    chosen(gear)
+  // El limitador no desplaza la palanca. Confirmar al levantar el dedo evita
+  // cambiar de marcha si el jugador desliza fuera de una opción.
+  const limit=at<HTMLButtonElement>('#launch-limit'),value=at('#launch-limit-value')
+  const menu=at('#launch-limits'),picker=at('.limiter')
+  function closeLimit(focus=false){
+    if(menu.hidden)return
+    menu.hidden=true
+    limit.setAttribute('aria-expanded','false')
+    if(focus)limit.focus({preventScroll:true})
   }
+  limit.addEventListener('click',e=>{
+    if(!menu.hidden||!s.launch){closeLimit();return}
+    menu.hidden=false
+    limit.setAttribute('aria-expanded','true')
+    if(!e.detail)tops[s.launch.gear].focus({preventScroll:true})
+  })
+  for(const [gear,button] of tops.entries())button.addEventListener('click',()=>{
+    if(!s.launch||menu.hidden)return
+    closeLimit(true)
+    if(s.launch.gear===gear)return
+    s.launch.gear=gear
+    show()
+    chosen(gear)
+  })
+  // El segundo dedo, mientras el primero lleva la rueda, no genera el
+  // click táctil del dedo principal. Solo vale si termina en su propio botón.
+  picker.addEventListener('pointerup',e=>{
+    if(e.isPrimary||e.pointerType!=='touch')return
+    const button=(e.target as Element).closest('button')
+    if(button?.contains(document.elementFromPoint(e.clientX,e.clientY)))button.click()
+  })
+  function outside(e:Event){
+    if(!menu.hidden&&!picker.contains(e.target as Node))closeLimit()
+  }
+  document.addEventListener('pointerdown',outside,true)
+  document.addEventListener('focusin',outside)
 
   // The arrows belong to the launch before the tiller and the sheet hear them.
   window.addEventListener('keydown',e=>{
+    if(!menu.hidden){
+      if(e.key==='Escape'){
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        closeLimit(true)
+        return
+      }
+      if(picker.contains(e.target as Node)&&(e.key==='ArrowDown'||e.key==='ArrowUp')){
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        const i=tops.indexOf(e.target as HTMLButtonElement)
+        const next=i<0?s.launch?.gear??0:(i+(e.key==='ArrowDown'?1:-1)+tops.length)%tops.length
+        tops[next].focus({preventScroll:true})
+        return
+      }
+    }
     if(!s.launch||busy()||e.target instanceof HTMLInputElement&&e.target!==gas||e.target instanceof HTMLSelectElement)return
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
       e.preventDefault()
@@ -89,6 +145,7 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
   },true)
   window.addEventListener('keyup',e=>{if(keys.delete(e.key))held()},true)
   function release(){
+    closeLimit()
     helm=undefined
     keys.clear()
     held()
@@ -102,7 +159,7 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
   function show(){
     const l=s.launch
     document.body.classList.toggle('motor',!!l)
-    if(!l){seen='';return}
+    if(!l){closeLimit();seen='';return}
     const turned=Math.round((helm?l.wheel:l.steer)*lock*57.3),way=Math.abs(s.speed)/knot
     const state=[turned,l.lever,l.gear,Math.round(way)].join()
     if(state===seen)return
@@ -115,7 +172,13 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
       handle.draw()
     }
     gas.setAttribute('aria-valuetext',l.lever?(l.lever<0?'Atrás ':'Avante ')+Math.round(Math.abs(asked(l)))+' nudos':'Punto muerto')
-    for(const [i,b] of tops.entries())b.setAttribute('aria-pressed',String(i===l.gear))
+    const gear=gears[l.gear]
+    if(value.dataset.gear!==String(l.gear)){
+      value.dataset.gear=String(l.gear)
+      put(value,gear.label==='∞'?'∞':gear.label+' kn')
+      limit.setAttribute('aria-label','Limitador de velocidad, '+gear.name+(gear.label==='∞'?'':', '+gear.label+' nudos'))
+      for(const [i,b] of tops.entries())b.setAttribute('aria-pressed',String(i===l.gear))
+    }
     put(speed,String(Math.round(way)))
     put(kmh,Math.round(way*1.852)+' km/h')
   }
