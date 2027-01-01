@@ -1,6 +1,8 @@
 import './launch.css'
 import {asked,gears,launched,type Launch} from './launch.ts'
 import {stamped} from './assets.ts'
+import {detent} from './engine.ts'
+import {engineLever} from './engine-lever.ts'
 import {knot,type State} from './sim.ts'
 
 // Los mandos de A Voadora: rueda, palanca y velocidad máxima. Sustituyen a la
@@ -20,8 +22,6 @@ const wheelArt=`<svg viewBox="-80 -80 160 160" focusable="false" aria-hidden="tr
   <path d="M-10 3Q0-13 11-7 4-5 1 5-3 8-10 3Z" fill="#ff8a5c"/>
 </svg>`
 const clamp=(n:number,a=-1,b=1)=>Math.max(a,Math.min(b,n))
-/** Parte de la guía que ocupa la marcha avante; por debajo queda atrás. */
-const neutral=.74
 
 export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
   const pad=document.createElement('div')
@@ -33,15 +33,15 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
     <div class="pace"><p><b id="launch-speed">0</b><span>nudos<small id="launch-kmh">0 km/h</small></span></p>
       <div class="tops" role="group" aria-label="Velocidad máxima"><span aria-hidden="true">Velocidad máxima</span>${gears.map((g,i)=>
         `<button type="button" data-gear="${i}" aria-pressed="false">${g.name}<i>${g.label}</i></button>`).join('')}</div></div>
-    <div id="launch-lever"><u></u><em>N</em><i></i><input id="launch-gas" type="range" min="-100" max="100" value="0" aria-orientation="vertical" aria-label="Palanca de velocidad"></div>
+    <div id="launch-lever"><input id="launch-gas" type="range" min="-100" max="100" value="0" aria-label="Palanca de velocidad"></div>
   </div>`
   document.querySelector('footer')!.append(pad)
   const at=<E extends HTMLElement>(q:string)=>pad.querySelector<E>(q)!
-  const wheel=at('#launch-wheel'),art=at<HTMLElement>('svg') as unknown as SVGElement,lever=at('#launch-lever'),gas=at<HTMLInputElement>('#launch-gas')
+  const wheel=at('#launch-wheel'),art=at<HTMLElement>('svg') as unknown as SVGElement,gas=at<HTMLInputElement>('#launch-gas'),handle=engineLever(gas)
   const speed=at('#launch-speed'),kmh=at('#launch-kmh'),tops=[...pad.querySelectorAll<HTMLButtonElement>('.tops button')]
 
   // Each control keeps its own finger, so both thumbs work at once.
-  let helm:{id:number,last:number,turn:number}|undefined,hand:number|undefined
+  let helm:{id:number,last:number,turn:number}|undefined
   const keys=new Set<string>()
   function held(){
     if(helm||!s.launch)return
@@ -67,27 +67,8 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
   const letGo=(e:PointerEvent)=>{if(helm?.id===e.pointerId){helm=undefined;held()}}
   for(const type of ['pointerup','pointercancel','lostpointercapture'] as const)wheel.addEventListener(type,letGo)
 
-  function push(value:number){
-    if(!s.launch)return
-    const n=clamp(value)
-    s.launch.lever=Math.abs(n)<.07?0:+n.toFixed(2)
-  }
-  function slide(e:PointerEvent){
-    const r=lever.getBoundingClientRect(),inset=18
-    const k=clamp((e.clientY-r.y-inset)/(r.height-2*inset),0,1)
-    push(k<neutral?1-k/neutral:-(k-neutral)/(1-neutral))
-  }
-  lever.addEventListener('pointerdown',e=>{
-    if(hand!==undefined)return
-    hand=e.pointerId
-    lever.setPointerCapture(hand)
-    slide(e)
-  })
-  lever.addEventListener('pointermove',e=>{if(hand===e.pointerId)slide(e)})
-  for(const type of ['pointerup','pointercancel','lostpointercapture'] as const)
-    lever.addEventListener(type,e=>{if(hand===e.pointerId)hand=undefined})
-  // Any other lever laid over the same range moves her too.
-  gas.addEventListener('input',()=>push(+gas.value/100))
+  // The lever of the auxiliary engine, over its own range.
+  gas.addEventListener('input',()=>{if(s.launch)s.launch.lever=detent(+gas.value/100)})
   for(const button of tops)button.addEventListener('pointerdown',()=>select(+button.dataset.gear!))
   for(const button of tops)button.addEventListener('click',()=>select(+button.dataset.gear!))
   function select(gear:number){
@@ -99,16 +80,16 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
   // The arrows belong to the launch before the tiller and the sheet hear them.
   window.addEventListener('keydown',e=>{
     if(!s.launch||busy()||e.target instanceof HTMLInputElement&&e.target!==gas||e.target instanceof HTMLSelectElement)return
-    if(!/^Arrow(Left|Right|Up|Down)$/.test(e.key))return
-    e.preventDefault()
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault()
+      keys.add(e.key)
+      held()
+    }else if(!handle.key(e))return
     e.stopImmediatePropagation()
-    if(e.key==='ArrowUp'||e.key==='ArrowDown')push(s.launch.lever+(e.key==='ArrowUp'?.1:-.1))
-    else{keys.add(e.key);held()}
   },true)
   window.addEventListener('keyup',e=>{if(keys.delete(e.key))held()},true)
   function release(){
     helm=undefined
-    hand=undefined
     keys.clear()
     held()
   }
@@ -128,9 +109,11 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
     seen=state
     art.style.transform='rotate('+turned+'deg)'
     wheel.setAttribute('aria-valuenow',String(Math.round(l.wheel*100)))
-    lever.style.setProperty('--at',String(l.lever>=0?neutral*(1-l.lever):neutral-l.lever*(1-neutral)))
-    lever.dataset.way=l.lever>0?'ahead':l.lever<0?'astern':''
-    gas.value=String(Math.round(l.lever*100))
+    // A blow takes the lever back to neutral by itself.
+    if(detent(+gas.value/100)!==l.lever){
+      gas.value=String(l.lever?100*Math.sign(l.lever)*(.12+.88*Math.abs(l.lever)):0)
+      handle.draw()
+    }
     gas.setAttribute('aria-valuetext',l.lever?(l.lever<0?'Atrás ':'Avante ')+Math.round(Math.abs(asked(l)))+' nudos':'Punto muerto')
     for(const [i,b] of tops.entries())b.setAttribute('aria-pressed',String(i===l.gear))
     put(speed,String(Math.round(way)))

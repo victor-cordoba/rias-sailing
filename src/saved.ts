@@ -11,12 +11,13 @@ import {keepKite,readKite} from './kite-kept.ts'
 import {stowed,type Kite} from './kite-trim.ts'
 import {gears,launched} from './launch.ts'
 import type {Watch} from './night-watch.ts'
+import type {Turn} from './tidal-stream.ts'
 import {start,type Input,type State} from './sim.ts'
 
 // La travesía libre se guarda en el propio dispositivo para seguir otro día.
 const poses=['x','z','heading','speed','boom','heel','board','time','chop','chopFrom','crewSide'] as const
 const choices=['wind','from','sheet'] as const
-export type Extras={place:number,tide:string,light:string,assist:string,marks?:{x:number,z:number}[],night?:Watch,berth?:Stay,launch?:number}
+export type Extras={place:number,tide:string,stream?:Turn,light:string,assist:string,marks?:{x:number,z:number}[],night?:Watch,berth?:Stay,launch?:number}
 // Un paseo o una regata a medias. Sin ninguno de los dos, navegación libre.
 export type Course={damage?:number,tour?:{id:TourId,leg:number},race?:RaceLog}
 export type Voyage={version:1,at:number,boat:State['boat'],trapeze:State['trapeze'],weight?:State['weight'],sails?:Plan,fault?:Fault,bilge?:number,anchor?:Kept,kite?:Kite,

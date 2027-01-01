@@ -41,7 +41,7 @@ En **Ajustes → Juego**, toca el altavoz. Se oyen dos campanadas incluso en pau
 Al final de la lista de barcos, en Ajustes, hay un bulto tapado con una lona. Tócalo una vez para destaparlo y otra para subir a bordo. Es la única embarcación a motor: una semirrígida de 9,30 m con cuatro fuerabordas, y la lleva el patrón que elijas.
 
 - **Volante**, a la izquierda. Gíralo con el dedo; al soltarlo vuelve al centro. En el teclado, las flechas a los lados.
-- **Palanca**, a la derecha. Hacia arriba, avante; en la N, punto muerto; abajo, atrás. Se queda donde la dejas. En el teclado, las flechas arriba y abajo.
+- **Palanca**, a la derecha. Hacia delante, avante; en el centro, punto muerto; hacia ti, atrás. Se queda donde la dejas. En el teclado, las flechas arriba y abajo.
 - **Velocidad máxima**: «Paseo» llega a 30 nudos, «A fondo» a 70 y «Volando» no tiene límite a la vista. Pasa de 700 km/h, salta de ola en ola y cae a panzazos.
 
 Aquí no cuentan el viento, las averías ni los daños. Contra una orilla o un muelle se para: palanca atrás, da la vuelta y sigue. Para volver a la vela, elige un velero en Ajustes y seguirás en el mismo sitio. No sirve para regatas, paseos guiados ni lecciones.
@@ -89,7 +89,7 @@ En navegación libre con el J/80 o el Oceanis, toca **Velas** junto a la caña y
 
 ### Atraca a motor
 
-En el menú del logo, **Prácticas sueltas** reúne las seis maniobras que se ensayan por separado: **A la boya**, **Practicar virada**, **Virar desde cubierta**, **Atracar a motor**, **Persona al agua** y **Practicar vuelco**. Al tocar **Atracar a motor** eliges con botones dónde y cómo: el **Monte Real de Baiona**, que viene marcado, la cabeza del primer pantalán del **Náutico de Vigo** o el pantalán de prácticas, y de costado por babor, de costado por estribor o de popa. **Empezar a atracar** te deja con el Oceanis ante el amarre, con las velas abajo y las defensas puestas. En Vigo no hay sitio para entrar por estribor. La palanca del **Motor** ocupa el sitio de la mayor: a la derecha avante, a la izquierda atrás y en el centro punto muerto.
+En el menú del logo, **Prácticas sueltas** reúne las seis maniobras que se ensayan por separado: **A la boya**, **Practicar virada**, **Virar desde cubierta**, **Atracar a motor**, **Persona al agua** y **Practicar vuelco**. Al tocar **Atracar a motor** eliges con botones dónde y cómo: el **Monte Real de Baiona**, que viene marcado, la cabeza del primer pantalán del **Náutico de Vigo** o el pantalán de prácticas, y de costado por babor, de costado por estribor o de popa. **Empezar a atracar** te deja con el Oceanis ante el amarre, con las velas abajo y las defensas puestas. En Vigo no hay sitio para entrar por estribor. La palanca del **Motor** ocupa el sitio de la mayor, vista desde arriba como la ve quien gobierna: cógela de cualquier sitio y súbela para dar avante, bájala para dar atrás. En el centro tiene una muesca, que es el punto muerto, y se queda donde la dejas. Con teclado, ↑ y ↓ la mueven de 5 en 5 %, con Mayús de 1 en 1, y **N** la lleva a punto muerto.
 
 De costado:
 
@@ -147,6 +147,12 @@ En el J/80 o el Oceanis, navegando libre, elige **Velas abajo** y para el barco.
 **Con cadena o con cabo.** Antes de fondear, el botón de debajo cambia entre **Con cadena** y **Con cabo** (unos metros de cadena y el resto de cabo), y se recuerda. El cabo pesa muy poco: hay más a bordo, pero pide más largo para el mismo fondo y el mismo viento, el barco gira en un círculo mayor y, con poco largo, garrea antes que la cadena. Con cabo el fondo máximo es menor.
 
 **Segunda ancla.** Ya fondeado y con el ancla clavada, avanza a motor hacia el viento abriéndote a un lado de la primera. Cuando el ángulo basta, el botón **Segunda ancla** deja de pedir que avances o te abras y la tiende bajo la proa, siempre con cabo. Da atrás despacio para clavarla. Las dos se reparten el tiro, aguantan más viento que una sola y el barco solo puede moverse donde se cruzan los dos círculos de la carta. **Largar** da cabo a las dos, **Levar 2.ª** recoge primero la segunda y después se leva la primera como siempre.
+
+**Por popa.** Antes de fondear, el botón **Por proa** cambia a **Por popa**: el ancla sale por la popa, se clava dando avante despacio y el barco queda con la popa al viento. Así, sola, no admite segunda ancla.
+
+**Ancla de popa.** Con la de proa ya clavada, el botón **De popa** dice qué falta: largar cadena hasta la longitud que indica y caer atrás, con un poco de motor si hace falta. Cuando pone **Ancla de popa**, púlsalo: la deja caer por la popa, la tripulación cobra cadena de proa hasta quedar entre las dos y el molinete la clava. El barco ya no bornea al rolar el viento ni al dar la vuelta la corriente. A cambio pide poco fondo (6 m en el J/80 y 7 en el Oceanis con cadena, 7 y 10 con cabo) y no más de 16 nudos al tenderla, y el viento fuerte de través puede hacerla garrear. **Levar popa** la recoge primero.
+
+**Corriente.** Fondeado en las Rías, la marea también mueve el barco. En **Ajustes → Tiempo → Corriente al ancla** eliges si sube, si baja o si no hay corriente. Entra hacia el fondo de la ría, sale hacia el mar, corre más en los estrechos y casi no se nota en los puertos. Con poco viento manda ella y el aviso lo dice; con viento fresco manda el viento. Durante la noche al ancla da la vuelta con el reloj. Solo la nota el barco fondeado: navegando sigue sin haber corriente. En Cap de Creus e Ibiza no la hay. Es ilustrativa, sin medidas detrás.
 
 **Pasar la noche.** Con el ancla clavada y el motor en punto muerto, **Pasar la noche** acelera el tiempo: en unos 45 segundos el reloj va de las diez de la noche a las siete de la mañana, el cielo pasa de la puesta de sol a la luna y al amanecer, el viento rola entre 70 y 150 grados y refresca de madrugada, y el barco bornea de verdad alrededor del ancla. Si aguanta, amanece y te dice cuánto has borneado y el viento máximo. Si garrea, la noche se corta y toca largar o volver a fondear, así que conviene dejar largo de sobra antes de dormir. Tocar el motor, el molinete o **Despertar** también la corta. El viento y el cielo de Ajustes quedan como estén al despertar. La noche a medias se guarda con la travesía.
 
@@ -414,6 +420,7 @@ Para reproducir este ejemplo elige **A la boya** y después **Practicar virada**
 | Caña | Gira la caña en arco y suelta para centrar | ← y → |
 | Mayor | Arrastra el cabo hacia abajo para cazar o hacia arriba para amollar. Los grados limitan la apertura y el porcentaje estima la carga | ↑ y ↓ |
 | Cámara | El botón del timón pasa por **Exterior**, **A bordo**, **Caña**, **Amura**, **Tripulante**, **De cerca** y **Winche**. La lista que aparece permite saltar a una | Tab y Enter sobre el botón |
+| Motor | Sube la palanca para dar avante y bájala para dar atrás | ↑ y ↓, Mayús para afinar, **N** para punto muerto |
 | Condiciones | Abre **Ajustes → Tiempo** para cambiar intensidad y dirección | Tab y flechas sobre cada control |
 
 Puedes manejar caña y escota a la vez o usar los deslizadores. Para gobernar con las flechas, deja el foco fuera de los deslizadores.

@@ -28,27 +28,17 @@ body.motor #craft-panel>h3,body.motor #craft-panel>.toggle{display:none}
   backdrop-filter:none;-webkit-backdrop-filter:none;color:#fff;font-size:13px;font-weight:600;touch-action:manipulation}
 #launch-pad .tops i{font-style:normal;font-variant-numeric:tabular-nums;opacity:.8}
 #launch-pad .tops button[aria-pressed=true]{background:var(--amber);color:var(--navy)}
-#launch-lever{--at:.74;position:relative;width:62px;min-height:178px;border-radius:22px;background:var(--panel);box-shadow:var(--rim);pointer-events:auto;touch-action:none;cursor:ns-resize}
-/* La guía: avante hacia arriba, punto muerto y un tramo corto atrás. */
-#launch-lever u{position:absolute;left:50%;top:18px;bottom:18px;width:8px;margin-left:-4px;border-radius:4px;
-  background:linear-gradient(#ff5a36,#ffbd58 45%,#61dfbb 72%,#0000 72% 76%,#9fb8c4 76%)}
-#launch-lever em{position:absolute;left:9px;top:calc(18px + (100% - 36px)*.74);transform:translateY(-50%);font:600 11px/1 inherit;font-style:normal;color:var(--spray)}
-#launch-lever i{position:absolute;left:6px;right:6px;top:calc(18px + (100% - 36px)*var(--at));height:32px;margin-top:-16px;border-radius:12px;
-  background:linear-gradient(#f7fafa,#b9c7cc 48%,#8b9da4);box-shadow:0 4px 10px #00101cb0,inset 0 1px #fff}
-#launch-lever i::after{content:"";position:absolute;inset:14px 11px auto;height:4px;border-radius:2px;background:#33454f}
-#launch-lever input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
-#launch-lever:has(:focus-visible){outline:3px solid var(--amber);outline-offset:3px}
-#launch-lever[data-way=ahead] i::after{background:#e0431f}
+#launch-lever{--lever:190px;pointer-events:auto;align-self:flex-end;padding:0 2px;border-radius:22px;background:var(--panel);box-shadow:var(--rim)}
 @media(max-height:520px){
   #launch-wheel{--size:clamp(118px,38vh,150px)}
-  #launch-lever{min-height:150px}
+  #launch-lever{--lever:160px}
   #launch-pad .pace{width:auto;flex-direction:row;align-items:flex-end}
   #launch-pad .tops{width:112px}
   #launch-pad .tops button{min-height:33px}
 }
 @media(min-width:900px) and (min-height:600px){
   #launch-pad .pace{width:124px}
-  #launch-lever{min-height:200px}
+  #launch-lever{--lever:214px}
 }
 
 /* La quinta tarjeta de los barcos, a lo ancho y al fondo. */
