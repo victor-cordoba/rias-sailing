@@ -302,39 +302,19 @@ function boats(area:Area,height:Ground){
   {
     const {x,z,size,beam}=ferry,b=area(x,z,-Math.PI/2+.005,true)
     b.solid(0,0,beam,size)
-    b.put(0xf1f1ec,0,.95,0,beam,2.5,size,'hull')
-    b.put(0x1f4f86,0,.5,0,beam+.05,.5,size*.97,'hull')
-    b.put(white,0,3,.06*size,beam*.84,2.1,size*.62)
-    b.put(glass,0,3.3,.06*size,beam*.855,.9,size*.58,'pane')
-    b.put(0x1f4f86,0,4.1,.06*size,beam*.87,.14,size*.64)
-    b.put(white,0,5.1,-.16*size,beam*.62,1.9,size*.16)
-    b.put(glass,0,5.4,-.165*size,beam*.64,.7,size*.16,'pane')
-    b.put(white,0,6.1,-.15*size,beam*.68,.12,size*.2)
-    b.put(0xd9dcda,0,7.6,-.12*size,.14,3,.14)
-    for(const side of [-1,1]){
-      b.put(0xe3e5e0,side*beam*.41,5.1,.16*size,.06,.06,size*.42,'balcony')
-      b.put(0xe3e5e0,side*beam*.41,4.65,.16*size,.06,.06,size*.42,'balcony')
-      for(let i=0;i<7;i++)b.put(0xe3e5e0,side*beam*.41,4.65,(-.04+.066*i)*size,.06,1,.06,'balcony')
-    }
-    for(let i=0;i<5;i++)b.put(0x2b6ca3,0,4.5,(.02+.075*i)*size,beam*.6,.4,.5,'balcony')
-    for(const k of [-.3,0,.3])b.put(0xe0672c,beam*.3,6.4,(-.15+k*.2)*size,.7,.5,.7,'balcony')
+    b.moor('pasaje',size,0)
   }
   {
     const {x,z,size}=yacht,b=area(x,z,.5,true)
     b.solid(0,0,3.2,size)
-    b.put(white,0,.4,0,3.2,1.4,size,'hull')
-    b.put(white,0,1.2,-.05*size,1.9,.5,size*.4)
-    b.put(glass,0,1.25,-.05*size,1.94,.18,size*.32,'pane')
-    b.put(0xd9dcda,0,7.4,-.1*size,.14,12.4,.16)
-    b.put(0x24486a,0,2.4,.1*size,.3,.34,.36*size)
+    b.moor('vela',size,0)
   }
   // Dornas and skiffs hauled up on the sand beside the root of the pier.
   for(const [i,[x,z,a]] of ([[-16757,-14801.5,1.4],[-16754,-14803.5,1.7],[-16760,-14810,1.2],[-16779,-14822,1.5],[-16778,-14824.5,1.6],[-16763,-14816,.9]] as const).entries()){
     const y=height(x,z)
     if(y<.3)continue
     const b=area(x,z,a)
-    b.put([white,0x2d5a7c,0xc9603a,white,0xe7e9e4,0x3f7f6a][i],0,y+.4,0,1.5,.8,4.2,'hull')
-    b.put(0x8a6a4a,0,y+.72,.3,1,.05,2.2,'balcony')
+    b.moor('seco',4.2,i,y)
   }
 }
 

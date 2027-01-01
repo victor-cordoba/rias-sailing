@@ -15,7 +15,7 @@ function run(){
   const area=(x0,z0,a)=>{
     const c=Math.cos(a),s=Math.sin(a),at=(u,v)=>({x:x0+u*c+v*s,z:z0-u*s+v*c})
     const solid=(u,v,w,d)=>solids.push({...at(u,v),c,s,w,d})
-    return {at,solid,quay:solid,put:(...p)=>drawn.push([x0,z0,a,...p]),slope:(...p)=>drawn.push([x0,z0,a,...p])}
+    return {moor:(...p)=>drawn.push([x0,z0,a,...p]),at,solid,quay:solid,put:(...p)=>drawn.push([x0,z0,a,...p]),slope:(...p)=>drawn.push([x0,z0,a,...p])}
   }
   salnes.works(area,height)
   return {solids,drawn}

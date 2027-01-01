@@ -2,8 +2,7 @@ import * as T from 'three/webgpu'
 import {homes} from './homes.ts'
 import {coastRocks} from './coast-rocks.ts'
 import {stoneMap,outcrop} from './granite.ts'
-import {fleetGeometry} from './hull.ts'
-import {outfit} from './moored.ts'
+import {mooredFleet} from './moored-fleet.ts'
 import {stamped} from './assets.ts'
 import {lighthouses} from './far-lights.ts'
 import {monuments} from './far-monuments.ts'
@@ -12,7 +11,7 @@ import {creusNorte} from './creus-norte.ts'
 import {loadTown,town} from './eivissa-town.ts'
 import {port} from './eivissa-port.ts'
 import {santAntoni} from './antoni.ts'
-import {edgeObstacles,legObstacles,legsOf,moor,mooredObstacles,type Moored,type Work} from './far-works.ts'
+import {edgeObstacles,legObstacles,legsOf,moor,mooredObstacles,type Work} from './far-works.ts'
 import {formentera} from './formentera.ts'
 import {berths,besideFerry,cleared,siteObstacles} from './formentera-site.ts'
 import {far as chosen,geodata,type Far} from './world.ts'
@@ -119,48 +118,15 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
     if(mesh)mounds.push(mesh)
   }
 
-  // Moored boats, by squares of 200 m: whole near by, hull and mast far off.
-  const yards=new Map<string,{x:number,z:number,boats:Moored[],near?:T.Group,far?:T.Group}>()
+  const moored=mooredFleet(root)
   for(const b of fleet){
-    const i=Math.floor(b.x/200),j=Math.floor(b.z/200),k=i+','+j
-    if(!yards.has(k))yards.set(k,{x:i*200+100,z:j*200+100,boats:[]})
-    yards.get(k)!.boats.push(b)
-  }
-  const hull=fleetGeometry(),paint=new T.MeshStandardMaterial({roughness:.42,vertexColors:true}),trim=new T.MeshStandardMaterial({roughness:.6})
-  const spar=new T.CylinderGeometry(.5,.5,1,7)
-  const up=new T.Vector3(0,1,0),from=new T.Vector3(),to=new T.Vector3()
-  function dress(boats:Moored[],fine:boolean){
-    const group=new T.Group(),hulls:Part[]=[],parts:Part[]=[],spars:Part[]=[]
-    for(const b of boats){
-      const scale=b.size*.11,base=new T.Matrix4().compose(new T.Vector3(b.x,0,b.z),new T.Quaternion().setFromAxisAngle(up,Math.atan2(-b.dx,-b.dz)),new T.Vector3(scale,scale,1).setZ(1))
-      const push=(list:Part[],colour:number)=>{pose.updateMatrix();list.push({matrix:base.clone().multiply(pose.matrix),colour})}
-      const yard={
-        put(colour:number,x:number,y:number,z:number,w:number,h:number,d:number){
-          pose.position.set(x,y,z);pose.rotation.set(0,0,0);pose.scale.set(w,h,d);push(parts,colour)
-        },
-        beam(colour:number,a:[number,number,number],c:[number,number,number],w:number){
-          from.set(...a);to.set(...c).sub(from)
-          const l=to.length()
-          pose.position.copy(from).addScaledVector(to,.5)
-          pose.quaternion.setFromUnitVectors(up,to.normalize());pose.scale.set(w,l,w);push(spars,colour)
-        }
-      }
-      pose.position.set(0,.35,0);pose.rotation.set(0,0,0);pose.scale.set(3.3,1.38,b.size)
-      push(hulls,[0xf1efe8,0xf1efe8,0xe4e9ea,0x274861,0xf1efe8,0x8a3b2c][b.tone%6])
-      yard.put(0xefede5,0,1.06,-.35,1.9,.44,b.size*.46)
-      yard.put(0x23424a,0,1.22,-.3,1.94,.16,b.size*.34)
-      yard.put(0xefede5,0,1.4,-.3,1.7,.12,b.size*.34)
-      if(fine)outfit(yard,b.size,b.tone,b.sail)
-      else if(b.sail)yard.beam(0xbfc6c2,[0,.4,-.84],[0,b.size*1.36+1.65,-.84],.15)
-    }
-    batch(hulls,hull,paint,group);batch(parts,block,trim,group);batch(spars,spar,trim,group)
-    root.add(group)
-    return group
+    const open=far.small?.some(q=>Math.hypot(q.x-b.x,q.z-b.z)<q.r)&&!b.sail
+    moored.add(b.sail?'vela':open&&b.tone%3?'barca':'motor',b.x,b.z,Math.atan2(-b.dx,-b.dz),b.size*(b.sail?1.05:1),b.tone)
   }
 
   const heritage=monuments(scene,far,height,works)
   const pueblo=far.id==='creus'?cadaques(scene,height,sky):undefined,north=far.id==='creus'?creusNorte(scene,height,sky):undefined
-  const built=[...lights.pads,...heritage.pads,...north?.pads??[],...freus?cleared:[]],local=far.id==='eivissa'?[town(scene,height,sky,built),port(scene,height,sky,obstacles,built),santAntoni(scene,height,sky)]:[]
+  const built=[...lights.pads,...heritage.pads,...north?.pads??[],...freus?cleared:[]],local=far.id==='eivissa'?[town(scene,height,sky,built),port(scene,height,sky,obstacles,built,moored),santAntoni(scene,height,sky)]:[]
   const casario=homes(scene,height,sky,far.tiles,built,pueblo&&inQuarter),rocks=coastRocks(scene,height)
   const skyline:Skyline[]=[...lights.skyline,...heritage.skyline,...pueblo?.skyline??[],...north?.skyline??[],...freus?.skyline??[]]
   function update(x:number,z:number,magnified:boolean,level=0,_hidden?:Hidden){
@@ -174,17 +140,6 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
     freus?.update(x,z,magnified,level)
     for(const mesh of afloat)mesh.position.y=level
     for(const m of mounds)m.visible=Math.hypot(m.boundingSphere!.center.x-x,m.boundingSphere!.center.z-z)<(magnified?5000:2400)
-    let built=false
-    for(const y of yards.values()){
-      const d=Math.hypot(y.x-x,y.z-z)*(magnified?.35:1),close=d<330,seen=d<2100
-      if(seen&&!built&&!(close?y.near:y.far)){
-        built=true
-        if(close)y.near=dress(y.boats,true)
-        else y.far=dress(y.boats,false)
-      }
-      if(y.near){y.near.visible=close;y.near.position.y=level}
-      if(y.far){y.far.visible=seen&&!(close&&y.near);y.far.position.y=level}
-    }
   }
-  return {skyline,update,rock}
+  return {skyline,update,rock,moored}
 }

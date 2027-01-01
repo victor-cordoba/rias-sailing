@@ -1,3 +1,4 @@
+import type {Moor} from './moored-fleet.ts'
 import {noise} from './noise.ts'
 
 // Panxón and the top of Monteferro, placed over the 2023 orthophoto of the
@@ -9,6 +10,7 @@ type Site={
   put:(c:number,u:number,y:number,v:number,w:number,h:number,d:number,kind?:Kind,storeys?:number)=>void
   solid:(u:number,v:number,w:number,d:number)=>void
   quay:(u:number,v:number,w:number,d:number,top?:number)=>void
+  moor:Moor
   at:(u:number,v:number)=>{x:number,z:number}
 }
 type Area=(x:number,z:number,angle:number,floating?:boolean)=>Site
@@ -44,7 +46,7 @@ function harbour(area:Area,height:Ground){
   // Boats hauled out, a van and fish boxes on the apron.
   for(let i=0;i<5;i++){
     const r=noise(i*3.7,9.1),p=quay.at(-7+3.4*i,-16+9*r)
-    area(p.x,p.z,apron.angle+.5+r,false).put([white,0x2d5a7c,0xdfe6e4,0xb5463a,white][i],0,3.35,0,1.9,.9,4.6+r,'hull')
+    area(p.x,p.z,apron.angle+.5+r,false).moor('seco',4.6+r,i+1,2.96)
   }
   for(let i=0;i<4;i++)quay.put([0xd9dbda,0x8e9497,0x25292d,0xc9c5ba][i],9,2.96,4+3.1*i,1,1,1,'car')
   for(let i=0;i<6;i++)quay.put(i%2?0x2f6f9c:0xd98b2b,-10+1.3*(i%3),3.3+.5*Math.floor(i/3),20,1.1,.5,.8,'balcony')
@@ -119,15 +121,10 @@ export function onPanxonMole(x:number,z:number,margin=0){
 }
 
 function moorings(area:Area,height:Ground){
-  const tints=[white,white,0xe4e9e6,0x2d5a7c,0xb5463a,0x3f7f6a,0xe8dcc0,white]
   for(const [x,z,turn,size,i] of panxonFleet(height)){
     const boat=area(x,z,turn,true)
     boat.solid(0,0,2,size)
-    boat.put(tints[i%tints.length],0,.26,0,2,.92,size,'hull')
-    if(i%3===0){
-      boat.put(white,0,.92,.1*size,1.3,.8,.3*size)
-      boat.put(0x23424a,0,1.02,.1*size,1.34,.34,.24*size,'pane')
-    }else boat.put(0x8a6a4a,0,.66,0,1.5,.06,.5*size)
+    boat.moor(i%3?'barca':'motor',size,i)
     boat.put(0xe8662d,0,.22,-size/2-1.6,.45,.45,.45,'balcony')
   }
 }

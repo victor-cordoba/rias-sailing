@@ -24,7 +24,7 @@ function build(ground){
       }
     }
     const put=(...p)=>drawn.push([x0,z0,a,...p])
-    return {put,solid,at,quay:(u,v,w,d,top)=>{solid(u,v,w,d);put(0,u,top,v,w,top,d)},slope:put}
+    return {moor:(_role,d,tone,y=.3)=>put(tone,0,y,0,d*.3,1,d,'hull'),put,solid,at,quay:(u,v,w,d,top)=>{solid(u,v,w,d);put(0,u,top,v,w,top,d)},slope:put}
   }
   ons.works(area,ground)
   return {solids,drawn}

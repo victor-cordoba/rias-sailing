@@ -57,19 +57,9 @@ function marina(area:Area){
 const yachts:[number,number,number,number][]=[[-6166.5,-17061,-97.7,47],[-6171,-17042.5,82.3,45],[-6182,-17013.5,-97.7,31],
   [-6191,-16999.5,-97.7,15],[-6174,-16997,-97.7,14],[-6171.6,-17074,82.3,15],[-6178.5,-16976.5,-97.7,12],[-6195,-16986.5,82.3,13]]
 function yacht(area:Area,x:number,z:number,angle:number,size:number){
-  const boat=area(x,z,angle,true),beam=size*.19,high=.09*size
-  boat.solid(0,0,beam,size)
-  boat.put(0xf7f6f1,0,high*.5,0,beam,high*1.5,size,'hull')
-  const deck=high*1.07
-  for(const [i,[w,long,mid]] of [[.8,.56,.04],[.66,.38,.06],[.46,.2,.05]].entries()){
-    const y=deck+(i+.5)*2.1
-    boat.put(0xf7f6f1,0,y,mid*size,beam*w,2.1,long*size)
-    boat.put(0x16242b,0,y+.25,(mid-.01)*size,beam*w+.06,.85,long*size*.93,'pane')
-    boat.put(0xfbfaf6,0,y+1.05,(mid+.05)*size,beam*(w+.1),.16,(long+.12)*size)
-  }
-  boat.put(0xe3e4de,0,deck+7.4,.07*size,beam*.3,.25,1.2)
-  boat.put(0xb08f62,0,deck+.05,.41*size,beam*.72,.08,.16*size)
-  for(const k of [-1,1])boat.beam(0xdfe3e2,[k*beam*.44,deck+.9,-.1*size],[k*beam*.1,deck+1.2,-.47*size],.06,'balcony')
+  const boat=area(x,z,angle,true)
+  boat.solid(0,0,size*.19,size)
+  boat.moor('motor',size,Math.round(Math.abs(x)))
 }
 
 function sanxenxo(area:Area,height:Ground){
@@ -128,12 +118,10 @@ function sanxenxo(area:Area,height:Ground){
   const yard:[number,number][]=[[-6079,-16970],[-6069,-16965],[-6085,-16943],[-6080,-16937],[-6093,-16925],[-6085,-16922],[-6076,-16931],
     [-6070,-16926],[-6127,-16911],[-6117,-16908],[-6106,-16910],[-6064,-16957],[-6054,-16951],[-6098,-16955]]
   for(const [i,[x,z]] of yard.entries()){
-    const r=noise(i*4.1,2.2),size=8+5*r,site=area(x,z,.75+(i%3===0?Math.PI:0)+.3*(r-.5)),beam=.95+.235*size
-    site.put(pick([white,0xf6f5ef,0x20364a],r),0,5.2,0,beam,1.9,size,'hull')
-    site.put(0xf4f2ea,0,6.25,-.04*size,beam*.55,.7,size*.36)
-    site.put(0x2b3a44,0,4.3,.05*size,.3,1.3,size*.3)
+    const r=noise(i*4.1,2.2),size=8+5*r,site=area(x,z,.75+(i%3===0?Math.PI:0)+.3*(r-.5))
+    site.moor('seco',size,i,4.5)
+    for(const v of [-.25,.05,.25])site.put(0x6a5138,0,4.2,v*size,1.6,.6,.3)
     for(const k of [-1,1])for(const v of [-.25,.25])site.beam(0x49606e,[k*1.5,3.9,v*size],[k*.9,5.2,v*size],.13,'balcony')
-    if(i%2)site.put(0xd9dcda,0,6+.6*size,-.1*size,.15,1.2*size,.17)
   }
   travelift(area,-6080,-16984,-2.45,3.9)
   const shops=along(area,[-6160,-16916],[-6086,-16997])
@@ -161,18 +149,14 @@ function sanxenxo(area:Area,height:Ground){
   for(const [i,[x,z]] of [[-6388,-17218],[-6384,-17213]].entries()){
     const boat=area(x,z,-.87,true)
     boat.solid(0,0,4,17)
-    boat.put(i?0x5b3a24:0x20364a,0,.8,0,3.8,2.2,16,'hull')
-    boat.put(0xb98f5a,0,1.75,0,2.7,.1,13)
-    for(const v of [-3,3])boat.put(0xa77a4a,0,8.5,v,.26,13.5,.26)
-    for(const v of [-3,3])boat.put(0xe6ddc6,0,3.4,v+2.2,.4,.5,4.4)
-    boat.beam(0xa77a4a,[0,2,-7],[0,3.2,-10.5],.2)
+    boat.moor('vela',17,i)
   }
   // Gamelas and nets on the esplanade.
   for(let i=0;i<14;i++){
     const r=noise(i*3.9,1.3),p=along(area,[-6417,-17233],[-6372,-17182]).at(-5-7*(i%2)-4*r,8+4.1*i)
     const site=area(p.x,p.z,.7+r)
     if(i%4===3)site.put(pick([0x2f7a5a,0x2f6f9c,0xd98b2b],r),0,4.1,0,1.8,.8,2,'balcony')
-    else site.put(pick([0x2d5a7c,white,0xb5463a,0x3f7f6a],r),0,4.1,0,1.9,.9,4.6+r,'hull')
+    else site.moor('seco',4.6+r,i,3.6)
   }
 }
 
@@ -259,10 +243,9 @@ function portonovo(area:Area,height:Ground){
   }
   for(const [i,[x,z,angle,size]] of [[-7905,-16752,.4,20],[-7893,-16803,1.6,15],[-7899,-16795,1.6,12],[-7857,-16775,.5,11],[-7846,-16776,-.1,11],
     [-7852,-16757,.6,10],[-7842,-16763,.5,9],[-7867,-16762,1.3,9],[-7874,-16753,1.1,9],[-7902,-16777,-.6,11]].entries()){
-    const site=area(x,z,angle),y=Math.max(2.6,height(x,z)),beam=.95+.235*size
-    site.put(pick([white,0x2d5a7c,0xb5463a,white],noise(i,3.7)),0,y+1.3,0,beam,1.9,size,'hull')
-    site.put(0xf4f2ea,0,y+2.5,-.1*size,beam*.55,1,size*.3)
-    site.put(0x3a3f40,0,y+.3,0,.6,.8,size*.4)
+    const site=area(x,z,angle),y=Math.max(2.6,height(x,z))
+    site.moor(size>13?'bateeiro':'seco',size,i,y+.5)
+    for(const v of [-.25,.05,.25])site.put(0x6a5138,0,y+.2,v*size,1.6,.6,.3)
   }
   travelift(area,-7909,-16820,1.5,3.3)
   trawlers(area)
@@ -318,13 +301,7 @@ function raxoMole(area:Area,height:Ground){
   for(const [i,[u,v]] of [[11.5,102],[12,113]].entries()){
     const p=site.at(u,v),boat=area(p.x,p.z,i?-1.3:-.35,true),size=i?11:14
     boat.solid(0,0,6.4,size)
-    for(const k of [-1,1])boat.put(i?0x2f7a6a:0x2d6f9c,k*2.1,.6,0,2.2,2.1,size,'hull')
-    boat.put(0x8d9490,0,1.45,.03*size,6.2,.24,size*.88)
-    boat.put(white,0,2.9,-.3*size,3,2.6,2.8)
-    boat.put(glass,0,3.3,-.3*size,3.06,.7,2.5,'pane')
-    boat.put(0xd9a23a,1.8,3.2,.1*size,.35,3.4,.35)
-    boat.beam(0xd9a23a,[1.8,4.8,.1*size],[-.6,5.8,.36*size],.26)
-    for(let j=0;j<5;j++)boat.put(0x2c3336,-1.6+.9*(j%3),2,.16*size+1.2*Math.floor(j/3),.8,.9,1)
+    boat.moor('bateeiro',size,i)
   }
   const float=along(area,[-2214,-17580],[-2197,-17592],true)
   float.solid(0,10,2.4,21)

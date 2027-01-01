@@ -26,3 +26,14 @@ Para mirar un modelo suelto, sin el juego: `node scripts/modelos/ver.mjs /modelo
 Una receta puede llevar `retocar`, que trabaja sobre la malla antes de aligerarla: quita trozos sueltos (letras en relieve), reparte pinturas y añade placas con rótulos. Y `rematar`, que trabaja sobre el modelo ya en metros y en su sitio: `banda()` le pega una banda de color que sigue el casco. El material `Banda` conserva algo de color propio de noche en Fariña Express ([express-craft](../../src/express-craft.ts)).
 
 Revisa siempre las texturas ajenas por si traen marcas, matrículas o rótulos reales.
+
+## Barcos amarrados
+
+Los de puertos y fondeos siguen otro camino, porque se ven cientos a la vez: una sola textura por barco y tres niveles de detalle. Hace falta Blender como módulo de Python (`pip install bpy`).
+
+```
+python3 scripts/modelos/amarrados/hornear.py <originales> <horneado> velero ferry
+node scripts/modelos/amarrados/empaquetar.mjs <horneado> public/modelos/amarrados velero ferry
+```
+
+Cada barco tiene su receta en [`recetas.py`](amarrados/recetas.py): índice del original, proa, eslora, calado y qué se pinta. En el juego los coloca [`moored-fleet.ts`](../../src/moored-fleet.ts): cada puerto pide `moor(tipo, eslora, tono)` y el barco cercano sale entero, el de media distancia simplificado y el lejano con unos 260 triángulos.

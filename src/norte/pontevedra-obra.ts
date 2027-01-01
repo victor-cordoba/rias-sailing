@@ -60,21 +60,8 @@ export function pontoon(area:Yards,height:Ground,a:readonly [number,number],b:re
     smallCraft(boat,long,Math.floor(997*k+89*j),j<sail)
   }
 }
-const covers=[0x294d61,0x375d7a,0x4d5351,0x885044,0xc1b9a7]
 export function smallCraft(boat:Yard,long:number,tone:number,sail=false){
-  const beam=.3*long+.35
-  boat.put(tone%9===0?0x2d4a63:tone%7===0?0x8f3a33:white,0,.36,0,beam,1.5,long,'hull')
-  if(sail){
-    const top=long*1.3+1
-    boat.put(white,0,1.1,-.06*long,beam*.58,.42,long*.42)
-    boat.put(0xc4cac7,0,top/2+.9,-.1*long,.13,top,.13)
-    boat.put(covers[tone%5],0,2,.16*long,.28,.34,long*.4)
-  }else if(tone%4){
-    boat.put(white,0,1.16,-.04*long,beam*.62,.62,long*.36)
-    boat.put(0x23343c,0,1.52,-.08*long,beam*.58,.36,long*.24,'pane')
-    boat.put(white,0,1.74,-.06*long,beam*.62,.1,long*.3)
-  }else boat.put(covers[tone%5],0,1.02,.06*long,beam*.72,.3,long*.6)
-  if(!sail&&tone%3)boat.put(0x2b3338,0,.95,.51*long,.5,.8,.5)
+  boat.moor(sail?'vela':tone%4?'motor':'barca',long,tone)
 }
 
 /** Ship alongside, bow and stern as measured on the photograph. */
@@ -100,6 +87,10 @@ export function ship(area:Yards,height:Ground,b:Berth){
       s.put(0x8a5a4c,0,deck+1.9,v(-.33+.17*i),w*.72,.25,long*.15)
     }else for(let i=0;i<6;i++)for(let j=0;j<5;j++)for(let k=0;k<1+Math.floor(3*chance(i*5.1+j));k++)
       s.put(freight[Math.floor(8*chance(i*3+j*7+k*11))],(j-2)*2.5*w/18,deck+2+2.6*k,v(-.35)+i*12.5,2.44,2.59,12.1,'cargo')
+    return
+  }
+  if(b.kind==='inshore'||b.kind==='trawler'&&long<40){
+    s.moor('pesca',long,b.hull%89+Math.round(Math.abs(x)))
     return
   }
   const deep=.72*w,deck=.38*deep+.1*w

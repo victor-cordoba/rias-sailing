@@ -59,7 +59,7 @@ test('Bateas · ninguna obra de las otras zonas las pisa ni les cierra la calle'
           assert.ok(Math.hypot(p.x-r.x,p.z-r.z)>30+Math.min(w,d)/2,Math.round(r.x)+','+Math.round(r.z))
       }
     }
-    return {put(){},beam(){},slope(){},facing(){},solid,at,quay:solid}
+    return {moor(){},put(){},beam(){},slope(){},facing(){},solid,at,quay:solid}
   }
   for(const zone of zones)if(!bateas.includes(zone))zone.works?.(area,height)
   assert.ok(walls>2000,walls+' piezas')

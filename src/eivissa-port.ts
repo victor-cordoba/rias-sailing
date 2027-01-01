@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import {stoneMap} from './granite.ts'
 import {house,hullShell,solid} from './eivissa-solid.ts'
+import type {mooredFleet} from './moored-fleet.ts'
 import type {Obstacle} from './navigation.ts'
 import type {WaterShape} from './hull-contact.ts'
 
@@ -127,7 +128,7 @@ export function portObstacles(height:Height):Obstacle[]{
   }),...[...ferries,...berthed(height)].flatMap(s=>chain(s,shape(s)))]
 }
 
-export function port(scene:T.Scene,height:Height,sky:T.Color,obstacles:Obstacle[],pads:{x:number,z:number,r:number}[]){
+export function port(scene:T.Scene,height:Height,sky:T.Color,obstacles:Obstacle[],pads:{x:number,z:number,r:number}[],moored:ReturnType<typeof mooredFleet>){
   const root=new T.Group(),afloat=new T.Group()
   root.name='Puerto de Ibiza'
   root.add(afloat);scene.add(root)
@@ -146,9 +147,13 @@ export function port(scene:T.Scene,height:Height,sky:T.Color,obstacles:Obstacle[
       parent.add(mesh)
     }
   }
-  const fleet=berthed(height)
+  // The great yacht and the smaller ferry keep their own plans: no model of
+  // that size. The others are boats of moored-fleet.ts.
+  const all=berthed(height),fleet=all.filter(s=>s.l>40)
+  for(const s of all)if(s.l<=40)moored.add(s.l<23&&Math.round(s.x)%3===0?'motora':'yate',s.x,s.z,turnOf(-s.dx,-s.dz),s.l,Math.round(s.x))
   many(yacht(),paint,fleet.map(s=>({x:s.x,y:0,z:s.z,turn:turnOf(s.dx,s.dz),s:s.l/30})),afloat)
   for(const f of ferries){
+    if(f.l>120){moored.add('ferry',f.x,f.z,turnOf(-f.dx,-f.dz),f.l,0);continue}
     const m=new T.Mesh(ferry(f.l,f.b,f.stripe),paint)
     m.position.set(f.x,0,f.z);m.rotation.y=turnOf(f.dx,f.dz);m.castShadow=m.receiveShadow=true
     m.name='Ferri de '+f.l+' m'

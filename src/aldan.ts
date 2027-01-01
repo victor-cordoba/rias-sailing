@@ -1,3 +1,4 @@
+import type {Moor} from './moored-fleet.ts'
 import {noise} from './noise.ts'
 
 // Ría de Aldán, read on the 2023 orthophoto of the Xunta (© Instituto de
@@ -12,6 +13,7 @@ type Site={
   solid:(u:number,v:number,w:number,d:number)=>void
   quay:(u:number,v:number,w:number,d:number,top?:number)=>void
   slope:(c:number,u:number,v:number,width:number,thickness:number,run:number,h0:number,h1:number)=>void
+  moor:Moor
   at:(u:number,v:number)=>{x:number,z:number}
 }
 type Area=(x:number,z:number,angle:number,floating?:boolean)=>Site
@@ -183,16 +185,12 @@ function harbour(area:Area,height:Ground){
   sheds.forEach((s,i)=>shed(area,height,s,[apron.top,aldanQuays[2].top,aldanQuays[3].top][i]+.08))
 
   // Fishing boats alongside: one inside the jetty, two on the main quay.
-  const tints=[0x2d5a7c,0xb5463a,0x3f7f6a]
   const berths:[number,number,number,number][]=[[-7786,-4286.5,-1.056,13],[-7741,-4255,.679,11],[-7707,-4208,.444,9]]
   berths.forEach(([x,z,angle,size],i)=>{
     if(height(x,z)!==0)return
     const boat=area(x,z,angle,true)
     boat.solid(0,0,3.4,size)
-    boat.put(tints[i],0,.5,0,3.4,1.7,size,'hull')
-    boat.put(white,0,1.9,-.2*size,2.3,1.7,.3*size)
-    boat.put(0x23424a,0,2.2,-.2*size,2.26,.5,.2*size,'pane')
-    boat.put(steel,0,3.6,-.2*size,.12,2.2,.12,'balcony')
+    boat.moor('pesca',size,i)
   })
   // Cars, fish boxes and nets on the quays.
   const main=area(aldanQuays[0].x,aldanQuays[0].z,aldanQuays[0].angle)
@@ -202,21 +200,16 @@ function harbour(area:Area,height:Ground){
   const south=area(aldanQuays[3].x,aldanQuays[3].z,0)
   for(let i=0;i<6;i++){
     const r=noise(i*3.7,6.1)
-    area(-7692+5*i,-4034+4*r,.4+r,false).put([white,0x2d5a7c,0xdfe6e4,0xb5463a,white,0x3f7f6a][i],0,3.5,0,1.9,.9,4.8+r,'hull')
+    area(-7692+5*i,-4034+4*r,.4+r,false).moor('seco',4.8+r,i+2,3.06)
   }
   for(let i=0;i<5;i++)south.put([0xc9c5ba,0x25292d,0xd9dbda,0x8e9497,0xd9dbda][i],12+3*i,3.06,8,1,1,1,'car')
 }
 
 function moorings(area:Area,height:Ground){
-  const tints=[white,white,0xe4e9e6,0x2d5a7c,0xb5463a,0x3f7f6a,0xe8dcc0,white]
   for(const [x,z,turn,size,i] of aldanFleet(height)){
     const boat=area(x,z,turn,true)
     boat.solid(0,0,2,size)
-    boat.put(tints[i%tints.length],0,.26,0,2,.92,size,'hull')
-    if(i%3===0){
-      boat.put(white,0,.92,.1*size,1.3,.8,.3*size)
-      boat.put(0x23424a,0,1.02,.1*size,1.34,.34,.24*size,'pane')
-    }else boat.put(0x8a6a4a,0,.66,0,1.5,.06,.5*size)
+    boat.moor(i%3?'barca':'motor',size,i)
     boat.put(0xe8662d,0,.22,-size/2-1.6,.45,.45,.45,'balcony')
   }
 }
@@ -233,14 +226,12 @@ function pier(area:Area,height:Ground){
   float.put(0xb9a27c,0,.57,run/2,aldanPontoon.width-.5,.06,run-.4)
   for(let v=12;v<run;v+=24)float.put(0x2c3336,aldanPontoon.width/2+.25,1.3,v,.3,3,.3,'balcony')
   // Small boats bow to the pontoon on both sides.
-  const tints=[white,0xe4e9e6,white,0x2d5a7c,white,0xe8dcc0,0xb5463a,white]
   for(let i=0;i<34;i++){
     const r=noise(i*3.3,7.7),side=i%2?1:-1,size=4.6+1.6*r
     if(noise(i*1.7,3.1)<.22)continue
     const p=float.at(side*(aldanPontoon.width/2+.4+size/2),14+2.8*i)
     if(height(p.x,p.z)!==0)continue
     const boat=area(p.x,p.z,aldanPontoon.angle+Math.PI/2,true)
-    boat.put(tints[i%tints.length],0,.24,0,1.9,.86,size,'hull')
-    if(i%4===1)boat.put(white,0,.86,-.1*size*side,1.2,.7,.28*size)
+    boat.moor(i%4===1?'motor':'barca',size,i)
   }
 }

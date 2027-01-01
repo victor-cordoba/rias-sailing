@@ -1,7 +1,6 @@
 import type {Area,Zone} from './zone.ts'
 import {at,flashes,groups,quick} from './at.ts'
 import {noise} from '../noise.ts'
-import {outfit} from '../moored.ts'
 
 // Ribeira, Palmeira, Aguiño, Sálvora and Corrubedo. Edges of quays, moles and
 // pontoons, plans of the sheds and the berths of the fleet are read on the 2023
@@ -269,48 +268,15 @@ function clubhouse(area:Area,height:Ground){
 
 /** Inshore trawler or purse seiner, bow towards local −v. */
 function trawler(area:Area,x:number,z:number,angle:number,size:number,paint:number){
-  const boat=area(x,z,angle,true),beam=size<12?size*.3:Math.min(7.4,2.2+size*.17),h=.55+size*.115,y=.1+.036*size,deck=y+.34*h
-  boat.solid(0,0,beam,size)
-  boat.put(paint,0,y,0,beam,h,size,'hull')
-  // Raised forecastle, wheelhouse with its band of glass, and the funnel.
-  const house=.27*size,high=size>20?4.6:size>12?3.1:2.1,aft=size>20?-.06*size:-.12*size
-  boat.put(white,0,deck+high*.27,aft,beam*.66,high*.56+.3,house)
-  boat.put(white,0,deck+high*.76,aft-.03*size,beam*.56,high*.48,house*.62)
-  boat.put(glass,0,deck+high*.84,aft-.03*size,beam*.575,high*.17,house*.635,'pane')
-  boat.put(0xe3e1d7,0,deck+high+.06,aft-.03*size,beam*.64,.14,house*.74)
-  for(const side of [-1,1])for(let i=0;i<3;i++)
-    boat.put(glass,side*beam*.332,deck+high*.3,aft+(i-1)*house*.28,.05,.34,.5,'balcony')
-  // Forecastle, higher and finer, so that the sheer rises to the bow.
-  const fore=.36*size
-  boat.put(paint,0,deck+.1*h,-size/2+fore/2,beam*.84,h*.42,fore,'hull')
-  // Mast with its crosstrees and radar, and the stern gantry.
-  const mast=.3*size,step=aft-house*.1
-  boat.put(0xd8d4c6,0,deck+high+mast/2,step,.16+.004*size,mast,.16+.004*size)
-  boat.put(0xd8d4c6,0,deck+high+mast*.62,step,beam*.5,.1,.1,'balcony')
-  boat.put(white,0,deck+high+.75,aft-.1*size,1.5,.18,.24,'balcony')
-  if(size<12)return
-  const post=.4*size,top=size>20?4.2:2.9
-  for(const side of [-1,1])boat.put(0xd19a3a,side*beam*.3,deck+top/2,post,.2,top,.2)
-  boat.put(0xd19a3a,0,deck+top,post,beam*.66,.24,.24)
-  boat.put(0x2f6f63,0,deck+.75,.27*size,beam*.46,1.3,1.3)
-  boat.put(0x8d6b3c,0,deck+.35,.33*size,beam*.56,.6,.08*size)
-  // Bulwark rails forward and tyres along the side.
-  for(const side of [-1,1]){
-    boat.put(steel,side*beam*.36,deck+1.15,-.27*size,.06,.06,.2*size,'balcony')
-    for(let i=0;i<4;i++)boat.put(0x1d2224,side*(beam*.5+.04),deck-.5,(-.15+.14*i)*size,.24,.75,.75,'balcony')
-  }
+  const boat=area(x,z,angle,true)
+  boat.solid(0,0,size<12?size*.3:Math.min(7.4,2.2+size*.17),size)
+  boat.moor('pesca',size,paint%89+Math.round(Math.abs(x)))
 }
 
-// Wooden dorna or small shellfishing boat.
-const tints=[white,0x2d5a7c,0xe4e9e6,0xb5463a,white,0x3f7f6a,0xe8dcc0,white]
+// Open boat at its buoy or berth.
 function dory(boat:Site,size:number,i:number){
   boat.solid(0,0,size*.34,size)
-  boat.put(tints[i%tints.length],0,.25,0,size*.34,.95,size,'hull')
-  if(i%3===0){
-    boat.put(white,0,.95,.02*size,size*.2,.85,size*.24)
-    boat.put(glass,0,1.1,.02*size,size*.207,.32,size*.2,'pane')
-  }else for(const v of [-.16,.08,.26])boat.put(0x8a6a4a,0,.62,v*size,size*.26,.05,.24,'balcony')
-  if(i%2)boat.put(0x23292c,0,.75,size*.51,.34,.75,.42,'balcony')
+  boat.moor(i%3?'barca':'motor',size,i)
   boat.put(0xe8662d,0,.2,-size/2-1.5,.42,.42,.42,'balcony')
 }
 
@@ -333,15 +299,9 @@ function pontoon(area:Area,height:Ground,p:typeof pontoons[number]){
   }
 }
 
-// The same fittings as the slips of Vigo, drawn only from close by.
 function yacht(boat:Site,size:number,i:number){
-  const beam=3.3,sail=i%5!==0
-  boat.solid(0,0,beam,size)
-  boat.put(i%7===0?0x254862:white,0,.34,0,beam,1.38,size,'hull')
-  boat.put(white,0,1.08,-.23,2.1,.5,size*.44)
-  boat.put(0x253746,0,1.27,-.17,2.15,.22,size*.35,'pane')
-  boat.put(white,0,1.44,-.23,2.18,.12,size*.44)
-  outfit(boat as unknown as Parameters<typeof outfit>[0],size,i,sail)
+  boat.solid(0,0,3.3,size)
+  boat.moor(i%5?'vela':'motor',size*1.05,i)
 }
 
 // O Carro: the cradle of Aguiño, with a boat hauled out.
@@ -354,9 +314,7 @@ function boatyard(area:Area,height:Ground){
   const u=34,y=top*(1-u/length)
   const q=site.at(0,u)
   const boat=area(q.x,q.z,angle+Math.PI/2)
-  boat.put(0x2f6f9c,0,y+2.5,0,4.8,3,16,'hull')
-  boat.put(white,0,y+4.3,2,2.9,2.2,4.2)
-  boat.put(glass,0,y+4.7,2,2.96,.6,4,'pane')
+  boat.moor('bateeiro',16,3,y+1.1)
   for(const v of [-4,0,4])for(const side of [-1,1])boat.put(0x6b5543,side*1.9,y+1,v,.3,2.2,.3,'balcony')
 }
 
