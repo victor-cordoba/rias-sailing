@@ -517,3 +517,14 @@ Cada tramo de costa es un archivo de [src/norte](src/norte) y nadie más lo toca
 | Relieve fino | [sanxenxo.py](scripts/costa/relieve/sanxenxo.py) vacía las dársenas antes de promediar a 8 m; `lanzada-ermida.bin` sale de `parche.py 2-n2 -12512 -20896 -11936 -20416` |
 
 Son recreación la altura y las fachadas de los edificios, los colores, las jarcias, las sombrillas y los puestos de socorro. La Madama de Silgar (Alfonso Vilar, 1995) y la ermita de A Lanzada siguen descripciones públicas; no se encontró su medida y se han supuesto 5 m de figura y 7 m de cumbrera.
+
+### O Grove, A Toxa y San Vicente
+
+Obra en [ogrove.ts](src/norte/ogrove.ts). Trazado, posición y tamaño de muelles, diques, pantalanes, puente y hotel: medidos sobre la ortofoto de 2023. Comparados con fotografías, que no se copian ni se guardan aquí: el puente (pilas de sillería cada 41,5 m, pilotes inclinados entre ellas, pretil blanco con farolas y estribo largo en la isla), el Gran Hotel y la capilla de las conchas. Son decorado: alturas, colores, puertas, barcos, color de las luces de los diques de Meloxo, Pedras Negras y del espigón sur, y el interior de los recintos.
+
+| Archivo | Qué es | Cómo se rehace, desde `scripts/costa/relieve` |
+| --- | --- | --- |
+| `ogrove-*.bin` | Siete retales de relieve a 8 m: puerto, Meloxo, A Toxa, hotel, San Vicente, playas del norte y A Balea. Donde hay dique el suelo vuelve a ser mar | `python3 ogrove.py <trabajo>/sectores` |
+| `arboles-1-n3`, `arboles-2-n3`, `arboles-2-n4` | Las copas de `arboles.py` más los pinares que no reconocía, porque la foto los da azulados | `arboles.py` y después `pinar.py` con las mismas teselas |
+
+`crowns`, en la zona, aparta 157 copas que el vuelo daba por torres. El puente cierra el paso a cualquier barco. Las bateas no están en este archivo.
