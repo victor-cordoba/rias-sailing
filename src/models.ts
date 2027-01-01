@@ -5,6 +5,7 @@ import * as T from 'three/webgpu'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 import {stamped} from './assets.ts'
+import {PhotoLoader,packModel} from './photo-pack.ts'
 
 const loaded=new Map<string,Promise<T.Group>>()
 const skins=new Map<string,T.Texture>()
@@ -15,7 +16,11 @@ export function model(name:string):Promise<T.Group>{
   let wait=loaded.get(name)
   if(!wait){
     wait=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-      .loadAsync(stamped('./modelos/'+name+'.glb')).then(file=>file.scene as unknown as T.Group)
+      .loadAsync(stamped('./modelos/'+name+'.glb')).then(async file=>{
+        const scene=file.scene as unknown as T.Group
+        await packModel(scene)
+        return scene
+      })
     wait.catch(()=>loaded.delete(name))
     loaded.set(name,wait)
   }
@@ -26,8 +31,7 @@ export function model(name:string):Promise<T.Group>{
 export function repaint(copy:T.Object3D,material:string,skin:string){
   let map=skins.get(skin)
   if(!map){
-    map=new T.TextureLoader().load(stamped('./modelos/'+skin+'.webp'))
-    map.flipY=false
+    map=new PhotoLoader({flip:false}).load(stamped('./modelos/'+skin+'.webp'))
     map.colorSpace=T.SRGBColorSpace
     skins.set(skin,map)
   }

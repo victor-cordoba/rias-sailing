@@ -4,6 +4,7 @@ import {attribute,cameraPosition,modelWorldMatrixInverse,positionLocal,faceDirec
 import {arrivals} from './arrivals.ts'
 import {CrewMaterial,surfaceDetail} from './crew-skin.ts'
 import {at,cross,dot,length,minus,mix,plus,smooth,unit,type Frame,type V} from './crew-frames.ts'
+import {PhotoLoader} from './photo-pack.ts'
 
 // Modelled crew. One skinned mesh per person, bound in a seated pose with
 // both hands closed, driven by the same joint frames as the procedural
@@ -406,13 +407,13 @@ export function bodyFor(id:BodyId):Body|undefined{
     entry=next
     bodies.set(id,next)
     if(typeof document!=='undefined'){
-      const base='./tripulacion/'+id,loader=new T.TextureLoader()
+      const base='./tripulacion/'+id,loader=new T.TextureLoader(),photos=new PhotoLoader(),slopes=new PhotoLoader({colour:false})
       void Promise.all([
         fetch(stamped(base+'.bin')).then(r=>{
           if(!r.ok)throw new Error('Tripulante '+r.status)
           return r.arrayBuffer()
         }),
-        loader.loadAsync(base+'-color.webp'),loader.loadAsync(base+'-relief.webp')
+        photos.loadAsync(base+'-color.webp'),slopes.loadAsync(base+'-relief.webp')
       ]).then(async([data,colour,relief])=>{
         const body=parseBody(data),{hair,tall,melena}=body.header
         const strands=hair?await (wisps??=loader.loadAsync('./tripulacion/pelo.webp')):undefined

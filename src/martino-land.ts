@@ -3,7 +3,7 @@ import * as T from 'three/webgpu'
 import {attribute,float,fract,floor,materialColor,mix,normalLocal,positionLocal,positionWorld,sin,smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
 import type {Grid} from './height-field.ts'
 import {bay,darkBoulder,inRegion,martinoField,region,type MartinoField} from './martino-field.ts'
-import {landImage} from './land-cover.ts'
+import {landPhoto} from './land-cover.ts'
 import {bubbles} from './bubbles.ts'
 
 // Beach clock and tide, shared by the sand, the rocks and the shallows.
@@ -14,7 +14,7 @@ const maps=new Map<string,T.Texture>()
 export function photoTile(name:'arena'|'granito'|'matorral'){
   let map=maps.get(name)
   if(!map){
-    map=landImage('martino-'+name)
+    map=landPhoto('martino-'+name)
     map.colorSpace=T.SRGBColorSpace
     map.wrapS=map.wrapT=T.RepeatWrapping
     map.anisotropy=8

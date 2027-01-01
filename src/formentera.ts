@@ -10,6 +10,7 @@ import {species,stand} from './trees.ts'
 import {geodata,type Far} from './world.ts'
 import {blocks,fastShip,ferries,inland,lampPosts,marks,palms,parasols,paving,penjats,pou,quay,readBushes,saltMill,savinaLight,stalls,taverns,watchtower,type Bush,type P} from './formentera-site.ts'
 import type {Skyline} from './coast-light.ts'
+import {PhotoLoader} from './photo-pack.ts'
 
 // Es Freus, Espalmador, Illetes and La Savina, modelled after photographs of
 // each place. Plans and positions, in formentera-site.ts.
@@ -209,7 +210,7 @@ export function formentera(scene:T.Scene,far:Far,height:Height,sky:T.Color){
     const k=kit(),top=1.3
     // Paved ground with its own photograph, a pale kerb and the quay wall.
     const ground=new T.MeshStandardMaterial({color:0xc9c9c9,roughness:.95})
-    void new T.TextureLoader().loadAsync(stamped(geodata+'savina.webp')).then(map=>{
+    void new PhotoLoader().loadAsync(stamped(geodata+'savina.webp')).then(map=>{
       map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
       ground.map=map;ground.needsUpdate=true
     }).catch(()=>console.warn('Sin foto del puerto de la Savina'))

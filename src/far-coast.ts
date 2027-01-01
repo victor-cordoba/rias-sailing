@@ -147,15 +147,22 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
     boards.push({mesh,range:Math.min(4500,pontoonRange[kind as PontoonKind]??4500)})
   }
   // Rock of the mounds in cells, so that a distant port costs nothing.
-  const cells=new Map<string,Part[]>(),mounds:T.InstancedMesh[]=[],e=new T.Vector3()
+  const cells=new Map<string,Part[]>(),mounds:{near:T.InstancedMesh,far:T.InstancedMesh}[]=[],e=new T.Vector3()
+  const boulder=outcrop(),pebble=outcrop(true)
   for(const s of stones){
     e.setFromMatrixPosition(s.matrix)
     const k=Math.floor(e.x/256)+','+Math.floor(e.z/256)
     cells.has(k)?cells.get(k)!.push(s):cells.set(k,[s])
   }
   for(const list of cells.values()){
-    const mesh=batch(list,outcrop(),stone,root)
-    if(mesh)mounds.push(mesh)
+    const near=batch(list,boulder,stone,root)!,far=new T.InstancedMesh(pebble,stone,list.length)
+    // The same stones in the same places: both read one list.
+    far.instanceMatrix=near.instanceMatrix
+    far.instanceColor=near.instanceColor
+    far.boundingSphere=near.boundingSphere
+    far.visible=false
+    root.add(far)
+    mounds.push({near,far})
   }
 
   const moored=mooredFleet(root)
@@ -193,7 +200,11 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
       mesh.visible=Math.hypot(center.x-x,center.z-z)<radius+range*(magnified?3:1)
     }
     for(const m of piers)m.visible=Math.hypot(m.boundingSphere!.center.x-x,m.boundingSphere!.center.z-z)<m.boundingSphere!.radius+(magnified?16000:7000)
-    for(const m of mounds)m.visible=Math.hypot(m.boundingSphere!.center.x-x,m.boundingSphere!.center.z-z)<(magnified?5000:2400)
+    for(const {near,far} of mounds){
+      const {center,radius}=near.boundingSphere!,away=Math.hypot(center.x-x,center.z-z)
+      near.visible=away<radius+(magnified?4500:500)
+      far.visible=!near.visible&&away<(magnified?5000:2400)
+    }
   }
   return {skyline,update,rock,moored}
 }

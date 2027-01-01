@@ -115,9 +115,11 @@ export function fractureMap(){
 
 // Leaning, chipped slabs. The foot recedes into shadow below the rim.
 // One 32-triangle shape is instanced across the cliff, including its UVs.
-export function outcrop(){
+/** `plain` is the same stone from half a mile: a cap and its three sides. */
+export function outcrop(plain=false){
   const position:number[]=[],uv:number[]=[],tones:number[]=[],faces:number[]=[]
   const rim=[[.43,.08],[.31,.33],[-.17,.41],[-.41,.15],[-.34,-.32],[.24,-.36]]
+  if(plain)faces.push(0,12,2, 2,12,14, 2,14,4, 4,14,16, 4,16,0, 0,16,12, 12,16,14)
   for(let row=0;row<3;row++){
     const gain=[.31,.67,1.07][row]
     for(let i=0;i<6;i++){
@@ -128,6 +130,7 @@ export function outcrop(){
       uv.push(u+.37*y,v-.54*y)
       tones.push(gain,gain,gain)
       const a=row*6+i,b=row*6+(i+1)%6
+      if(plain)continue
       if(row<2)faces.push(a,a+6,b, b,a+6,b+6)
       if(row===0&&i>0&&i<5)faces.push(i,i+1,0, 12,13+i,12+i)
     }

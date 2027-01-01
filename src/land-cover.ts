@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {PhotoLoader} from './photo-pack.ts'
 import {cameraViewMatrix,float,materialColor,max,mix,normalLocal,normalView,positionLocal,positionViewDirection,smoothstep,texture,vec2,vec3,vec4} from 'three/tsl'
 
 // The orthophoto stops at a few metres per pixel. Close to the shore the
@@ -9,6 +10,11 @@ import {cameraViewMatrix,float,materialColor,max,mix,normalLocal,normalView,posi
 // The geometry is also built without a page, to check contacts and counts.
 export function landImage(name:string){
   return typeof document==='undefined'?new T.Texture():new T.TextureLoader().load('./geodata/'+name+'.webp')
+}
+/** An opaque photograph, or the relief of one (`colour` false). The tiles that
+ *  keep three unrelated readings in their channels go through `landImage`. */
+export function landPhoto(name:string,colour=true){
+  return typeof document==='undefined'?new T.Texture():new PhotoLoader({colour}).load('./geodata/'+name+'.webp')
 }
 
 const tiles=new Map<string,T.Texture>()

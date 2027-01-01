@@ -16,6 +16,7 @@ import {stamped} from './assets.ts'
 import {geodata,world,type Far} from './world.ts'
 import type {Grid} from './height-field.ts'
 import type {Photo} from './chart-view.ts'
+import {PhotoLoader,packed,sheetOf,show,type Sheet} from './photo-pack.ts'
 
 const fetched=async(name:string)=>{
   const r=await fetch(stamped(geodata+name))
@@ -27,7 +28,7 @@ const fetched=async(name:string)=>{
 // single surface for drawing, collisions and chart, whole map at once, with
 // the photograph of each tile on approach.
 export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
-  const {bounds}=world,loader=new T.TextureLoader()
+  const {bounds}=world,loader=new PhotoLoader()
   const [relief,fine,atlas,...rock]=await Promise.all([
     fetched('relieve.bin').then(r=>r.arrayBuffer()),fetched('finos.txt').then(r=>r.text()),loader.loadAsync(geodata+'mapa.webp'),
     ...(far.crags??[]).map(n=>fetched(n.name+'.bin').then(r=>r.arrayBuffer()))])
@@ -40,17 +41,16 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   if(x0!==bounds.x||z0!==bounds.z||(width-1)*step!==bounds.width||(rows-1)*step!==bounds.depth)throw Error('El mapa y su relieve no comparten extensión')
   atlas.colorSpace=T.SRGBColorSpace
   atlas.anisotropy=4
-  const datum=uniform(0),photos:Photo[]=[{...bounds,image:atlas.image as HTMLImageElement}]
+  const datum=uniform(0),photos:Photo[]=[{...bounds,image:sheetOf(atlas).picture as HTMLImageElement}]
   // three 0.180 breaks materials that share a shader when one of their
   // textures is disposed: photographs are lent from tile to tile instead.
-  type Sheet={map:T.Texture,free:boolean}
-  const sheets:Sheet[]=[]
-  function sheet(image:HTMLImageElement){
+  type Print={map:T.Texture,free:boolean}
+  const sheets:Print[]=[]
+  function print(photo:Sheet){
     let s=sheets.find(s=>s.free)
     if(!s)sheets.push(s={map:sheets[0].map.clone(),free:false})
     s.free=false
-    s.map.source=new T.Source(image)
-    s.map.needsUpdate=true
+    show(s.map,photo)
     return s
   }
   const shade=new T.DataTexture(reliefShade(base),width,rows,T.RedFormat)
@@ -222,13 +222,22 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     g.setAttribute('position',new T.BufferAttribute(pos,3))
     g.setAttribute('normal',new T.BufferAttribute(normals,3))
     g.setAttribute('uv',new T.BufferAttribute(uv,2))
-    let material=common,level=0,requested=false,photo:{image:HTMLImageElement,near?:Sheet,far:T.Texture}|undefined
+    let material=common,level=0,requested=false,photo:{image:HTMLImageElement,near?:Print,far:T.Texture}|undefined,wanted=false,asked=false
     const groups=new Map<number,T.Mesh>(),near:Block[]=[]
     function sharpen(distance:number){
-      if(!photo||distance<6800===!!photo.near)return
-      if(photo.near){photo.near.free=true;photo.near=undefined}
-      else photo.near=sheet(photo.image)
-      material.map=photo.near?.map??photo.far
+      wanted=distance<6800
+      if(!photo||wanted===!!photo.near||asked)return
+      if(photo.near){
+        photo.near.free=true
+        photo.near=undefined
+        material.map=photo.far
+        return
+      }
+      asked=true
+      void packed(photo.image).then(sheet=>{
+        asked=false
+        if(photo&&wanted)material.map=(photo.near=print(sheet)).map
+      })
     }
     function update(distance:number,x:number,z:number){
       sharpen(distance)
@@ -261,7 +270,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
         map.anisotropy=4
         // As in the Rías: a new tile takes the sheet of one left behind before
         // the graphics card hears of its own, or a passage piles them up.
-        const image=map.image as HTMLImageElement,lent=sheets.some(s=>s.free),own=lent?sheet(image):{map,free:false}
+        const sheet=sheetOf(map),image=sheet.picture as HTMLImageElement,lent=sheets.some(s=>s.free),own=lent?print(sheet):{map,free:false}
         if(!lent)sheets.push(own)
         localUV(g,west,north)
         // The blocks of a fine grid share their vertices.

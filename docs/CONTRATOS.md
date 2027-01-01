@@ -264,6 +264,14 @@ Las fachadas de [homes.ts](../src/homes.ts) son planas: el fondo de ventanas y t
 
 `rockFace` (`src/rock-face.ts`) da grano, grietas y relieve de una piedra fotografiada; el color lo pone cada costa. Se mezclan las muestras, nunca las coordenadas. El empuje del relieve va en ejes del mundo y se suma al del monte antes de `bentNormal`. En Creus e Ibiza, las piedras sueltas toman el color de la foto aérea que tienen debajo (`groundTint`, en `coast-rocks.ts`); las de Galicia conservan el suyo.
 
+## Memoria de la tarjeta gráfica
+
+- Las fotos opacas (teselas, mapas, rocas, ropa de la tripulación y modelos de `model()`) se comprimen en el propio dispositivo antes de subir a la tarjeta: cuatro veces menos memoria. [astc.ts](../src/astc.ts) hace los bloques, un hilo aparte los calcula y [photo-pack.ts](../src/photo-pack.ts) los pone en la textura. Solo ocurre si la tarjeta lee ASTC, como la del iPhone. Los archivos de `public/` no cambian.
+- Una foto opaca nueva se carga con `PhotoLoader` o `landPhoto`, no con `T.TextureLoader`. Con `colour:false` si es un relieve. El giro vertical se dice en el cargador (`flip`), no después.
+- No pasan por ahí las texturas con transparencia, las normales de los modelos ni las que guardan tres lecturas sin relación en sus canales (`monte`, `roca`, `suelo-cerca`, `pantalan`, `arboles-relieve` y el relieve de cada roca): se estropean. Tampoco `fondo.webp`, que es un mapa de profundidad.
+- Una textura comprimida suelta su copia en memoria al subir. No la marques con `needsUpdate` ni la sueltes con `dispose()`: para cambiarla, `show()` con otra foto del mismo tamaño. La imagen original, la que usa la carta, está en `sheetOf(map).picture`.
+- Un modelo grande que se ve desde lejos lleva su versión `-lejos`, hecha con [lejos.mjs](../scripts/modelos/lejos.mjs) y elegida por distancia en [port-models.ts](../src/port-models.ts). Los prismáticos piden siempre la entera.
+
 ## Mapas fuera de Galicia
 
 - [world.ts](../src/world.ts) decide el mapa al cargar la página: `?mapa=creus` o `?mapa=eivissa`, lo guardado en `ria-mapa` o las Rías. Una dirección con cualquier otro parámetro abre las Rías, para que los enlaces y las pruebas sigan igual. Cambiar de mapa recarga la página.

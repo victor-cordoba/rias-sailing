@@ -80,6 +80,7 @@ Valen en local y en la web publicada. Un enlace con parámetros abre siempre lo 
 | `?averia=` | `via`, `electrico`, `niebla` | Ese contratiempo a los seis segundos de navegar, desde la boca de la ría |
 | `?calidad=cine` | | Calidad Cine, sin tocar la preferencia guardada |
 | `?motor=webgl` | | Fuerza WebGL 2 aunque haya WebGPU |
+| `?texturas=enteras` | | Sube las fotos sin comprimir, para comparar o si una se viera mal |
 | `?resolucion=auto` | | Deja que la resolución se ajuste sola también en un navegador automatizado |
 | `?medir` | Segundos por tramo, 11 si no se dice, hasta 300 | Medidor de fluidez |
 

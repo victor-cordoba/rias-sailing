@@ -7,7 +7,7 @@ import {sheets,span as tileSpan,tileAt,tileCorner,tileKey,vigo,type Extent,type 
 import {stamped} from './assets.ts'
 import {loadOrtho,tileName} from './ortho-tile.ts'
 import {groundGrain} from './ground-grain.ts'
-import {landCover,landImage,landTile} from './land-cover.ts'
+import {landCover,landPhoto,landTile} from './land-cover.ts'
 import {bayMap,heathColour,inRegion,martinoLand,shoreLevel} from './martino-land.ts'
 import {bentNormal,rockFace} from './rock-face.ts'
 import {capes} from './coast-rocks.ts'
@@ -36,6 +36,7 @@ import monterreal from './baiona.b64?raw'
 import headlands from './cabos.b64?raw'
 import harbours from './harbours.b64?raw'
 import {coastField,joinSheets,sheetField,type Grid} from './height-field'
+import {PhotoLoader,packed,sheetOf,show,type Sheet as Photograph} from './photo-pack.ts'
 
 // Equirectangular local grid shared by rendering and chart queries.
 // Coordinates in metres, east +x, south +z. Each map has its own origin.
@@ -244,7 +245,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
   // come out of it; only the belt of the tides is ours.
   if(p.source==='xunta'){
     for(let k=0;k<p.surface.length;k++)uv.set([(pos[3*k]-p.x0)/(p.east-p.x0),1-(pos[3*k+2]-p.z0)/(p.south-p.z0)],2*k)
-    const photo=landImage('monterreal')
+    const photo=landPhoto('monterreal')
     photo.colorSpace=T.SRGBColorSpace
     photo.anisotropy=4
     surface.map=photo
@@ -482,7 +483,7 @@ async function openSheet(sheet:Sheet,loader:T.TextureLoader){
 
 export async function loadTerrain(scene:T.Scene,sky:T.Color):ReturnType<typeof loadFar>{
   if(far)return loadFar(scene,far,sky)
-  const loader=new T.TextureLoader()
+  const loader=new PhotoLoader()
   const fields=(await Promise.all(sheets.map((sheet,i)=>openSheet(sheet,loader).catch(error=>{
     // Without the first sheet there is no game. Without another, the map
     // ends where it ends.
@@ -494,19 +495,19 @@ export async function loadTerrain(scene:T.Scene,sky:T.Color):ReturnType<typeof l
   // Full photographs, handed from tile to tile. three 0.180 breaks materials
   // that share a shader when one of their textures is disposed: never do it.
   type Print={map:T.Texture,size:number,free:boolean}
+  const wide=({picture,levels}:Photograph)=>levels?.[0].width??picture.width
   const prints:Print[]=[]
-  function print(image:HTMLImageElement){
-    let s=prints.find(s=>s.free&&s.size===image.width)
+  function print(photo:Photograph){
+    let s=prints.find(s=>s.free&&s.size===wide(photo))
     if(!s){
-      s={map:prints[0].map.clone(),size:image.width,free:false}
+      s={map:prints[0].map.clone(),size:wide(photo),free:false}
       prints.push(s)
     }
     s.free=false
-    s.map.source=new T.Source(image)
-    s.map.needsUpdate=true
+    show(s.map,photo)
     return s
   }
-  const photos:Photo[]=fields.map(({sheet:{x,z,width,depth},atlas})=>({x,z,width,depth,image:atlas.image as HTMLImageElement}))
+  const photos:Photo[]=fields.map(({sheet:{x,z,width,depth},atlas})=>({x,z,width,depth,image:sheetOf(atlas).picture as HTMLImageElement}))
   const tiles:Array<{cx:number,cz:number,update:(distance:number)=>void}>=[]
   let loaded=0
   const levels=new Map<string,number>()
@@ -654,17 +655,25 @@ export async function loadTerrain(scene:T.Scene,sky:T.Color):ReturnType<typeof l
     // Preserve the narrow headlands on the horizon, even at 15 km.
     const isles=sheet===vigo&&col<=span*2&&col>=span&&row>=span*3&&row<=span*5
     const groups=new Map<number,T.Mesh<T.BufferGeometry,T.MeshStandardNodeMaterial>>()
-    let level=0,requested=false,photo:{image:HTMLImageElement,near?:Print,far:T.Texture}|undefined
+    let level=0,requested=false,photo:{image:HTMLImageElement,near?:Print,far:T.Texture}|undefined,wanted=false,asked=false
     // A tile left behind keeps a small copy and lends its sheet to the next
     // one, so that a long passage does not pile up photographs in a phone.
     function sharpen(distance:number){
       if(!photo)return
-      if(distance<6800===!!photo.near)return
-      if(photo.near){photo.near.free=true;photo.near=undefined}
-      else photo.near=print(photo.image)
-      const map=photo.near?.map??photo.far
-      tileMaterial.map=map
-      repaint(map)
+      wanted=distance<6800
+      if(wanted===!!photo.near||asked)return
+      const hang=(map:T.Texture)=>{tileMaterial.map=map;repaint(map)}
+      if(photo.near){
+        photo.near.free=true
+        photo.near=undefined
+        hang(photo.far)
+        return
+      }
+      asked=true
+      void packed(photo.image).then(sheet=>{
+        asked=false
+        if(photo&&wanted)hang((photo.near=print(sheet)).map)
+      })
     }
     function update(distance:number){
       sharpen(distance)
@@ -715,11 +724,11 @@ export async function loadTerrain(scene:T.Scene,sky:T.Color):ReturnType<typeof l
       void loadOrtho(loader,name).then(fresh=>{
         fresh.colorSpace=T.SRGBColorSpace
         fresh.anisotropy=4
-        const image=fresh.image as HTMLImageElement
+        const sheet=sheetOf(fresh),image=sheet.picture as HTMLImageElement
         // A new tile also takes the sheet of one left behind, before the
         // graphics card hears of its own: a passage to Corrubedo would
         // otherwise pile up 12 MB for each tile on the way.
-        const own=prints.some(s=>s.free&&s.size===image.width)?print(image):{map:fresh,size:image.width,free:false}
+        const own=prints.some(s=>s.free&&s.size===wide(sheet))?print(sheet):{map:fresh,size:wide(sheet),free:false}
         if(!prints.includes(own))prints.push(own)
         const map=own.map
         // The two near LODs share this UV attribute.

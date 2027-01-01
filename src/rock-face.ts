@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import {cameraViewMatrix,float,mix,normalLocal,normalView,positionLocal,positionView,positionViewDirection,smoothstep,texture,vec2,vec3,vec4} from 'three/tsl'
-import {landImage,landTile} from './land-cover.ts'
+import {landImage,landPhoto,landTile} from './land-cover.ts'
 import {photoTile} from './martino-land.ts'
 
 // Photographed rock for cliffs seen from a boat (scripts/costa/roca.py): the
@@ -23,7 +23,7 @@ function colour(stone:Rock){
   const name='roca-'+stone
   let map=maps.get(name)
   if(!map){
-    map=landImage(name)
+    map=landPhoto(name)
     map.colorSpace=T.SRGBColorSpace
     map.wrapS=map.wrapT=T.RepeatWrapping
     map.anisotropy=8

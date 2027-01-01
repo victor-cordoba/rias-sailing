@@ -8,6 +8,7 @@ import {bayTexture,photoTile} from './martino-land.ts'
 import {chartArea,useSounder} from './shoals.ts'
 import {away,sheets,type Sheet} from './sheets.ts'
 import {galicia,geodata} from './world.ts'
+import {PhotoLoader} from './photo-pack.ts'
 
 // Depth, kind of bottom and distance to the shore for the whole ría, made by
 // scripts/mar/fondo.py from EMODnet and the relief of the game. It colours the
@@ -43,7 +44,7 @@ export async function prepareSeabed(){
     sound()
   }catch{console.warn('Sin mapa del fondo: el agua se dibuja como mar abierto')}
   try{
-    const image=await new T.TextureLoader().loadAsync('./geodata/arrecife.webp')
+    const image=await new PhotoLoader({colour:false}).loadAsync('./geodata/arrecife.webp')
     image.wrapS=image.wrapT=T.RepeatWrapping
     image.anisotropy=4
     image.needsUpdate=true

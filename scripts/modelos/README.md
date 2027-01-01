@@ -25,6 +25,14 @@ Para mirar un modelo suelto, sin el juego: `node scripts/modelos/ver.mjs /modelo
 
 Una receta puede llevar `retocar`, que trabaja sobre la malla antes de aligerarla: quita trozos sueltos (letras en relieve), reparte pinturas y añade placas con rótulos. Y `rematar`, que trabaja sobre el modelo ya en metros y en su sitio: `banda()` le pega una banda de color que sigue el casco. El material `Banda` conserva algo de color propio de noche en Fariña Express ([express-craft](../../src/express-craft.ts)).
 
+Si el modelo es grande y se ve desde lejos, hazle una versión con menos triángulos. El número es lo que puede moverse la superficie, en metros; a la distancia a la que entra no debe llegar a un píxel:
+
+```
+node scripts/modelos/lejos.mjs grua .15
+node scripts/modelos/lejos.mjs barca .1
+node scripts/modelos/lejos.mjs grua-muelle .12
+```
+
 Revisa siempre las texturas ajenas por si traen marcas, matrículas o rótulos reales.
 
 ## Barcos amarrados

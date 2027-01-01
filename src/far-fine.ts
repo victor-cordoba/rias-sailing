@@ -7,6 +7,7 @@ import {bentNormal,rockFace} from './rock-face.ts'
 import {skyShare} from './daylight.ts'
 import {stamped} from './assets.ts'
 import {geodata,type Far} from './world.ts'
+import {PhotoLoader} from './photo-pack.ts'
 
 // Islets and stretches of coast whose relief is worth 2 m: they are drawn and
 // collided with from their own grid (scripts/mapas/islotes.py), and the
@@ -222,7 +223,7 @@ export function limestone(map:T.Texture,place:Pick<FinePlace,'pale'|'warm'|'sand
 
 /** Draws the fine lands; each is built on the first approach. */
 export function drawFine(scene:T.Scene,lands:readonly FineLand[],sky:T.Color){
-  const loader=new T.TextureLoader()
+  const loader=new PhotoLoader()
   const sites=lands.map(({place,grid,host})=>{
     const cx=(grid.x0+grid.east)/2,cz=(grid.z0+grid.south)/2
     return {place,grid,host,cx,cz,level:0,levels:new Map<number,T.Mesh>(),squares:undefined as undefined|ReturnType<typeof fineSquares>,

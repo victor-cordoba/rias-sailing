@@ -7,6 +7,7 @@ import * as T from 'three/webgpu'
 import {attribute,mix,texture,vec3} from 'three/tsl'
 import {fleetGeometry} from './hull.ts'
 import {model} from './models.ts'
+import {sheetOf} from './photo-pack.ts'
 
 // Length of the file and how far it reaches under the waterline, in metres.
 const kinds={
@@ -136,12 +137,13 @@ export function mooredFleet(parent:T.Object3D){
       const old=found[0].material as T.MeshStandardMaterial,coat=new T.MeshStandardNodeMaterial({side:T.DoubleSide})
       const map=old.map!,finish=old.roughnessMap!
       map.anisotropy=4
-      const soft=halved(map),skin=texture(soft),orm=texture(finish)
+      // In blocks, the whole texture takes no more than half of one in plain bytes.
+      const soft=sheetOf(map).levels?map:halved(map),skin=texture(soft),orm=texture(finish)
       coat.colorNode=skin.rgb.mul(mix(vec3(1),attribute('paint','vec3'),orm.r))
       coat.roughnessNode=orm.g
       coat.metalnessNode=orm.b
       coat.name='Barco amarrado'
-      skins.set(craft,{skin,sharp:map,soft})
+      if(soft!==map)skins.set(craft,{skin,sharp:map,soft})
       prepare(craft,['L0','L1','L2'].map(name=>{
         const mesh=found.find(m=>m.name===name||m.parent?.name===name)!
         return {geometry:metres(mesh),material:coat}

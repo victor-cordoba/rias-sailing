@@ -9,6 +9,7 @@ import {graniteColour,heathColour} from './martino-land.ts'
 import {masonry} from './quay-finish.ts'
 import {solid} from './eivissa-solid.ts'
 import {geodata} from './world.ts'
+import {PhotoLoader} from './photo-pack.ts'
 
 // Dalt Vila and the quarters under it. Plans from OpenStreetMap, ground from
 // the 2 m relief and heights of roofs from the 2.5 m surface model of the IGN
@@ -38,7 +39,7 @@ export async function loadTown(){
   const get=async(name:string)=>{const r=await fetch(stamped(geodata+name));if(!r.ok)throw Error(name+' '+r.status);return r}
   try{
     const [grid,photo,data]=await Promise.all([get('dalt-vila.bin').then(r=>r.arrayBuffer()).then(b=>decode(new Uint8Array(b))),
-      new T.TextureLoader().loadAsync(geodata+'dalt-vila.webp'),get('dalt-vila.json').then(r=>r.json() as Promise<Town>)])
+      new PhotoLoader().loadAsync(geodata+'dalt-vila.webp'),get('dalt-vila.json').then(r=>r.json() as Promise<Town>)])
     survey={grid,photo,data}
   }catch(e){console.warn('Dalt Vila se queda en su forma general:',e)}
 }
