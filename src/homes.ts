@@ -228,7 +228,8 @@ export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly str
   }
   let total=0
   const clear=(c:typeof cells[number])=>{
-    const by=built.slice(c.seen).filter(q=>Math.abs(q.x-c.x)<cell*.6&&Math.abs(q.z-c.z)<cell*.6)
+    // A wide disc reaches cells that its centre does not touch.
+    const by=built.slice(c.seen).filter(q=>Math.max(Math.abs(q.x-c.x),Math.abs(q.z-c.z))<Math.max(cell*.6,cell*.5+q.r+40))
     return by.length?c.list.filter(p=>!by.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<q.r+.32*(p.w+p.d))):c.list
   }
   return (x:number,z:number,magnified:boolean)=>{
