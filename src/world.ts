@@ -34,7 +34,9 @@ export type Far=Shore&{
   /** Outcrops with relief of 2 m and a photograph of their own. */
   crags?:readonly {name:string,x:number,z:number,w:number,d:number,built?:boolean,beach?:boolean,hill?:boolean,
     /** Limestone cliffs (cliffs.ts): light and dark of the rock, as in `fine`. */
-    stone?:Pick<FinePlace,'pale'|'warm'|'sand'|'wood'>}[],
+    stone?:Pick<FinePlace,'pale'|'warm'|'sand'|'wood'>,
+    /** It brings `name-lejos.webp`, a small photograph for over 4 km. */
+    small?:boolean}[],
   /** Wind the map opens with: direction in degrees and knots. */
   wind:{from:number,knots:number},
   /** Colours of the walls, as sRGB hexadecimals. */

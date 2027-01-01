@@ -9,14 +9,14 @@ const at=([x,z])=>x>=far.bounds.x&&x<far.bounds.x+far.bounds.width&&z>=far.bound
 
 test('El mapa crece al norte sin mover lo que ya había',()=>{
   assert.deepEqual(far.net,{x:-16384,z:-12288})
-  assert.equal(far.bounds.z+far.bounds.depth,8192)
+  assert.equal(far.bounds.z,-20480)
   assert.equal((far.net.z-far.bounds.z)%4096,0)
   for(const t of ['1-n1','1-n2','1-0'])assert.ok(far.tiles.includes(t),t)
 })
 test('Las salidas de antes conservan su número',()=>{
   const names=far.starts.map(s=>s.name)
   assert.equal(names.indexOf('Ante el Cap de Creus'),11)
-  assert.deepEqual(names.slice(12),['Platja de Grifeu','Colera','Portbou','Cerbère'])
+  assert.deepEqual(names.slice(12,16),['Platja de Grifeu','Colera','Portbou','Cerbère'])
 })
 test('Lo construido en la frontera cabe en el mapa y aparta las casas generales',()=>{
   for(const p of [...cemetery,...ship,passage.from,passage.to,bridge.from,bridge.to,[station.x,station.z],[parish.x,parish.z],[capLight.x,capLight.z],[querroig.x,querroig.z]])assert.ok(at(p),p.join())

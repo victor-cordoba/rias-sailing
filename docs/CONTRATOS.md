@@ -283,6 +283,9 @@ Las fachadas de [homes.ts](../src/homes.ts) son planas: el fondo de ventanas y t
 - [sheets.ts](../src/sheets.ts) da una sola lámina en los mapas de fuera de Galicia, con sus propias teselas. Lo que recorre `sheets` (casas, árboles, rocas, fondo, luces) sirve igual en los tres mapas: no hace falta otra condición. El relieve de 8 m se dibuja en bloques de 512 m, con una muestra de cada dos desde 1,5 km y de cada cuatro desde 3,4 km ([block-triangles.ts](../src/block-triangles.ts) conserva el borde y los huecos para que no se abran grietas), y las fotos de las teselas lejanas se reutilizan, para no cargar el iPhone.
 - Un mapa que crece al norte o al oeste mueve su `bounds`, nunca su origen, y guarda en `net` la esquina de la tesela `0-0`: las viejas conservan el nombre y las nuevas llevan `n` (`1-n1`). Las salidas nuevas van al final de `starts`, porque la travesía guardada recuerda su número.
 - Colera, Portbou y Cerbère llevan sus medidas en [creus-frontera-site.ts](../src/creus-frontera-site.ts) y su dibujo en [creus-frontera.ts](../src/creus-frontera.ts). En `crags`, `hill: true` da a lo alto de la ladera la tierra del monte vecino, para que no se vea el borde del recuadro.
+- `south` en un mapa parte el fondo en dos archivos: desde su `z` manda el suyo. La tarjeta guarda una sola ventana, del tamaño de la primera lámina, que se corre con el barco.
+- El sur de Creus lleva sus medidas en [creus-sur-site.ts](../src/creus-sur-site.ts), su dibujo en [creus-sur.ts](../src/creus-sur.ts) y las playas en [creus-sur-vida.ts](../src/creus-sur-vida.ts). En `crags`, `small: true` usa `nombre-lejos.webp` a más de 4,2 km: la foto entera y la roca no ocupan memoria hasta acercarse.
+- Los relieves de los mapas de fuera guardan una sola matriz (`sheet` en [height-field.ts](../src/height-field.ts)): bajo cero es mar, también en `land`.
 - Cada mapa guarda su travesía aparte (`voyageKey` en [saved.ts](../src/saved.ts)).
 - Cadaqués y Portlligat tienen su propia lista de casas ([cadaques.ts](../src/cadaques.ts)): `inQuarter` deja fuera de ese rectángulo las casas generales. Si cambia el relieve de la zona, rehaz `cadaques.json`, que guarda las alturas de los tejados sobre el mar. Otra zona con casas propias puede usar el mismo parámetro `taken` de `homes` y las piezas de [cadaques-kit.ts](../src/cadaques-kit.ts).
 - Cala Montjoi y Cala Jóncols llevan sus casas en `calas.json` y sus copas en `calas-copas.bin`: `inCove` deja fuera las casas generales, y `verde.py` no planta ahí. En `crags`, `beach: true` da canto rodado a lo llano y bajo; lo inclinado sigue siendo roca. Los guiones que cambien `arboles-*.bin` van antes de `calas.py copas`. Las alturas de los tejados se guardan sobre el mar: si cambia el relieve, se repite `calas.py` entero.
@@ -296,3 +299,14 @@ Las fachadas de [homes.ts](../src/homes.ts) son planas: el fondo de ventanas y t
 - Para comparar con fotos reales, `scripts/mapas/vistas.mjs` pone la cámara donde se pida en cualquiera de estos mapas; `vistas-reloj.mjs` hace lo mismo y además fija el reloj, para los faros de noche.
 - Una zona con detalle propio lleva dos archivos: los datos y cálculos puros (como [formentera-site.ts](../src/formentera-site.ts), que se prueba sin navegador) y el dibujo (como [formentera.ts](../src/formentera.ts)). [far-coast.ts](../src/far-coast.ts) los llama. Un faro dibujado por su zona lleva `look:'own'` para que [far-lights.ts](../src/far-lights.ts) no ponga otro encima.
 - Cada salida nueva necesita su grupo en `zones` y su foto en `public/ajustes/` (`MAPA=creus node scripts/ajustes/fotos.mjs`). [mundos.test.mjs](../tests/mundos.test.mjs) comprueba que flote, que no tenga nada encima y que no falten fotos ni teselas.
+
+## Gente de playa
+
+`src/beach-people.ts` dibuja a toda la gente de las playas. Una malla por postura y distancia reúne a todos los que la comparten.
+
+- `buildFar` crea uno solo, `people`, y lo pasa a cada zona. No se crea otro: cada uno descargaría y dibujaría lo suyo.
+- `people.beach({sand,people,bathers,parasols,seed,clear})` llena una playa. `sand` es el contorno de la arena seca en metros del mapa; `clear`, lo que hay que dejar libre (casetas, barcas). La misma semilla da siempre la misma gente.
+- `people.add(person(postura,x,z,giro,dado,y))` pone a alguien suelto. `y` es la altura sobre el suelo; con `afloat:true`, sobre el agua. Las posturas están en `postures`.
+- Las sombrillas con hamacas de `paseos.json` reciben gente en una de cada tres camas, sin pedirlo.
+- De noche y con tormenta no hay nadie.
+- Las figuras son genéricas. No se modela a nadie a partir de una fotografía.
