@@ -15,7 +15,7 @@
 <p align="center">Con pantalla táctil, ratón o teclado. Sin instalar nada.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.37.0 del repositorio · 4 veleros · 26 salidas · 8 paseos"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.38.0 del repositorio · 4 veleros · 75 salidas · 8 paseos"></a>
 </p>
 
 <p align="center">
@@ -102,6 +102,32 @@ De popa hacia las Cíes, con el spinnaker arriba y el sol cayendo detrás.
 
 El relieve y las fotos aéreas de la costa son datos reales. También puedes navegar por Cangas, Aldán, Rande, San Simón, Bouzas, Alcabre, Samil, el río Lagares, Toralla, O Vao, Canido, Panxón y Monteferro.
 
+## Hasta la ría de Arousa
+
+[![Un J/80 navega a contraluz entre las bateas de la ría de Arousa](docs/localizaciones/img/arousa/portada.jpg)](docs/localizaciones/arousa.md)
+
+Sal de Baiona y sigue hacia el norte: Sanxenxo, Combarro, Ons, O Grove, Cambados, Vilagarcía, Ribeira y Corrubedo. Por el camino hay unas 2.700 bateas, colocadas donde las enseña la foto aérea.
+
+| [![Un J/80 pasa ante los hórreos de Combarro](docs/localizaciones/img/pontevedra/portada.jpg)](docs/localizaciones/pontevedra.md) | [![Un J/80 ante Sanxenxo](docs/localizaciones/img/pontevedra/sanxenxo-silgar.jpg)](docs/localizaciones/pontevedra.md) |
+| :---: | :---: |
+| **Combarro**, a contraluz | **Sanxenxo**, desde el agua |
+| [![Un velero ante Cambados](docs/localizaciones/img/arousa/cambados-vela.jpg)](docs/localizaciones/arousa.md) | [![Navegando junto al faro de Punta Cabalo](docs/localizaciones/img/arousa/illa-faro.jpg)](docs/localizaciones/arousa.md) |
+| **Cambados**, la orilla del albariño | **Illa de Arousa**, con el faro de Punta Cabalo |
+
+## Cap de Creus e Ibiza
+
+[![Un J/80 navega hacia Es Vedrà con la puesta de sol](docs/localizaciones/img/eivissa/portada.jpg)](https://sailing.victorcordoba.com/?mapa=eivissa)
+
+Dos mapas del Mediterráneo, con su relieve, sus faros y su carta. Se eligen en **Ajustes → Salida → Mapa**. Las regatas, los paseos con piloto, la escuela y el tiempo real se quedan en las Rías Baixas.
+
+| [![Un J/80 ante Cadaqués al amanecer](docs/localizaciones/img/creus/portada.jpg)](https://sailing.victorcordoba.com/?mapa=creus) | [![Navegando bajo las rocas del Cap de Creus](docs/localizaciones/img/creus/cabo.jpg)](docs/localizaciones/cap-de-creus.md) |
+| :---: | :---: |
+| **[Cap de Creus](https://sailing.victorcordoba.com/?mapa=creus)**, ante Cadaqués | Bajo las rocas del cabo |
+| [![El Oceanis ante Dalt Vila](docs/localizaciones/img/eivissa/dalt-vila.jpg)](https://sailing.victorcordoba.com/?mapa=eivissa) | [![Un J/80 ante Illetes](docs/localizaciones/img/eivissa/illetes.jpg)](docs/localizaciones/ibiza-formentera.md) |
+| **[Ibiza](https://sailing.victorcordoba.com/?mapa=eivissa)**, con Dalt Vila al fondo | **Formentera**, en Illetes |
+
+<p align="center"><a href="docs/localizaciones/README.md"><strong>Localizaciones: cada sitio, con su foto real y cómo se trabajó</strong></a></p>
+
 <a name="cielo"></a>
 
 ## El cielo de esta noche
@@ -170,7 +196,7 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, el Capi
 ## Todo lo que trae
 
 - **Cuatro veleros** con su física: J/80, Oceanis 34.1, ILCA 7 y Cat 16 con trapecio.
-- **26 salidas** de San Simón a Baiona y las Cíes, y **8 paseos con piloto**.
+- **Tres mapas y 75 salidas**: 43 en las Rías Baixas, de San Simón y Baiona a Corrubedo, 12 en el Cap de Creus y 20 en Ibiza y Formentera. Y **8 paseos con piloto** por la ría de Vigo.
 - **Regata** de cuatro J/80 con reglas de paso, penalizaciones, repetición y fantasma.
 - **Escuela**: curso de tres lecciones guiadas, a la boya, virada, virar desde cubierta, atracar a motor, persona al agua y vuelco.
 - **Entrenamiento PER**: partes del barco, preferencias de paso entre veleros y siete lecciones de carta de navegación, con la corrección total.
@@ -196,10 +222,10 @@ Dos inteligencias artificiales, Blender, relieve real de Galicia y un catálogo 
 
 <p align="center"><a href="docs/COMO-SE-HIZO.md"><img src="docs/proceso/ui/proceso-es.svg" height="54" alt="Cómo se hizo"></a></p>
 
-<p align="center"><a href="docs/galeria/README.md"><strong>Galería de fotos</strong></a></p>
+<p align="center"><a href="docs/galeria/README.md"><strong>Galería de fotos</strong></a> · <a href="docs/localizaciones/README.md"><strong>Localizaciones</strong></a></p>
 
 <p align="center"><img src="docs/proceso/ui/ola.svg" width="100%" alt=""></p>
 
 [Guía de mandos](docs/JUGAR.md) · [Novedades](CHANGELOG.md) · [Créditos](ASSETS.md) · [Archivo de pruebas](docs/pruebas/)
 
-Relieve y ortofotos del IGN, PNOA y Xunta de Galicia, y fondo de EMODnet Bathymetry, CC BY 4.0 · [Fuentes y licencias](GEODATA.md). Simulación de entretenimiento sin validez para navegación real.
+Relieve y ortofotos del IGN, PNOA y Xunta de Galicia, relieve del Cap de Creus del ICGC y fondo de EMODnet Bathymetry, CC BY 4.0. Edificios, muelles y faros de © colaboradores de OpenStreetMap, ODbL · [Fuentes y licencias](GEODATA.md). Simulación de entretenimiento sin validez para navegación real.
