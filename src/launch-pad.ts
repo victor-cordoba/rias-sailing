@@ -102,7 +102,9 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
     closeLimit(true)
     if(s.launch.gear===gear)return
     s.launch.gear=gear
-    show()
+    // Hasta el siguiente dibujo la rueda sigue donde la dejó la cámara.
+    // Volver aquí al mando exterior invierte un gesto que empieza en el buje.
+    readings()
     chosen(gear)
   })
   // El segundo dedo, mientras el primero lleva la rueda, no genera el
@@ -168,6 +170,10 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
         wheel.style.setProperty('--wheel-d',(110*target.diameter).toFixed(2)+'dvh')
       }
     }
+    readings()
+  }
+  function readings(){
+    const l=s.launch
     document.body.classList.toggle('motor',!!l)
     if(!l){closeLimit();seen='';return}
     const turned=Math.round((helm?l.wheel:l.steer)*lock*57.3),way=Math.abs(s.speed)/knot
