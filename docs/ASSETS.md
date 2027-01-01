@@ -45,6 +45,11 @@ Las copias de [esta carpeta](pruebas/bajo-rande/fotos/) son versiones a escala d
 | [Línea de la muralla de Baiona](pruebas/bajo-rande/fotos/monterreal.jpg) | [Panoramica Castillo de Baiona](https://commons.wikimedia.org/?curid=54907094) · joselomba, 2012 | [CC BY-SA 3.0][sa3] |
 | [Fortaleza desde el puerto](pruebas/bajo-rande/fotos/baiona-puerto.jpg) | [Fortaleza de baiona dende o porto](https://commons.wikimedia.org/?curid=94869033) · Jose Antonio Gil Martínez, 2007 | [CC BY 2.0][by2] |
 | [Monteferro desde Baiona](pruebas/bajo-rande/fotos/monteferro.jpg) | [Castle of Monterreal, Baiona 14](https://commons.wikimedia.org/?curid=170672364) · Joseolgon, 2025 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Fachadas y puerto de Cangas](pruebas/bajo-rande/fotos/cangas-fachadas.jpg) | [Cangas. Galiza-45](https://commons.wikimedia.org/?curid=27060737) · Lmbuga, 2013 | [CC BY-SA 3.0][sa3] |
+| [Vigo desde el monte de O Morrazo](pruebas/bajo-rande/fotos/vigo-desde-morrazo.jpg) | [Panoramica de Vigo desde Cangas](https://commons.wikimedia.org/?curid=53207177) · joselomba, 2011 | [CC BY-SA 3.0][sa3] |
+| [Perfil de Cíes desde Vigo](pruebas/bajo-rande/fotos/cies-desde-vigo.jpg) | [Porto de Vigo e illas Cíes 18I2012](https://commons.wikimedia.org/?curid=49121432) · Iago Casabiell González, 2012 | [CC BY-SA 4.0][sa4] |
+| [Velero junto a la isla do Faro](pruebas/bajo-rande/fotos/cies-velero.jpg) | [Frente a panela dos viños](https://commons.wikimedia.org/?curid=53961002) · 2008dago21, 2011 | [CC BY-SA 3.0][sa3] |
+| [Cangas y su ladera](pruebas/bajo-rande/fotos/cangas-panorama.jpg) | [Cangas do Morrazo (24-10-2008)](https://commons.wikimedia.org/?curid=9896127) · Iago Pillado, 2008 | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | [Oceanis 35.1](pruebas/bajo-rande/fotos/oceanis-35.jpg) | [Beneteau Oceanis 35.1 sailboat 5774](https://commons.wikimedia.org/?curid=110464670) · Ahunt, 2021 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
 Para la bañera y las ruedas del **Oceanis 34.1**, consultar las [fotos de Beneteau y las medidas del puesto](revisiones/rande-consola/). El 35.1 sirve de referencia de la familia en navegación. Sus dimensiones y herrajes son distintos.
