@@ -74,6 +74,8 @@ export const creus:Far={
   crags:[{name:'cabo',x:1984,z:-4512,w:1312,d:1408},{name:'tudela',x:256,z:-5056,w:1728,d:736},{name:'port',x:-7040,z:-6464,w:416,d:704,built:true}],
   walls:[0xf3efe6,0xf6f3ec,0xefe8da,0xf2ece0,0xe9dfcb,0xf5f1e8,0xefe7d8,0xe6d8c0,0xf1eadc,0xeee6d8],
   anchorages:[{x:-420,z:-170,r:210,n:46},{x:250,z:-1010,r:190,n:30},{x:-7000,z:-6150,r:190,n:22},{x:-1790,z:3830,r:130,n:9},{x:-4460,z:4170,r:140,n:9},{x:1600,z:-2440,r:120,n:5}],
+  churches:[{name:'Santa Maria de Roses',x:-8786,z:2560,turn:-.95,length:46,width:23,height:12,tower:20},
+    {name:'Sant Vicenç de Llançà',x:-10972,z:-8676,turn:1.57,length:38,width:18,height:12,tower:22,stone:true}],
   small:[{x:190,z:-960,r:130},{x:-650,z:-250,r:60}],
   names:[{name:'Cap de Norfeu',x:-2290,z:5250},{name:'Cap de Creus',x:2900,z:-3600}]
 }

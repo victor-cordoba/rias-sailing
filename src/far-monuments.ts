@@ -10,9 +10,11 @@ import type {Skyline} from './coast-light.ts'
 type Height=(x:number,z:number)=>number
 export function monuments(scene:T.Scene,far:Far,height:Height,works:readonly Work[]){
   const pads:{x:number,z:number,r:number}[]=[],skyline:Skyline[]=[],sites:{mesh:T.Object3D,x:number,z:number,reach:number}[]=[]
+  const courses=masonry()
+  courses.wrapT=T.RepeatWrapping
   const ashlar=new T.MeshStandardNodeMaterial({roughness:.95,side:T.DoubleSide})
   // The red of the tile is how light each stone is.
-  ashlar.colorNode=vec3(.60,.465,.285).mul(texture(masonry()).r.mul(1.35).add(.42))
+  ashlar.colorNode=vec3(.60,.465,.285).mul(texture(courses).r.mul(1.35).add(.42))
   const lime=new T.MeshStandardMaterial({color:0xf6f3eb,roughness:.92}),clay=new T.MeshStandardMaterial({color:0xb06f4c,roughness:.95,side:T.DoubleSide})
   const dark=new T.MeshStandardMaterial({color:0x2b2f30,roughness:.7})
   for(const {c,a,p} of works){

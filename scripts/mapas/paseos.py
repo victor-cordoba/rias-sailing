@@ -1,0 +1,113 @@
+"""Palmeras de los paseos y sombrillas de las playas de Roses, Llançà, Santa
+Eulària y Portinatx. Escribe public/geodata/MAPA/paseos.json.
+
+  python3 scripts/mapas/paseos.py creus|eivissa [palmeras-osm.json]
+
+Las palmeras salen de los árboles que mide el LiDAR (verde.py, que va antes)
+junto a cada paseo, y de las que OpenStreetMap marca como palmera. Se quitan
+de `arboles-T.bin`, para que no crezca otro árbol en el mismo sitio. Las
+sombrillas llenan las zonas de hamacas leídas en la foto aérea del PNOA.
+"""
+import json
+import math
+import struct
+import sys
+from pathlib import Path
+
+from comun import MAPAS
+
+PASEOS = {
+    'creus': [
+        [(-8823, 2717), (-8700, 2846), (-8574, 2979), (-8548, 3006), (-8512, 3219)],
+        [(-10358, -9634), (-10280, -9572), (-10194, -9553), (-10101, -9580), (-10008, -9603)],
+    ],
+    'eivissa': [
+        [(10979, -7081), (10872, -7086), (10783, -7059), (10712, -7019), (10677, -6957), (10668, -6877), (10588, -6823),
+         (10508, -6743), (10463, -6646), (10432, -6548)],
+    ],
+}
+# Zonas de hamacas: contorno y si la sombrilla es de brezo.
+HAMACAS = {
+    'creus': [],
+    'eivissa': [
+        ([(10461, -6635), (10480, -6632), (10463.5, -6595), (10448, -6599)], 0),
+        ([(10448, -6576), (10465, -6575), (10465, -6562), (10448, -6565)], 0),
+        ([(10452.5, -6543), (10472, -6543), (10472, -6528), (10452.5, -6528)], 0),
+        ([(10502, -6730), (10532, -6730), (10510, -6700), (10494, -6701)], 0),
+        ([(9281, -21181), (9302, -21175), (9297.5, -21130), (9281, -21130)], 1),
+        ([(9275, -21119), (9299, -21112), (9290, -21073), (9251, -21076)], 1),
+    ],
+}
+# Donde las palmeras ya las pone otro archivo: Sant Antoni, La Marina y Formentera.
+YA = [(-11000, -7600, -8000, -5300), (1900, 1000, 3900, 2700), (-9000, 14000, 20000, 33000)]
+
+
+def lejos(x, z, linea):
+    d = 1e9
+    for (a, b), (c, e) in zip(linea, linea[1:]):
+        t = max(0, min(1, ((x - a) * (c - a) + (z - b) * (e - b)) / ((c - a) ** 2 + (e - b) ** 2)))
+        d = min(d, math.hypot(x - a - t * (c - a), z - b - t * (e - b)))
+    return d
+
+
+def dentro(x, z, p):
+    r = False
+    for (a, b), (c, e) in zip(p, p[1:] + p[:1]):
+        if (b > z) != (e > z) and x < (c - a) * (z - b) / (e - b) + a:
+            r = not r
+    return r
+
+
+def main():
+    mapa = MAPAS[sys.argv[1]]
+    carpeta = Path(__file__).resolve().parents[2] / 'public/geodata' / sys.argv[1]
+    x0, z0 = {'creus': (-16384, -12288), 'eivissa': (-22528, -24576)}[sys.argv[1]]
+    destino = carpeta / 'paseos.json'
+    # Repetido, parte de las palmeras que ya había: sus árboles ya no están.
+    antes = json.loads(destino.read_text())['palmeras'] if destino.exists() else []
+    palmas = [(antes[i] / 10, antes[i + 1] / 10, antes[i + 2] / 10) for i in range(0, len(antes), 3)]
+    if len(sys.argv) > 2:
+        for e in json.loads(Path(sys.argv[2]).read_text()):
+            if e.get('tags', {}).get('leaf_type') != 'palm' or e['type'] != 'node':
+                continue
+            x, z = mapa.metros(e['lon'], e['lat'])
+            if any(a < x < c and b < z < d for a, b, c, d in YA) or any(math.hypot(x - p, z - q) < 2 for p, q, _ in palmas):
+                continue
+            palmas.append((x, z, 7.5))
+    for f in sorted(carpeta.glob('arboles-*.bin')):
+        i, j = map(int, f.stem.split('-')[1:])
+        d = f.read_bytes()
+        n = struct.unpack_from('<I', d, 4)[0]
+        quedan = []
+        for k in range(n):
+            s = d[8 + 6 * k:14 + 6 * k]
+            x, z, h, _ = struct.unpack('<HHBB', s)
+            x, z, h = x0 + i * 4096 + x / 10, z0 + j * 4096 + z / 10, h / 4
+            if any(lejos(x, z, p) < 13 for p in PASEOS[sys.argv[1]]):
+                if all(math.hypot(x - p, z - q) > 3.5 for p, q, _ in palmas):
+                    palmas.append((x, z, max(5.5, min(13, h))))
+                continue
+            if any(abs(x - p) < 3 and abs(z - q) < 3 for p, q, _ in palmas):
+                continue
+            quedan.append(s)
+        if len(quedan) < n:
+            f.write_bytes(d[:4] + struct.pack('<I', len(quedan)) + b''.join(quedan))
+            print(f.name, n, '->', len(quedan))
+    sombrillas = []
+    for p, brezo in HAMACAS[sys.argv[1]]:
+        # Filas paralelas al lado que mira al mar, el segundo del contorno.
+        (a, b), (c, e) = p[1], p[2]
+        l = math.hypot(c - a, e - b)
+        ux, uz = (c - a) / l, (e - b) / l
+        for u in range(-20, 20):
+            for v in range(-20, 20):
+                x = a + ux * u * 3.6 - uz * v * 4.6
+                z = b + uz * u * 3.6 + ux * v * 4.6
+                if dentro(x, z, p):
+                    h = math.sin(x * 12.9898 + z * 78.233) * 43758.5453 % 1
+                    sombrillas += [round(10 * (x + h * .5)), round(10 * (z + h * .4)), round(math.degrees(math.atan2(-uz, ux))) % 360 * 2 + brezo]
+    destino.write_text(json.dumps({'palmeras': [round(10 * v) for p in palmas for v in p], 'sombrillas': sombrillas}, separators=(',', ':')) + '\n')
+    print(len(palmas), 'palmeras', len(sombrillas) // 3, 'sombrillas')
+
+
+main()

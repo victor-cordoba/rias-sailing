@@ -23,7 +23,7 @@ export type Far=Shore&{
   beacons:{name:string,x:number,z:number,y:number,colour:'white'|'red'|'green',
     rhythm:readonly (readonly [on:number,off:number])[],code?:string,focal?:number,range?:string,
     /** Height of the tower above its ground, and its shape: `own` is modelled apart. */
-    tower?:number,look?:'masonry'|'post'|'own'}[],
+    tower?:number,look?:'masonry'|'spiral'|'post'|'own'}[],
   /** Tiles with photograph, houses, trees and rocks. */
   tiles:readonly string[],
   /** Outcrops with relief of 2 m and a photograph of their own. */

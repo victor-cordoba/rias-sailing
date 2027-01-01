@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {atan,fwidth,mix,positionLocal,smoothstep,vec3} from 'three/tsl'
 import type {Far} from './world.ts'
 import type {Skyline} from './coast-light.ts'
 
@@ -14,6 +15,10 @@ export function lighthouses(scene:T.Scene,far:Far,height:Height,sky:T.Color){
   const lens=new T.MeshStandardMaterial({color:0xfff2cc,roughness:.2,emissive:0xffe1a0,emissiveIntensity:.25})
   const clay=new T.MeshStandardMaterial({color:0xa8674a,roughness:.95}),dark=new T.MeshStandardMaterial({color:0x2c3a3f,roughness:.5})
   const red=new T.MeshStandardMaterial({color:0xb3261e,roughness:.5}),green=new T.MeshStandardMaterial({color:0x1c7a45,roughness:.5})
+  // Moscarter wears one black band that climbs round the white tower.
+  const spiral=new T.MeshStandardNodeMaterial({roughness:.9})
+  const band=atan(positionLocal.z,positionLocal.x).div(2*Math.PI).add(positionLocal.y.div(9.5)).fract().sub(.5).abs(),soft=fwidth(positionLocal.y.div(9.5)).max(.004)
+  spiral.colorNode=mix(vec3(.9,.88,.82),vec3(.028,.03,.034),smoothstep(soft.negate(),soft,band.sub(.25)))
   const pads:{x:number,z:number,r:number}[]=[],skyline:Skyline[]=[],sites:{group:T.Group,x:number,z:number,reach:number}[]=[]
   const turned=(points:[number,number][],sides=28)=>new T.LatheGeometry(points.map(([r,y])=>new T.Vector2(r,y)),sides)
   for(const b of far.beacons){
@@ -35,11 +40,11 @@ export function lighthouses(scene:T.Scene,far:Far,height:Height,sky:T.Color){
       add(turned([[.24,h-.8],[.24,h-.2],[.3,h-.16],[.16,h],[0,h+.04]],16),b.colour==='white'?lens:coat)
       for(let i=0;i<8;i++){const a=i*Math.PI/4;add(new T.CylinderGeometry(.015,.015,.5,5),metal,.58*Math.cos(a),h-.55,.58*Math.sin(a))}
     }else{
-      const real=b.tower,h=Math.min(real*1.5,Math.max(real*.75,(b.focal??ground+real)-ground)),r=Math.max(1.25,Math.min(3.1,.9+h*.075)),k=r*.68
+      const real=b.tower,h=b.look==='spiral'?real:Math.min(real*1.5,Math.max(real*.75,(b.focal??ground+real)-ground)),r=Math.max(1.25,Math.min(3.1,.9+h*.075)),k=r*.68
       add(turned([[r*1.28,-4],[r*1.28,.7],[r*1.16,.95],[0,.95]]),stone)
       // A gentle batter, a cornice under the gallery and a low parapet.
-      add(turned([[r*1.06,.9],[r*.98,h*.16],[r*.86,h*.5],[k*1.09,h*.82],[k*1.1,h*.84],[k*1.42,h*.865],[k*1.5,h*.875],[k*1.5,h*.9],[0,h*.9]],36),plaster)
-      const y=h*.9,lamp=Math.max(1.5,h*.1),q=k*.74
+      add(turned([[r*1.06,.9],[r*.98,h*.16],[r*.86,h*.5],[k*1.09,h*.82],[k*1.1,h*.84],[k*1.42,h*.865],[k*1.5,h*.875],[k*1.5,h*.9],[0,h*.9]],36),b.look==='spiral'?spiral:plaster)
+      const y=h*.9,lamp=Math.max(1.5,Math.min(3.4,h*.1)),q=k*.74
       for(let i=0;i<16;i++){const a=i*Math.PI/8;add(new T.CylinderGeometry(.022,.022,1.05,5),metal,k*1.42*Math.cos(a),y+.52,k*1.42*Math.sin(a))}
       for(const rise of [.55,1.03]){const o=add(new T.TorusGeometry(k*1.42,.022,5,40),metal,0,y+rise);o.rotation.x=Math.PI/2}
       add(turned([[q*1.05,y],[q*1.05,y+.55],[q*1.1,y+.6],[0,y+.6]]),plaster)

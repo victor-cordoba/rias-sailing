@@ -79,7 +79,7 @@ export const eivissa:Far={
     {name:'Sa Talaia',x:-11808,z:1024,y:472}
   ],
   beacons:[
-    {name:'Punta Moscarter',x:10660,z:-21980,y:93,colour:'white',rhythm:flash(1,5),focal:93,range:'18',tower:52,look:'masonry'},
+    {name:'Punta Moscarter',x:10660,z:-21980,y:93,colour:'white',rhythm:flash(1,5),focal:93,range:'18',tower:52,look:'spiral'},
     {name:'Tagomago',x:20684,z:-12518,y:86,colour:'white',rhythm:beats([.6,5.4],[.6,11.4],[.6,11.4]),focal:86,range:'21',tower:23,look:'masonry'},
     {name:'Sa Conillera',x:-17075,z:-8186,y:85,colour:'white',rhythm:flash(4,20,.5,3),focal:85,range:'18',tower:18,look:'masonry'},
     {name:'Illa des Bosc · Bledes',x:-21713,z:-6655,y:28,colour:'white',rhythm:flash(3,15,.5,2.5),focal:28,range:'10',tower:10,look:'masonry'},
