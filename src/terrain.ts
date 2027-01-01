@@ -665,9 +665,8 @@ export async function loadTerrain(scene:T.Scene,sky:T.Color):ReturnType<typeof l
     // A tile left behind keeps a small copy and lends its sheet to the next
     // one, so that a long passage does not pile up photographs in a phone.
     function sharpen(distance:number){
-      if(!photo)return
       wanted=distance<6800
-      if(wanted===!!photo.near||asked)return
+      if(!photo||wanted===!!photo.near||asked)return
       const hang=(map:T.Texture)=>{tileMaterial.map=map;repaint(map)}
       if(photo.near){
         photo.near.free=true
@@ -728,10 +727,16 @@ export async function loadTerrain(scene:T.Scene,sky:T.Color):ReturnType<typeof l
       if(requested||distance>4900||!sheet.photos.includes(name))return
       requested=true
       void loadOrtho(loader,name).then(fresh=>{
-        // A new tile also takes the sheet of one left behind, before the
-        // graphics card hears of its own: a passage to Corrubedo would
-        // otherwise pile up 12 MB for each tile on the way.
-        const own=print(fresh),map=own.map,image=sheetOf(map).picture as HTMLImageElement
+        const image=sheetOf(fresh).picture as HTMLImageElement
+        image.dataset.tile=tileName(name)
+        const small=document.createElement('canvas')
+        small.width=small.height=384
+        small.getContext('2d')!.drawImage(image,0,0,384,384)
+        const far=new T.CanvasTexture(small)
+        far.colorSpace=T.SRGBColorSpace
+        // A late arrival still belongs on the chart. Only borrow a full
+        // texture if the boat is still close when the photograph is ready.
+        const own=wanted?print(fresh):undefined,map=own?.map??far
         // The two near LODs share this UV attribute.
         local=true
         for(const g of pages)localUV(g,west,north)
@@ -741,12 +746,6 @@ export async function loadTerrain(scene:T.Scene,sky:T.Color):ReturnType<typeof l
           localUV(mesh.geometry,west,north)
         }
         repaint(map,true)
-        image.dataset.tile=tileName(name)
-        const small=document.createElement('canvas')
-        small.width=small.height=384
-        small.getContext('2d')!.drawImage(image,0,0,384,384)
-        const far=new T.CanvasTexture(small)
-        far.colorSpace=T.SRGBColorSpace
         photo={image,near:own,far}
         photos.push({x:west,z:north,width:4096,depth:4096,image})
         loaded++

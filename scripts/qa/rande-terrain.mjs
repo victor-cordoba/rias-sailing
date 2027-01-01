@@ -33,7 +33,7 @@ try{
     await page.route('**/teselas?*',route=>route.fulfill({contentType:'text/html',body:
       '<!doctype html><link rel="icon" href="data:,"><title>Control de texturas</title>'}))
     await page.goto(server.resolvedUrls.local[0]+'teselas?mapa='+map+(PRUEBA==='enteras'?'&texturas=enteras':''))
-    const data=await page.evaluate(async({gpu,mode,route:[a,b,c]})=>{
+    const data=await page.evaluate(async({gpu,mode,route:[a,b,c],late})=>{
       const [T,{loadTerrain},{photosFor,sheetOf},{tileCorner,sheets}]=await Promise.all([
         import('/terrain-three.js'),import('/src/terrain.ts'),import('/src/photo-pack.ts'),import('/src/sheets.ts')])
       const renderer=new T.WebGPURenderer({forceWebGL:!gpu})
@@ -101,20 +101,52 @@ try{
           return value
         }
       }
-      const names=new Set(sheets.flatMap(s=>s.photos)),path=[a,b,a,b,c,b,a,b]
-      for(const [i,key] of path.entries()){
-        const {x,z}=tileCorner(key),before=misses
-        fail=mode==='alternar'&&[1,2,5,7].includes(i)
+      const names=new Set(sheets.flatMap(s=>s.photos)),path=[a,b,a,b,c,b,a,b],arrivals=[]
+      const chart=({x,z})=>terrain.photos.find(p=>p.x===x&&p.z===z&&p.width===4096&&p.depth===4096)?.image
+      function visit(key){
+        const {x,z}=tileCorner(key)
         terrain.updateTerrain(x+2048,z+2048,0)
-        const near=scene.children.filter(m=>m.visible&&m.name.startsWith('Terreno ')).flatMap(m=>{
+        return scene.children.filter(m=>m.visible&&m.name.startsWith('Terreno ')).flatMap(m=>{
           const name=m.name.split(' ')[1],p=tileCorner(name)
           return names.has(name)&&Math.hypot(p.x-x,p.z-z)<=4900?[{name,m}]:[]
         })
+      }
+      async function waitFor(key,ready){
         const limit=performance.now()+90000
-        while(near.some(({m,name})=>sheetOf(m.material.map).picture?.dataset?.tile!==name+'.webp')){
+        while(!ready()){
           if(performance.now()>limit)throw Error('No acabó la carga de '+key)
           await new Promise(done=>setTimeout(done,40))
         }
+      }
+      if(late){
+        // Tres cambios seguidos antes de que pueda resolverse la primera
+        // petición. Después, parada y cruce del umbral de actualización.
+        const pending=new Map()
+        for(const key of [a,c,b])for(const {name,m} of visit(key))pending.set(name,m)
+        if(terrain.loaded()||!pending.size)throw Error('La prueba necesita fotos pendientes')
+        await waitFor(b,()=>terrain.loaded()>=pending.size)
+        const {x,z}=tileCorner(b)
+        for(const movement of [0,63,64]){
+          terrain.updateTerrain(x+2048+movement,z+2048,0)
+          const old=[]
+          let full=0
+          for(const [name,m] of pending){
+            const p=tileCorner(name),t=m.material.map
+            if(chart(p)?.dataset.tile!==name+'.webp')faults.push({name,error:'Falta la foto en la carta'})
+            if(Math.hypot(p.x-x-movement,p.z-z)>=6800){
+              if(!t.isCanvasTexture||t.image.width!==384||t.image.height!==384)old.push(name)
+            }else if(sheetOf(t).picture!==chart(p))faults.push({name,error:'Falta la foto cercana'})
+            if(!t.isCanvasTexture)full++
+          }
+          if(old.length)faults.push({movement,old,error:'Fotos lejanas todavía enteras'})
+          arrivals.push({movement,total:pending.size,full,old})
+        }
+      }
+      for(const [i,key] of path.entries()){
+        const before=misses
+        fail=mode==='alternar'&&[1,2,5,7].includes(i)
+        const near=visit(key)
+        await waitFor(key,()=>near.every(({m,name})=>sheetOf(m.material.map).picture?.dataset?.tile===name+'.webp'))
         const uploads=[]
         if(device)device.pushErrorScope('validation')
         for(const {name,m} of near){
@@ -136,7 +168,7 @@ try{
           try{renderer.initTexture(t)}catch(e){faults.push({key,tile,error:e.message})}
         }
         const target=near.find(n=>n.name===key)?.m.material.map
-        const picture=terrain.photos.find(p=>p.x===x&&p.z===z&&p.width===4096&&p.depth===4096)?.image
+        const picture=chart(tileCorner(key))
         if(!target||!picture||!new URL(picture.src).pathname.endsWith('/'+key+'.webp'))throw Error('Falta la tesela '+key)
         if(picture!==sheetOf(target).picture)faults.push({key,error:'La carta y el terreno difieren'})
         // La fotografía que usa la carta, con el mismo muestreo en la GPU.
@@ -168,8 +200,8 @@ try{
         frames.push({key,fail,misses:misses-before,slots:slots.size,bytes:[...slots.values()].reduce((n,b)=>n+b,0),
           uploads,mae:result?delta/(size*size*3):null,source:source.url,result:result?.url})
       }
-      return {native,astc,frames,calls,faults}
-    },{gpu,mode:PRUEBA,route:routes[map]})
+      return {native,astc,frames,calls,faults,arrivals}
+    },{gpu,mode:PRUEBA,route:routes[map],late:process.env.TARDIAS==='1'})
     await page.close()
     let expected=0
     for(const [i,f] of data.frames.entries()){
@@ -188,9 +220,10 @@ try{
     }
     if(data.frames.at(-1).slots!==data.frames.at(-2).slots)errors.push(map+' sigue reservando texturas')
     if(data.calls.length!==expected)errors.push(map+' no coincide con la cadena de niveles prevista')
-    if(warnings.length||data.faults.length)errors.push(map+' tiene errores de subida')
+    if(warnings.length||data.faults.length)errors.push({map,problem:data.faults[0]??warnings[0]})
     await writeFile(join(out,map+'.json'),JSON.stringify({map,mode:PRUEBA,chromium:browser.version(),warnings,...data},null,2),{flag:'wx'})
     console.log(map,{faults:data.faults.length,warnings:warnings.length,uploads:data.calls.length,
+      arrivals:data.arrivals,
       copies:data.frames.map(f=>f.misses),slots:data.frames.map(f=>f.slots),mae:data.frames.map(f=>f.mae===null?null:+f.mae.toFixed(2))})
   }
   assert.deepEqual(errors,[])
