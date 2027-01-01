@@ -46,7 +46,7 @@ Base: `main` en `3ebc3b1`, versión 0.41.0. Todo lo entregado está publicado y 
 | Tarea | Archivos | Rama | Estado |
 | --- | --- | --- | --- |
 | Este documento | `docs/AGENT_COORDINATION.md` | `coordinacion` | Entregado el 1 de enero de 2027 |
-| N2 · PER: estima, enfilaciones y mareas en la carta | `src/carta*.ts`, `src/carta.css`, `tests/carta.test.mjs`, `scripts/per/carta.mjs` y sus documentos. Sin tocar `main.ts` ni `index.html` | `estima-mareas` | En marcha desde el 1 de enero de 2027 |
+| N2 · PER: estima, enfilaciones y mareas en la carta | `src/carta*.ts`, `src/carta.css`, `tests/carta.test.mjs`, `scripts/per/carta.mjs` y sus documentos. Sin tocar `main.ts` ni `index.html` | `estima-mareas` | Entregada el 1 de enero de 2027 en `e979d67`, sin unir. 944 pruebas, alumno simulado con WebGL 2 y WebGPU por software |
 
 ### Tareas disponibles
 
