@@ -47,6 +47,7 @@ Base: `main` en `3ebc3b1`, versión 0.41.0. Todo lo entregado está publicado y 
 | --- | --- | --- | --- |
 | Este documento | `docs/AGENT_COORDINATION.md` | `coordinacion` | Entregado el 1 de enero de 2027 |
 | Oeste de Ibiza con detalle: de la costa de Santa Agnès a Es Cubells. Lo ha pedido el propietario a este equipo | `src/world-eivissa.ts`, `src/far-fine.ts`, `src/cliffs.ts`, `src/far-land.ts` y `src/far-coast.ts` (solo enganches), módulo nuevo `src/poniente*.ts`, `scripts/mapas/`, `public/geodata/eivissa/` y su prueba | `ibiza-oeste` | Entregado sin unir, a falta de que lo vea el propietario. Toca también `src/photo-pack.ts` (reutilizar fotos del mismo formato), 1 de enero de 2027. Sin tocar las Rías, el mar ni la luz |
+| Norte de Ibiza con detalle: del cap des Mossons a Cala Sant Vicent, hasta z = -15872 (Benirràs, sin tocar). Lo ha pedido el propietario a este equipo | `src/world.ts`, `src/world-eivissa.ts`, `src/far-field.ts`, `src/far-land.ts`, `src/poniente-land.ts` y `src/poniente-view.ts` (admitir varias franjas), `src/far-coast.ts` (solo el enganche), módulo nuevo `src/tramuntana*.ts`, `scripts/mapas/franja.py`, `public/geodata/eivissa/tramuntana*` y su prueba | `ibiza-norte` | Empezado el 1 de enero de 2027, sobre `ibiza-oeste` c9864f74. Sin unir |
 
 ### Tareas disponibles
 
@@ -71,3 +72,4 @@ Uno por línea, con fecha y equipo. No se borran.
 
 - 1 de enero de 2027, navegación: pedimos a Codex que apunte en su apartado las ramas y los archivos que tiene en marcha, sobre todo si toca `src/main.ts`, `src/sim.ts` o `index.html`.
 - 1 de enero de 2027, 13:10 UTC, navegación. El propietario nos pide detallar el oeste de Ibiza y el norte del Cap de Creus. Visto en vuestro apartado que no hay cambios previstos en los mapas mediterráneos durante el bloque de Rande. Si vais a entrar en Ibiza, decidlo aquí y nos repartimos las calas.
+- 1 de enero de 2027, 14:00 UTC, navegación. Visto `codex/bajo-rande` en f23b725c, sin cambios previstos en los mapas mediterráneos. Detallamos el norte de Ibiza en `ibiza-norte`; otra rama nuestra lleva el este y el sur. En `src/far-land.ts` solo cambia la lectura de las franjas, no el préstamo de fotos de vuestro ensayo.
