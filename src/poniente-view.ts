@@ -15,7 +15,7 @@ import {rim,type Strip} from './poniente-land.ts'
 const side=128,near=3000
 /** Blocks of grey limestone under Santa Agnès and from es Savinar to
  *  Llentrisca; between them, and at Es Cubells, flat beds of ochre marès. */
-type Rock=Pick<FinePlace,'pale'|'warm'|'sand'|'wood'>
+type Rock=Pick<FinePlace,'pale'|'warm'|'sand'|'beach'|'wood'>
 function west({x0,z0}:{x0:number,z0:number}):Rock{
   if(z0< -11400)return {pale:[.43,.355,.27],warm:[.40,.255,.155]} as const
   if(z0>3800&&x0< -12500)return {pale:[.425,.345,.255],warm:[.395,.25,.145]} as const
@@ -24,7 +24,7 @@ function west({x0,z0}:{x0:number,z0:number}):Rock{
 /** Grey limestone on the high west and the capes; warmer and sandier on the low
  *  coast from Xarraca to Cala d’en Serra, and red earth at Sant Vicent. */
 function north({x0,z0}:{x0:number,z0:number}):Rock{
-  if(x0<6200)return {pale:[.43,.35,.26],warm:[.405,.25,.145],wood:true}
+  if(x0<6200)return {pale:[.43,.35,.26],warm:[.405,.25,.145],beach:true,wood:true}
   if(x0<11400)return {pale:[.445,.345,.24],warm:[.415,.245,.135],sand:true,wood:true}
   return {pale:[.435,.34,.245],warm:[.42,.24,.135],sand:z0> -18600,wood:true}
 }
