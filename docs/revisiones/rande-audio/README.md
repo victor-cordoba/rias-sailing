@@ -1,5 +1,9 @@
 # El paso de dos camiones sobre el Oceanis
 
+[![Tablero principal y ampliaciones del puente de Rande sobre la ría](../../pruebas/bajo-rande/fotos/rande-cajones.jpg)](https://commons.wikimedia.org/?curid=105304001)
+
+*Fotografía de [HombreDHojalata](https://commons.wikimedia.org/?curid=105304001), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Mayo de 2021, después de la ampliación. La distancia entre el agua y la cara inferior del tablero condiciona el retardo. El sonido se sintetiza en el juego.*
+
 Prueba del 1 de enero de 2027 en `codex/bajo-rande`, sobre la versión 0.41.0. [Dirección del plano](../../CINEMATIC_DIRECTION.md) · [Trayectorias](../../../src/rande-traffic.ts) · [Acústica](../../../src/rande-audio.ts) · [Mezclador](../../../src/seascape-audio.ts).
 
 Desde Vigo, mirando al 95,32°, se oyen dos camiones a babor. Las frecuencias altas pierden fuerza al entrar bajo las vigas. El sonido grave se desplaza a estribor. Al salir, la respuesta breve de la cubierta desaparece antes que el tráfico. Al girar la cabeza media vuelta se invierten los lados.

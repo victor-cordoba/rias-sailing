@@ -1,5 +1,9 @@
 # Entre las casas de Redondela
 
+[![Bateas, antiguo cargadero y arbolado que intercala claros entre las casas de Cedeira](../../pruebas/bajo-rande/fotos/cedeira-bateas.jpg)](https://commons.wikimedia.org/?curid=105303986)
+
+*Fotografía de [HombreDHojalata](https://commons.wikimedia.org/?curid=105303986), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Cedeira, Redondela, mayo de 2021. Fíjate en los huecos entre las copas, los huertos y la segunda fila de tejados. El cargadero ayuda a situar la vista.*
+
 Desde el vano de Rande se veía una ladera pelada con un corte recto bajo el bosque. En la [ortofoto de la zona](../../../public/geodata/6-2.webp), abajo a la derecha, se distinguen parcelas claras entre grupos de vegetación. En [la foto de Miguel Riopa desde el agua](https://www.audasa.es/wp-content/uploads/MR_PONTRANDE005-e1587739418706.jpg) las copas tapan parte de las plantas bajas y asoman los tejados. El fotógrafo miraba a lo largo del puente. La cámara del juego gira hacia la ensenada para examinar la ladera contigua.
 
 | [Tras corregir los tejados](../rande-tejados/ahora.jpg) | [Con el arbolado de la tesela](ahora.jpg) |

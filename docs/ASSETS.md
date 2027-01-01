@@ -32,6 +32,10 @@ Las copias de [esta carpeta](pruebas/bajo-rande/fotos/) son versiones a escala d
 | [J/80 desde cubierta](pruebas/bajo-rande/fotos/j80-cubierta.jpg) | [Fehmarnsund 03](https://commons.wikimedia.org/?curid=32304389) · Kresspahl, 2014 | [CC BY-SA 3.0][sa3] |
 | [J/80 de través](pruebas/bajo-rande/fotos/j80-traves.jpg) | [S/Y Merenhuiske, FIN-9106](https://commons.wikimedia.org/?curid=59608636) · Jukka from HELSINKI, Finland, 2016 | [CC BY 2.0][by2] |
 | [Mano a la rueda con mal tiempo](pruebas/bajo-rande/fotos/patron-rueda.jpg) | [Gegenan bei Schietwetter](https://commons.wikimedia.org/?curid=105000140) · Sadarama, Skagerrak, 7 de mayo de 2021. Agarre y ropa de agua. Velero sin identificar | [CC BY-SA 4.0][sa4] |
+| [Ladera de Cedeira y bateas](pruebas/bajo-rande/fotos/cedeira-bateas.jpg) | [Bateas, maio de 2021](https://commons.wikimedia.org/?curid=105303986) · HombreDHojalata, 2021 | [CC BY-SA 4.0][sa4] |
+| [Tejados frente a la ría](pruebas/bajo-rande/fotos/rande-tejados.jpg) | [Puente de Rande 1](https://commons.wikimedia.org/?curid=93234185) · Txo, 2020 | [CC BY-SA 4.0][sa4] |
+| [Cargadero de mineral de Rande](pruebas/bajo-rande/fotos/rande-coto-wagner.jpg) | [Cargadoiro de Rande](https://commons.wikimedia.org/?curid=197121478) · Bene Riobó, 2026 | [CC BY-SA 4.0][sa4] |
+| [Rande visto desde una lancha](pruebas/bajo-rande/fotos/rande-lancha.jpg) | [Rande desde la lancha](https://commons.wikimedia.org/?curid=16994880) · juantiagues, 2011 | [CC BY-SA 2.0][sa2] |
 | [Oceanis 35.1](pruebas/bajo-rande/fotos/oceanis-35.jpg) | [Beneteau Oceanis 35.1 sailboat 5774](https://commons.wikimedia.org/?curid=110464670) · Ahunt, 2021 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
 Para la bañera y las ruedas del **Oceanis 34.1**, consultar las [fotos de Beneteau y las medidas del puesto](revisiones/rande-consola/). El 35.1 sirve de referencia de la familia en navegación. Sus dimensiones y herrajes son distintos.

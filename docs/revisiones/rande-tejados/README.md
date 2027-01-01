@@ -1,5 +1,9 @@
 # Los tejados de Rande desde el agua
 
+[![Fachadas claras bajo los faldones de teja en primer término y el puente detrás](../../pruebas/bajo-rande/fotos/rande-tejados.jpg)](https://commons.wikimedia.org/?curid=93234185)
+
+*Fotografía de [Txo](https://commons.wikimedia.org/?curid=93234185), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Rande en 2020. Desde tierra se ve la variedad de cubiertas, el grosor del alero y el apoyo en los muros. La prueba del juego mira desde el agua hacia la otra orilla.*
+
 **Al levantar la vista desde la rueda se veían filas de tejados en el aire.** En la mitad izquierda de la primera imagen se distingue el reverso negro de los faldones. Al corregir el dibujo reaparece la pendiente entre los árboles y las casas.
 
 | [Antes · 0.41.0](antes.jpg) | [Ahora · misma cámara](ahora.jpg) |

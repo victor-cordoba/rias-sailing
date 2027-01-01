@@ -1,5 +1,9 @@
 # El Kraken desde las dos ruedas
 
+[![Mano en el aro con el compás centrado detrás del protector](../../pruebas/bajo-rande/fotos/patron-rueda.jpg)](https://commons.wikimedia.org/?curid=105000140)
+
+*Fotografía de [Sadarama](https://commons.wikimedia.org/?curid=105000140), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Skagerrak, 7 de mayo de 2021. Se ve el espacio entre la mano, el aro y la bitácora de otro velero. Para el Oceanis 34.1 se siguen las fotografías del constructor enlazadas abajo.*
+
 Revisión del 1 de enero de 2027 en `codex/bajo-rande`. El ensayo aísla el Oceanis sin personas, agua ni velas. En las dos láminas la columna izquierda muestra la base `2aa01b4c`, versión 0.41.0. La columna derecha muestra la revisión con la misma cámara y el mismo estado de navegación.
 
 ## Leer la proa por encima del aro

@@ -1,5 +1,9 @@
 # La base de las casas de Redondela
 
+[![Las casas de Chapela al pie del monte con Rande al fondo](../../pruebas/bajo-rande/fotos/rande-chapela.jpg)](https://commons.wikimedia.org/?curid=156108808)
+
+*Fotografía de [Bene Riobó](https://commons.wikimedia.org/?curid=156108808), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Chapela en 2024. Sirve para distinguir la sombra que sujeta cada volumen al suelo en una ladera próxima. La captura se concentra en el barrio que se ve desde el vano.*
+
 En la [vista bajo el puente](https://www.audasa.es/wp-content/uploads/MR_PONTRANDE005-e1587739418706.jpg) de Miguel Riopa se distinguen franjas oscuras bajo las paredes claras. Desde el agua, esas pequeñas zonas de sombra ayudan a percibir dónde termina un muro y empieza la pendiente. En el simulador, la [prueba de apoyo](../../../tests/rande-tejados.test.mjs) confirma que los muros llegan al suelo. Al pie de cada casa le faltaba el oscurecimiento que produce la pared al tapar parte del cielo.
 
 | [Antes · con el arbolado](../rande-arbolado/ahora.jpg) | [Ahora · suelo y enlucido](ahora.jpg) |
