@@ -23,11 +23,12 @@ const close=(actual,expected,tolerance=.002)=>assert.ok(
 
 test('Rande conserva los 48 discos de la 0.41 y el vano de navegación',()=>{
   const {bridge,discs}=setup()
-  assert.equal(discs.length,48)
+  assert.equal(discs.length,52)
+  assert.equal(discs.filter(d=>!d.hull).length,48)
   close(bridge.position.x,rande.x)
   close(bridge.position.z,rande.z)
   close(bridge.rotation.y,(90-rande.bearing)*Math.PI/180)
-  const remains=discs.slice()
+  const remains=discs.filter(d=>!d.hull)
   function expect(x,z,radius){
     const p=approach(x,z),centre=bridge.localToWorld(new T.Vector3(p.x,0,p.z))
     const index=remains.findIndex(d=>d.radius===radius&&Math.hypot(centre.x-d.x,centre.z-d.z)<.001)

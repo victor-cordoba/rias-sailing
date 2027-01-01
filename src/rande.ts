@@ -5,6 +5,7 @@ import {approach} from './approach.ts'
 import {roadLength as length,roadY as road} from './rande-traffic.ts'
 import {buildVehicles} from './rande-vehiculos.ts'
 import {buildRoad} from './rande-calzada.ts'
+import {buildDolphins} from './rande-cimentacion.ts'
 import {railFinish} from './rande-calzada-firme.ts'
 import {pylonTop as top,portalTop,sidePostTop} from './rande-elevacion.ts'
 import {buildSoffit} from './rande-detail.ts'
@@ -210,6 +211,7 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]){
     return mesh
   }
   batch(pierSection(),piers,finishes.concrete).name='Rande · hormigón de las pilas'
+  buildDolphins(bridge,obstacles,finishes.concrete)
   batch(unit,boxes,railFinish(unit,boxes))
   // Un lote para los dos planos de tirantes y los manguitos. La potencia
   // nula mantiene el acero original más rugoso y sin emisión nocturna.
