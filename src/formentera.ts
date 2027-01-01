@@ -1,14 +1,13 @@
 import * as T from 'three/webgpu'
 import {attribute,texture,vec3} from 'three/tsl'
 import {stamped} from './assets.ts'
-import {batch} from './deck.ts'
 import {catamaran} from './catamaran.ts'
 import {nightfall,skyShare} from './daylight.ts'
 import {masonry} from './quay-finish.ts'
 import {stoneMap} from './granite.ts'
 import {species,stand} from './trees.ts'
 import {geodata,type Far} from './world.ts'
-import {blocks,fastShip,ferries,inland,lampPosts,marks,palms,parasols,paving,penjats,pou,quay,readBushes,saltMill,savinaLight,stalls,taverns,watchtower,type Bush,type P} from './formentera-site.ts'
+import {blocks,ferries,inland,lampPosts,marks,palms,parasols,paving,penjats,pou,quay,readBushes,saltMill,savinaLight,stalls,taverns,watchtower,type Bush,type P} from './formentera-site.ts'
 import type {Skyline} from './coast-light.ts'
 
 // Es Freus, Espalmador, Illetes and La Savina, modelled after photographs of
@@ -316,10 +315,6 @@ export function formentera(scene:T.Scene,far:Far,height:Height,sky:T.Color){
     boat.rotation.y=Math.atan2(-f.dx,-f.dz)
     afloat.push(place(boat,f.x,f.z,1900))
   }
-  const ship=fastFerry()
-  ship.position.set(fastShip.x,0,fastShip.z)
-  ship.rotation.y=Math.atan2(-fastShip.dx,-fastShip.dz)
-  afloat.push(place(ship,fastShip.x,fastShip.z,6000))
 
   for(const m of marks){
     const k=kit(),paint=(c:number)=>new T.MeshStandardMaterial({color:c,roughness:.55})
@@ -488,39 +483,4 @@ function palm(){
   crown.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   crown.setIndex(idx)
   return {trunk,crown,frond,bark:new T.MeshStandardMaterial({color:0x86745c,roughness:1,map:stoneMap()})}
-}
-
-/** An eighty-metre fast ferry without any company's livery. Bow at -Z. */
-function fastFerry(){
-  const boat=new T.Group(),{box,rod,loft,finish}=batch(boat,.05,.45)
-  boat.name='La Savina · barco rápido'
-  const paint=0xf3f3ee,navy=0x183a63,glazing=0x14262f,grey=0x9aa3a6
-  // Half-breadth and sheer from bow to transom; the stem rakes forward.
-  const lines=[[-40,.08,6.4,0],[-38,1.1,6.3,.1],[-34,2.7,6.1,.35],[-28,4.5,5.9,.7],[-20,5.9,5.7,.95],[-8,6.5,5.6,1],[20,6.6,5.5,1],[38,6.5,5.5,1],[40,6.4,5.4,1]]
-  const ring=(low:number,high:number)=>lines.map(([z,w,h,k]):[number,number,number][]=>{
-    const at=(y:number):[number,number]=>{const t=Math.max(0,Math.min(1,(y+1.6)/(h+1.6)));return [w*(.42+.58*Math.pow(t,.6)),z+(1-t)*(1-k)*7]}
-    const a=Math.min(low,h),b=Math.min(high,h),[u,p]=at(a),[v,q]=at(b)
-    return [[-v,b,q],[v,b,q],[u,a,p],[-u,a,p]]
-  })
-  loft(ring(-1.6,2.1),navy);loft(ring(2.1,7),paint)
-  function deck(z0:number,z1:number,y:number,h:number,w:number,rake:number,colour:number){
-    loft([[z0,.55],[z0+2.5,.86],[z0+6,1],[z1-1,1],[z1,.97]].map(([z,m]):[number,number,number][]=>{
-      const d=z+rake*Math.max(0,1-(z-z0)/12),a=m*w,b=a*.985
-      return [[-b,y+h,d],[b,y+h,d],[a,y,z],[-a,y,z]]
-    }),colour)
-  }
-  deck(-31,36,5.5,1.1,6.5,.8,paint);deck(-30,34,6.6,1.25,6.4,1.1,glazing);deck(-28.6,36,7.85,.9,6.5,.7,paint)
-  deck(-25,10,8.75,1.15,5.9,1,glazing);deck(-23.6,13,9.9,.75,6,.6,paint)
-  deck(-19,-9,10.65,.8,4.6,.3,paint);deck(-18.7,-9.2,11.45,1.1,4.6,.9,glazing);deck(-18,-8.6,12.55,.35,5,.2,paint)
-  for(let z=-22;z<33;z+=3.1)for(const s of [-1,1])box(s*6.44,7.2,z,.1,1.3,.3,paint)
-  for(const s of [-1,1]){
-    box(s*4.6,10.4,24,2.2,3.6,5,navy);box(s*4.6,12.4,24,1.7,.5,4,grey)
-    for(let z=14;z<36;z+=2)rod([s*6.3,8.7,z],[s*6.3,9.8,z],.04,grey)
-    rod([s*6.3,9.8,14],[s*6.3,9.8,35.5],.045,grey)
-    for(const z of [-2,4])box(s*6.3,10.9,z,.9,.9,2.6,0xe07a2a)
-  }
-  box(0,6.2,40.2,11,.3,1.2,grey);rod([0,12.9,-12],[0,18.5,-11],.2,paint);box(0,16.4,-11.4,4.2,.16,.25,paint);box(0,14.9,-11.6,2.6,.25,.5,grey)
-  rod([0,6.3,-37],[0,8.6,-37],.07,grey)
-  finish()
-  return boat
 }

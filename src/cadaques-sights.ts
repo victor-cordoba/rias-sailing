@@ -253,9 +253,7 @@ export function slates(houses:readonly House[],height:Height,pieces:readonly T.B
   return group
 }
 
-/** Llaüts hauled out on the beach of Portlligat: white hulls of five metres
- *  with a painted strake. */
-const paints=[0x274f8f,0xb23a2c,0x2f7a58,0xe2a72e,0x2c8fa6,0xf2efe6,0x8c2f2a]
+/** Boats drawn up on the beach of Portlligat, sterns to the houses. */
 export function beached(height:Height){
   const spots:[number,number,number][]=[]
   // Sterns to the houses, along the top of the sand.
@@ -264,39 +262,8 @@ export function beached(height:Height){
     const t=(i+.5)/n,j=Math.abs(Math.sin(i*37.7+a[0])*977)%1
     spots.push([a[0]+(b[0]-a[0])*t+j*1.5,a[1]+(b[1]-a[1])*t,Math.atan2(b[0]-a[0],b[1]-a[1])+Math.PI/2+(j-.5)*.5])
   }
-  const sta=14,rib=9,pos:number[]=[],col:number[]=[],idx:number[]=[]
-  // Outside and inside skins of one open hull, white, strake in vertex red.
-  for(const skin of [0,1])for(let j=0;j<=sta;j++)for(let i=0;i<=rib;i++){
-    const t=j/sta,u=i/rib*2-1,fine=Math.pow(Math.max(0,1-Math.pow(Math.abs(t-.47)/.53,2.4)),.62),a=u*Math.PI/2
-    const beam=(.86-.07*skin)*fine,sheer=.62+.42*Math.pow(Math.abs(t-.45)/.55,2),y=sheer*(1-Math.pow(Math.cos(a),.75))*1+(skin?.06*Math.cos(a)+(Math.cos(a)>.5?.16:0):0)
-    pos.push(beam*Math.sign(u)*Math.pow(Math.abs(Math.sin(a)),.62),y,(t-.5)*5.1)
-    const edge=Math.abs(u)>.86
-    col.push(...(skin?[.62,.50,.36]:edge?[0,0,0]:[1,1,1]))
-    if(j<sta&&i<rib){const A=pos.length/3-1,B=A+1,C=A+rib+1,D=C+1;skin?idx.push(A,C,B,B,C,D):idx.push(A,B,C,B,D,C)}
-  }
-  const hull=new T.BufferGeometry()
-  hull.setAttribute('position',new T.Float32BufferAttribute(pos,3));hull.setAttribute('color',new T.Float32BufferAttribute(col,3));hull.setIndex(idx);hull.computeVertexNormals()
-  const ring:P3[]=[]
-  for(let k=0;k<2;k++)for(let j=0;j<=sta;j++){const s=(rib+1)*j+(k?rib:0);ring.push([pos[3*s],pos[3*s+1],pos[3*s+2]])}
-  // Painted strake and thwarts, tinted boat by boat.
-  const rp:number[]=[],ri:number[]=[]
-  ring.forEach(([x,y,z],i)=>{const k=i<=sta?-1:1;rp.push(x+k*.035,y-.19,z, x+k*.045,y+.03,z, x-k*.05,y+.03,z);if(i%(sta+1)<sta){const A=3*i,B=A+3;for(const [a,b,c] of [[A,B,A+1],[A+1,B,B+1],[A+1,B+1,A+2],[A+2,B+1,B+2]])ri.push(a,b,c,a,c,b)}})
-  for(const t of [.3,.52,.72]){
-    const z=(t-.5)*5.1,f=Math.pow(Math.max(0,1-Math.pow(Math.abs(t-.47)/.53,2.4)),.62)*.78,A=rp.length/3
-    rp.push(-f,.5,z-.13,f,.5,z-.13,f,.5,z+.13,-f,.5,z+.13);ri.push(A,A+2,A+1,A,A+3,A+2)
-  }
-  const trim=new T.BufferGeometry();trim.setAttribute('position',new T.Float32BufferAttribute(rp,3));trim.setIndex(ri);trim.computeVertexNormals()
-  const group=new T.Group(),o=new T.Object3D(),c=new T.Color(),good=spots.filter(([x,z])=>(height(x,z)||0)>.25)
-  const hulls=new T.InstancedMesh(hull,new T.MeshStandardMaterial({vertexColors:true,roughness:.6,side:T.DoubleSide}),good.length)
-  const trims=new T.InstancedMesh(trim,new T.MeshStandardMaterial({roughness:.6}),good.length)
-  good.forEach(([x,z,a],i)=>{
-    const y=height(x,z),s=.8+.3*(Math.abs(Math.sin(i*12.9)*43758)%1)
-    o.position.set(x,y-.02,z);o.rotation.set(0,a,(i%2?1:-1)*.16);o.scale.setScalar(s);o.updateMatrix()
-    hulls.setMatrixAt(i,o.matrix);trims.setMatrixAt(i,o.matrix);trims.setColorAt(i,c.setHex(paints[i*3%7]))
-  })
-  for(const m of [hulls,trims]){m.castShadow=m.receiveShadow=true;m.computeBoundingSphere();group.add(m)}
-  group.name='Llaüts de Portlligat'
-  return group
+  return spots.filter(([x,z])=>(height(x,z)||0)>.25).map(([x,z,turn],i)=>
+    ({x,z,y:height(x,z)-.06,turn,size:4.6+1.1*(Math.abs(Math.sin(i*12.9)*43758)%1),tone:i*3}))
 }
 
 /** Olives and pines, crown by crown (scripts/mapas/cadaques_arboles.py). */

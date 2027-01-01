@@ -21,7 +21,7 @@ import {edgeObstacles,legObstacles,legsOf,moor,mooredObstacles,type Work} from '
 import {norteEste} from './norte-este.ts'
 import {formentera} from './formentera.ts'
 import {south} from './sur.ts'
-import {berths,besideFerry,cleared,siteObstacles} from './formentera-site.ts'
+import {berths,besideFerry,cleared,fastShip,siteObstacles} from './formentera-site.ts'
 import {far as chosen,geodata,type Far} from './world.ts'
 import type {Obstacle} from './navigation.ts'
 import type {Skyline} from './coast-light.ts'
@@ -164,8 +164,10 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
     moored.add(b.sail?'vela':open&&b.tone%3?'barca':'motor',b.x,b.z,Math.atan2(-b.dx,-b.dz),b.size*(b.sail?1.05:1),b.tone)
   }
 
+  if(freus)moored.add('ferry-rapido',fastShip.x,fastShip.z,Math.atan2(-fastShip.dx,-fastShip.dz),fastShip.length,0)
+
   const heritage=monuments(scene,far,height,works),known=places(scene,far,height,sky),sur=far.id==='eivissa'?south(scene,far,height,sky):undefined
-  const pueblo=far.id==='creus'?cadaques(scene,height,sky):undefined,north=far.id==='creus'?creusNorte(scene,height,sky):undefined
+  const pueblo=far.id==='creus'?cadaques(scene,height,sky,moored):undefined,north=far.id==='creus'?creusNorte(scene,height,sky):undefined
   const coves=far.id==='creus'?calas(scene,height,sky):undefined
   const levante=far.id==='eivissa'?norteEste(scene,far,height,sky):undefined
   const built=[...levante?.pads??[],...lights.pads,...heritage.pads,...known.pads,...sur?.pads??[],...north?.pads??[],...freus?cleared:[]],local=far.id==='eivissa'?[town(scene,height,sky,built),port(scene,height,sky,obstacles,built,moored),santAntoni(scene,height,sky)]:[]

@@ -5,6 +5,7 @@ import {scannedRocks} from './martino-stone.ts'
 import {Kit,kitMaterial,type P2} from './cadaques-kit.ts'
 import {house,unpack,type House,type Packed} from './cadaques-houses.ts'
 import {bastion,beached,church,cypressMesh,cypresses,daliHouse,grove,promenade,slates} from './cadaques-sights.ts'
+import type {mooredFleet} from './moored-fleet.ts'
 import type {Skyline} from './coast-light.ts'
 
 // Cadaqués and Portlligat. Every house of this rectangle comes from its own
@@ -15,9 +16,10 @@ type Height=(x:number,z:number)=>number
 type Data={casas:Packed[],ribas:[top:number,deep:number,line:number[]][]}
 const cell=220
 
-export function cadaques(scene:T.Scene,height:Height,sky:T.Color){
+export function cadaques(scene:T.Scene,height:Height,sky:T.Color,moored?:ReturnType<typeof mooredFleet>){
   const root=new T.Group()
   root.name='Cadaqués y Portlligat'
+  for(const b of beached(height))moored?.add('playa',b.x,b.z,b.turn,b.size,b.tone,b.y)
   scene.add(root)
   const skyline:Skyline[]=[{x:-766,z:-341,top:50,radius:6,color:0xf1ecdd},{x:-650,z:-300,top:20,radius:22,color:0xf1eee6}]
   type Cell={x:number,z:number,build:()=>T.Mesh|undefined,mesh?:T.Mesh,near:number,all:number,done:boolean}
@@ -64,7 +66,7 @@ export function cadaques(scene:T.Scene,height:Height,sky:T.Color){
       const rocks=await scannedRocks().catch(()=>undefined)
       details=()=>{
         if(rocks)extras.push({mesh:slates(list,height,rocks.pieces,rocks.stone),x:-645,z:-300,reach:1600})
-        extras.push({mesh:cypressMesh(cypresses,height),x:0,z:-600,reach:3200},{mesh:beached(height),x:105,z:-960,reach:900})
+        extras.push({mesh:cypressMesh(cypresses,height),x:0,z:-600,reach:3200})
         for(const e of extras)if(!e.mesh.parent)root.add(e.mesh)
       }
     }catch{console.warn('Sin las casas de Cadaqués')}

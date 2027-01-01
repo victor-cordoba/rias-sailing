@@ -19,7 +19,7 @@ for(const nombre of nombres){
   const textura=async(archivo,lado,quality)=>doc.createTexture(archivo).setMimeType('image/webp')
     .setImage(await sharp(`${desde}/${nombre}-${archivo}.png`).removeAlpha().resize(lado,lado,{fit:'fill'}).webp({quality}).toBuffer())
   const {width}=await sharp(`${desde}/${nombre}-color.png`).metadata()
-  barco.setBaseColorTexture(await textura('color',width,80)).setMetallicRoughnessTexture(await textura('orm',width/4,78))
+  barco.setBaseColorTexture(await textura('color',width,80)).setMetallicRoughnessTexture(await textura('orm',width<1024?width/2:width/4,78))
   for(const mesh of root.listMeshes())for(const p of mesh.listPrimitives())p.setMaterial(barco)
   await doc.transform(prune(),weld(),meshopt({encoder:MeshoptEncoder,level:'medium'}))
   await io.write(`${hasta}/${nombre}.glb`,doc)

@@ -74,18 +74,11 @@ export function ship(area:Yards,height:Ground,b:Berth){
     s.put(white,0,y+high/2,v(t),wide,high,deep)
     if(glass)s.put(0x22333b,0,y+high-.85,v(t),wide+.08,.7,deep+.08,'pane')
   }
-  if(b.kind==='bulk'||b.kind==='boxes'){
-    const deck=6.7*w/24
-    s.put(b.hull,0,0,0,w/24,w/24,long/120,'coaster')
-    for(const [k,t] of [.385,.385,.385,.385].entries())house(deck+2.7*k,t,w*(.86-.05*k),2.7,long*(.1-.012*k))
-    s.put(0xc9673a,0,deck+13,v(.42),2.6,4.4,3)
-    s.put(steel,0,deck+13.5,v(.36),.35,6,.35)
-    s.put(steel,0,deck+4,v(-.45),.35,8,.35)
-    if(b.kind==='bulk')for(let i=0;i<4;i++){
-      s.put(0x6d4a40,0,deck+.9,v(-.33+.17*i),w*.68,1.8,long*.145)
-      s.put(0x8a5a4c,0,deck+1.9,v(-.33+.17*i),w*.72,.25,long*.15)
-    }else for(let i=0;i<6;i++)for(let j=0;j<5;j++)for(let k=0;k<1+Math.floor(3*chance(i*5.1+j));k++)
-      s.put(freight[Math.floor(8*chance(i*3+j*7+k*11))],(j-2)*2.5*w/18,deck+2+2.6*k,v(-.35)+i*12.5,2.44,2.59,12.1,'cargo')
+  // Tones that give each hull the paint it has on the photograph.
+  if(b.kind==='boxes'){s.moor('portacontenedores',long,0);return}
+  if(b.kind==='bulk'){s.moor('mercante',long,b.hull===0xffffff?3:5);return}
+  if(b.kind==='freezer'||b.kind==='trawler'&&long>=40){
+    s.moor('arrastrero',long,b.kind==='freezer'?10:b.hull===0xa8382f?0:2)
     return
   }
   if(b.kind==='inshore'||b.kind==='trawler'&&long<40){
@@ -99,20 +92,6 @@ export function ship(area:Yards,height:Ground,b:Berth){
     s.put(steel,0,deck+7.5,v(-.04),.22,6.4,.22);s.put(steel,0,deck+8.6,v(-.04),w*.4,.14,.14)
     return
   }
-  const large=long>40
-  // Bridge forward, working deck and gallows aft, as in the fleet of Marín.
-  house(deck,large?-.14:-.2,w*.8,2.5,long*(large?.36:.26),false)
-  house(deck+2.5,large?-.18:-.2,w*.66,2.5,long*(large?.2:.17))
-  if(large)house(deck+5,-.2,w*.5,2.4,long*.1)
-  const top=deck+(large?7.4:5)
-  s.put(steel,0,top+2.6,v(-.2),.24,5.4,.24);s.put(steel,0,top+3.6,v(-.2),w*.42,.13,.13)
-  for(const t of large?[.16,.44]:[.42]){
-    const tall=large?7.5:4
-    for(const k of [-1,1])s.put(b.kind==='freezer'?white:0xd9a43a,k*w*.33,deck+tall/2,v(t),.34,tall,.4)
-    s.put(b.kind==='freezer'?white:0xd9a43a,0,deck+tall,v(t),w*.72,.4,.5)
-  }
-  s.put(0x3c6f63,0,deck+.5,v(.3),w*.4,1,long*.08)
-  if(large)s.put(0x35606f,w*.24,deck+4,v(.02),1.3,3.4,1.9)
 }
 export const freight=[0x9c4a3c,0xb9b5aa,0x3f6080,0x8a8d8b,0xc8c4b8,0x5d7f74,0xa86b45,0xd8d5cb]
 

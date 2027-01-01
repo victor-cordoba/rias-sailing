@@ -13,12 +13,13 @@ const kinds={
   velero:[11.2,.75],'velero-regata':[9.6,.75],catamaran:[12.6,.75],motora:[14.5,.75],'lancha-clasica':[12,.75],
   'lancha-rapida':[9.6,.62],'lancha-consola':[6.2,.75],'lancha-cabina':[5.9,.75],semirrigida:[6.6,.5],
   'pesquero-bajura':[8.2,.75],'pesquero-rojo':[9.6,.75],'pesquero-azul':[11,.75],'pesquero-blanco':[12.5,.75],arrastrero:[24,.75],
-  bateeiro:[16,.55],remolcador:[28,.75],chalana:[4.2,.16],bote:[6.8,.5],pasaje:[14,.75],yate:[28,.75],ferry:[150,.75]
+  bateeiro:[16,.55],remolcador:[28,.75],chalana:[4.2,.16],bote:[6.8,.5],pasaje:[14,.75],yate:[28,.75],ferry:[150,.75],
+  mercante:[108,.75],portacontenedores:[120,.75],'ferry-rapido':[84,.75],'yate-grande':[62,.75]
 } as const
 export type Craft=keyof typeof kinds
 export const crafts=Object.keys(kinds) as Craft[]
 /** What a harbour asks for; `moorable` turns it into a boat of that length. */
-export type Role='vela'|'motor'|'pesca'|'barca'|'bateeiro'|'pasaje'|'yate'|'remolcador'|'ferry'|'seco'
+export type Role='vela'|'motor'|'pesca'|'barca'|'bateeiro'|'pasaje'|'yate'|'remolcador'|'ferry'|'seco'|'playa'
 /** Brush of a site: a boat at its origin, bow towards -v. `y` is the ground
  *  under a boat ashore; afloat it is left out. */
 export type Moor=(role:Role|Craft,length:number,tone:number,y?:number)=>void
@@ -37,6 +38,8 @@ export function craftFor(role:Role|Craft,length:number,tone:number):Craft{
       length>5?of('bote','lancha-consola','chalana','lancha-cabina','bote'):of('chalana','bote','chalana')
     // Whole below the waterline, so they can stand on a slip.
     case 'seco':return length>8?of('motora','lancha-rapida','motora'):length>5.4?of('bote','lancha-rapida','bote'):of('chalana','bote')
+    // The beach of Portlligat.
+    case 'playa':return of('bote','bote','chalana')
     default:return role
   }
 }
@@ -50,7 +53,8 @@ const coats:Partial<Record<Craft,readonly Tint[]>>={
   'pesquero-bajura':[white,teal,sky,white,green,cream,red],'pesquero-rojo':working,'pesquero-azul':working,'pesquero-blanco':working,
   arrastrero:working,bateeiro:[blue,white,green,teal,white,red,sky],remolcador:[red,blue],ferry:[navy,teal],
   'lancha-rapida':[navy,red,dark,blue,grey],'lancha-clasica':[navy,white,green,cream,grey,wine],semirrigida:[grey,dark,white,grey,orange],
-  chalana:[white,green,sky,red,teal,cream,blue],bote:[sky,white,green,cream,red,blue],pasaje:[blue,teal,orange]
+  chalana:[white,green,sky,red,teal,cream,blue],bote:[sky,white,green,cream,red,blue],pasaje:[blue,teal,orange],
+  mercante:[blue,white,red,navy,green,grey],portacontenedores:[red,navy,blue],'ferry-rapido':[navy,white,teal]
 }
 
 export type Berthed={craft:Craft,x:number,z:number,y:number,turn:number,length:number,paint:Tint,roll:number,dry:boolean}
@@ -97,7 +101,7 @@ export function mooredFleet(parent:T.Object3D){
     const craft=craftFor(role,length,tone),[own,keel]=kinds[craft],k=Math.abs(Math.round(tone)),dry=y!==undefined
     const list=coats[craft]??yachts
     boats.push({craft,x,z,y:dry?y+keel*length/own:0,turn:angle+Math.PI,length,paint:list[Math.floor(k*7/3)%list.length],
-      roll:dry?0:((k*37%11)-5)*.0035,dry})
+      roll:dry||length>50?0:((k*37%11)-5)*.0035,dry})
     stale=true
   }
 
@@ -207,7 +211,9 @@ export function mooredFleet(parent:T.Object3D){
       if(at<2)used[at]++
       pose.position.set(b.x,b.y,b.z)
       pose.rotation.set(0,b.turn,b.roll,'YXZ')
-      pose.scale.setScalar(b.length/kinds[b.craft][0])
+      const size=b.length/kinds[b.craft][0],ocean=b.craft==='arrastrero'&&b.length>40
+      // Freezer trawlers are longer for their beam than the coastal one.
+      pose.scale.set(ocean?size*.6:size,ocean?size*.75:size,size)
       pose.updateMatrix()
       mesh.setMatrixAt(mesh.count,pose.matrix)
       mesh.geometry.getAttribute('paint').setXYZ(mesh.count,...b.paint)

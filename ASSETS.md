@@ -384,7 +384,7 @@ Piezas ajenas con licencia que permite redistribuir y modificar. Los originales 
 
 ## Barcos amarrados y fondeados · 1-1-2027
 
-Veintiún modelos de Sketchfab, bajados por Objaverse, todos [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) según la ficha de cada autor. Están en `public/modelos/amarrados/` y los reparte [moored-fleet.ts](src/moored-fleet.ts). Cambios comunes, hechos con [estos guiones](scripts/modelos/amarrados/): escala a la eslora de la tabla, corte de la obra viva a 0,75 m, limpieza de caras ocultas, simplificación en tres niveles (entre 2.800 y 11.500 triángulos, entre 700 y 2.600, y unos 260), texturas horneadas de nuevo en WebP y una máscara para pintar cada casco de un color. Los amarres son inventados y los barcos no representan embarcaciones reales.
+Veinticinco modelos de Sketchfab, bajados por Objaverse, todos [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) según la ficha de cada autor. Están en `public/modelos/amarrados/` y los reparte [moored-fleet.ts](src/moored-fleet.ts). Cambios comunes, hechos con [estos guiones](scripts/modelos/amarrados/): escala a la eslora de la tabla, corte de la obra viva a 0,75 m, limpieza de caras ocultas, simplificación en tres niveles (entre 2.800 y 14.000 triángulos, entre 700 y 5.200, y unos 260), texturas horneadas de nuevo en WebP y una máscara para pintar cada casco de un color. Los amarres son inventados y los barcos no representan embarcaciones reales.
 
 | Archivo | Modelo y autor | Eslora y cambios propios |
 | --- | --- | --- |
@@ -409,6 +409,12 @@ Veintiún modelos de Sketchfab, bajados por Objaverse, todos [CC BY 4.0](https:/
 | `pasaje` | [Catamaran](https://sketchfab.com/3d-models/5706f57b01d94a5ab21608cd768bcc53), de bramkreuger | 14 m; sin los adhesivos |
 | `yate` | [Yacht](https://sketchfab.com/3d-models/0dd451f295d049cea20c17d3ffa87ee3), de sergeif | 28 m |
 | `ferry` | [PRIDE OF KENT (P&O Ferries)](https://sketchfab.com/3d-models/f7c269fbb81e4072b72e28b085e52c7e), de ipierre | 150 m; rótulos y emblemas de la naviera borrados |
+| `mercante` | [Cargo ship](https://sketchfab.com/3d-models/b7c97df584824ca682d26daabf401f87), de hungry_drifter | 110 m; casco y cubierta pintables |
+| `portacontenedores` | [Small Cargo Ship](https://sketchfab.com/3d-models/6362d3e9b11e4396aaafa854c3aa6f06), de Styx | 120 m; rótulo borrado, casco pintable, obra viva roja y contenedores con colores gastados |
+| `ferry-rapido` | [VESSEL SHIP BOAT](https://sketchfab.com/3d-models/9b047b0ff1b44feaa04660b7a830339c), de DALGO | 84 m; colores propios, nombre borrado y ventanas pintadas |
+| `yate-grande` | [yacht](https://sketchfab.com/3d-models/de831db373194bf88f2d26fe543fd4d3), de Vizgravity | 62 m; sin el agua del original |
+
+Los pesqueros de más de 40 m del puerto de Marín son el `arrastrero` alargado, y las barcas varadas de Portlligat, el `bote` y la `chalana`. Siguen siendo geometría propia el ferri Vigo–Cangas y su gemelo, el buque de Bouzas, dos patrulleras de Marín y los catamaranes pequeños de la Savina.
 
 ## Firmamento · 31-12-2026
 
@@ -420,4 +426,4 @@ Las posiciones del Sol, la Luna y los planetas se calculan en [firmament.ts](src
 
 ## Mapas de Cap de Creus e Ibiza
 
-Los barcos amarrados son los [modelos de arriba](#barcos-amarrados-y-fondeados--1-1-2027). Casas, pinos, rocas, piedra y monte reutilizan los recursos del juego ya descritos. Las murallas, iglesias, faros y pantalanes son geometría propia. También lo son los faros de Es Freus, la torre de s’Espalmador, el molino de sal, el puerto de la Savina y sus barcos de línea. Las fotos del menú (`public/ajustes/`) son capturas del juego. Datos y licencias, en [GEODATA](GEODATA.md#cap-de-creus-e-ibiza).
+Los barcos amarrados son los [modelos de arriba](#barcos-amarrados-y-fondeados--1-1-2027). Casas, pinos, rocas, piedra y monte reutilizan los recursos del juego ya descritos. Las murallas, iglesias, faros y pantalanes son geometría propia. También lo son los faros de Es Freus, la torre de s’Espalmador, el molino de sal, el puerto de la Savina y sus catamaranes pequeños. Las fotos del menú (`public/ajustes/`) son capturas del juego. Datos y licencias, en [GEODATA](GEODATA.md#cap-de-creus-e-ibiza).
