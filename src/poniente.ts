@@ -4,7 +4,7 @@ import {skyShare} from './daylight.ts'
 import {masonry} from './quay-finish.ts'
 import {fleetGeometry} from './hull.ts'
 import {kit} from './formentera.ts'
-import {boathouses,cubells} from './poniente-site.ts'
+import {boathouses,cubells,type Row} from './poniente-site.ts'
 import type {Skyline} from './coast-light.ts'
 
 // What tells each cove of the west apart: the rows of boathouses with their
@@ -18,7 +18,9 @@ export function slipOf(height:Height,x:number,z:number,turn:number){
   return 0
 }
 
-export function poniente(scene:T.Scene,height:Height,sky:T.Color){
+/** What every strip of coast shares: its lime, rubble and boards, the rows of
+ *  boathouses with their slips, and groups that show only from near. */
+export function coveKit(scene:T.Scene,height:Height,sky:T.Color){
   const pads:{x:number,z:number,r:number}[]=[],skyline:Skyline[]=[],sites:{group:T.Object3D,x:number,z:number,reach:number}[]=[]
   // Sunlit ground and sea warm the walls in the shade, as on the houses.
   const warm=vec3(.34,.25,.145).mul(vec3(uniform(sky)).dot(vec3(.3,.6,.1))).mul(skyShare)
@@ -38,7 +40,7 @@ export function poniente(scene:T.Scene,height:Height,sky:T.Color){
   hull.setAttribute('uv',new T.BufferAttribute(new Float32Array(2*hull.getAttribute('position').count),2))
   const site=(group:T.Object3D,x:number,z:number,reach:number)=>{group.visible=false;scene.add(group);sites.push({group,x,z,reach})}
 
-  for(const {name,sheds} of boathouses){
+  const rows=(list:readonly Row[])=>{for(const {name,sheds} of list){
     const k=kit()
     sheds.forEach(([x,z,turn,w,d],n)=>{
       const c=Math.cos(turn),s=Math.sin(turn),at=(u:number,v:number):[number,number]=>[x+c*u+s*v,z-s*u+c*v]
@@ -68,7 +70,16 @@ export function poniente(scene:T.Scene,height:Height,sky:T.Color){
     })
     const x=sheds.reduce((a,q)=>a+q[0],0)/sheds.length,z=sheds.reduce((a,q)=>a+q[1],0)/sheds.length
     site(k.done(name+' · varaderos'),x,z,3200)
+  }}
+  function update(x:number,z:number,magnified:boolean){
+    for(const s of sites)s.group.visible=Math.hypot(s.x-x,s.z-z)<s.reach*(magnified?2:1)
   }
+  return {pads,skyline,plain,lime,worn,grey,dark,clay,old,rubble,site,rows,update}
+}
+
+export function poniente(scene:T.Scene,height:Height,sky:T.Color){
+  const {pads,skyline,lime,dark,clay,old,site,rows,update}=coveKit(scene,height,sky)
+  rows(boathouses)
   {
     const k=kit(),{x,z,turn,nave,house}=cubells,c=Math.cos(turn),s=Math.sin(turn),at=(u:number,v:number):[number,number]=>[x+c*u+s*v,z-s*u+c*v]
     const g=height(x,z)||0,low=Math.min(...[[-8,-9],[8,-9],[8,16],[-8,16]].map(([u,v])=>height(...at(u,v))||0))-1.5
@@ -101,7 +112,5 @@ export function poniente(scene:T.Scene,height:Height,sky:T.Color){
     skyline.push({x,z,top:g+h+rise+3,radius:7,color:0xf4f1e9})
     site(k.done('Iglesia de Es Cubells'),x,z,6500)
   }
-  return {pads,skyline,update(x:number,z:number,magnified:boolean){
-    for(const s of sites)s.group.visible=Math.hypot(s.x-x,s.z-z)<s.reach*(magnified?2:1)
-  }}
+  return {pads,skyline,update}
 }

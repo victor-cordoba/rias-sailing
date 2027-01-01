@@ -36,7 +36,11 @@ export const eivissa:Far={
     {name:'Cala Salada',x:-9960,z:-9950,look:75,course:210},
     {name:'Cala Tarida',x:-15330,z:-2260,look:92,course:210},
     {name:'Cala Vedella',x:-16360,z:560,look:115,course:225},
-    {name:'Es Cubells',x:-12160,z:5110,look:17,course:210}
+    {name:'Es Cubells',x:-12160,z:5110,look:17,course:210},
+    {name:'Es Portitxol',x:-1010,z:-17470,look:180,course:50},
+    {name:'Port de Sant Miquel',x:2600,z:-18300,look:180,course:20},
+    {name:'Cala d’en Serra',x:11230,z:-20900,look:262,course:50},
+    {name:'Cala Sant Vicent',x:15990,z:-17090,look:308,course:95}
   ],
   zones:[
     {name:'Es Vedrà',places:[
@@ -63,6 +67,12 @@ export const eivissa:Far={
       ['Benirràs','La cala y su dedo de piedra'],
       ['Portinatx','Pinos y roca al norte'],
       ['Tagomago','La isla de levante']
+    ]},
+    {name:'Tramuntana',places:[
+      ['Es Portitxol','El corro de varaderos'],
+      ['Port de Sant Miquel','Entre acantilados y pinos'],
+      ['Cala d’en Serra','El hotel que nunca se acabó'],
+      ['Cala Sant Vicent','Arena al pie del monte']
     ]},
     {name:'Formentera',places:[
       ['Illetes · Formentera','Arena blanca a los dos lados'],
@@ -119,7 +129,7 @@ export const eivissa:Far={
   tiles:('1-7 2-7 1-6 2-6 1-3 1-4 1-5 2-4 2-5 3-4 3-5 6-6 5-6 7-6 4-8 5-8 5-7 4-7 5-9 6-9 6-10 5-10 5-11 6-11 0-4 0-5 0-7 3-7 3-3 2-3 7-5 8-4 8-5 '+
     '9-4 9-3 9-2 10-2 9-1 8-1 7-1 9-0 8-0 7-0 6-0 6-1 5-1 4-1 3-1 5-0 3-2 4-2 4-11 4-12 5-12 6-12 7-12 8-12 9-12 7-11 8-13 9-13 7-13 5-13 4-13 7-9').split(' '),
   walls:[0xf8f6f0,0xf6f4ee,0xfaf8f3,0xf3eee4,0xf7f3ea,0xf9f7f2,0xf4eee2,0xf5f1e8,0xefe6d6,0xf8f5ee],
-  anchorages:[{x:1290,z:15760,r:200,n:26},{x:1560,z:18060,r:260,n:22},{x:1850,z:18010,r:170,n:18},{x:1600,z:19250,r:330,n:26},{x:-14420,z:-5760,r:150,n:12},{x:-16620,z:-4760,r:170,n:12},{x:-9230,z:-5960,r:330,n:58},{x:3560,z:-19060,r:160,n:12},{x:-1750,z:8950,r:230,n:16},{x:-2130,z:25020,r:130,n:9},{x:19700,z:-12600,r:150,n:7},{x:9330,z:-21750,r:130,n:8},{x:-15250,z:-2420,r:90,n:5},{x:-16160,z:700,r:75,n:8},{x:-15440,z:-1090,r:80,n:4},{x:-9850,z:-10040,r:70,n:4}],
+  anchorages:[{x:1290,z:15760,r:200,n:26},{x:1560,z:18060,r:260,n:22},{x:1850,z:18010,r:170,n:18},{x:1600,z:19250,r:330,n:26},{x:-14420,z:-5760,r:150,n:12},{x:-16620,z:-4760,r:170,n:12},{x:-9230,z:-5960,r:330,n:58},{x:3560,z:-19060,r:160,n:12},{x:-1750,z:8950,r:230,n:16},{x:-2130,z:25020,r:130,n:9},{x:19700,z:-12600,r:150,n:7},{x:9330,z:-21750,r:130,n:8},{x:-15250,z:-2420,r:90,n:5},{x:-16160,z:700,r:75,n:8},{x:-15440,z:-1090,r:80,n:4},{x:-9850,z:-10040,r:70,n:4},{x:2600,z:-18000,r:70,n:5},{x:11080,z:-20840,r:45,n:3},{x:15860,z:-17200,r:80,n:5},{x:7530,z:-20010,r:80,n:5}],
   churches:[{name:'Catedral de Ibiza',x:2313,z:1482,turn:1.99,length:38,width:24,height:14,tower:31,stone:true},
     {name:'Iglesia de Sant Antoni',x:-9141,z:-6787,turn:-.17,length:30,width:22,height:9,tower:15}],
   crags:[
@@ -128,7 +138,7 @@ export const eivissa:Far={
     {name:'barbaria',x:-2336,z:30208,w:2016,d:960,stone:{pale:[.47,.375,.265],warm:[.38,.25,.145]}},
     {name:'mola',x:14496,z:27392,w:736,d:1600,stone:{pale:[.50,.395,.265],warm:[.41,.265,.14]}}
   ],
-  strips:['poniente.bin'],
+  strips:['poniente.bin','tramuntana.bin'],
   fine:[
     {name:'vedra',islet:true,pale:[.35,.285,.215],warm:[.34,.215,.135]},
     {name:'bosc',islet:true,pale:[.42,.325,.23],warm:[.38,.215,.12]},
