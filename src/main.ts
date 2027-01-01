@@ -1073,7 +1073,8 @@ async function launch(){
     if(open)cinema?.check()
     cameraList.hidden=!open
     get('view').setAttribute('aria-expanded',String(open))
-    if(open)listTimer=window.setTimeout(()=>{
+    // En pausa hay tiempo para componer la foto y elegir la cámara.
+    if(open&&!paused)listTimer=window.setTimeout(()=>{
       if(cameraList.contains(document.activeElement)&&cameraList.querySelector(':focus-visible'))listCameras(true)
       else listCameras(false)
     },3600)
@@ -1096,6 +1097,7 @@ async function launch(){
     if(replay.active){replay.toggle();return}
     paused=!paused
     if(paused)stopStroke()
+    if(!cameraList.hidden)listCameras(paused)
     if(!paused){clearArrival();stopover=false}
     previous=performance.now()
     pauseTools()

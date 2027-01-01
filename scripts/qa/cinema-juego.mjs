@@ -102,6 +102,10 @@ try{
   if(ROUTE==='experiencia=rande')assert.equal(await page.locator('#light').inputValue(),'sunset')
   await page.locator('#pause').tap()
   await page.locator('#view').tap()
+  // En pausa la selección debe seguir disponible más allá de los 3,6 s de navegación.
+  await page.waitForTimeout(3900)
+  assert.equal(await page.locator('#view').getAttribute('aria-expanded'),'true')
+  assert.equal(await page.locator('#cinema-open').isVisible(),true)
   await page.locator('#cinema-open').tap()
   await element('rig').selectOption('seguir')
   assert.equal(await element('marks').locator('option').count(),2)
@@ -113,6 +117,7 @@ try{
 }catch(e){
   console.error(e)
   await writeFile(OUT+'/estado.json',JSON.stringify(await page.evaluate(()=>({
+    cameras:[document.getElementById('view').getAttribute('aria-expanded'),document.getElementById('cinema-open')?.hidden],
     classes:document.body.className,buttons:[...document.querySelectorAll('#cine button')].map(b=>[b.id,b.hidden,b.disabled]),
     presence:[...document.querySelectorAll('dialog[open]')].map(d=>d.id),status:document.getElementById('status')?.textContent
   })),null,2))
