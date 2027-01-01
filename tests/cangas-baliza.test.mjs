@@ -77,7 +77,7 @@ test('Cangas · la luz de la escena se enciende en la lente y queda apagada entr
     close(xyz.getY(index),lightCangas.y)
     close(xyz.getZ(index),lightCangas.z)
     close(xyz.getW(index)*3.2,1.6)
-    for(let i=0;i<beacons.length;i++)if(i!==index)close(xyz.getW(i),2.4)
+    for(let i=0;i<beacons.length;i++)if(i!==index)close(xyz.getW(i),beacons[i].quick ? .4 : 2.4)
     assert.equal(rgb.getX(index),flash?5:0)
     if(flash)assert.ok(rgb.getX(index)>10*rgb.getY(index))
   }

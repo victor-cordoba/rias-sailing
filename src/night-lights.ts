@@ -3,6 +3,8 @@ import {cameraPosition,float,instancedBufferAttribute,mix,uniform,uv,vec4,screen
 import {approach} from './approach.ts'
 import {beacons,shining,vesselLight} from './beacons.ts'
 import {warningLight} from './rande-elevacion.ts'
+import {streetLamps} from './rande-calzada-luces.ts'
+import {roadY} from './rande-traffic.ts'
 import {rande,halfSpan,type Obstacle} from './navigation.ts'
 import {isleLamps} from './simon-site.ts'
 import {fleet} from './fleet.ts'
@@ -58,14 +60,14 @@ export function townLamps(plates:readonly Photo[],skyline:Skyline[],height:Sound
     add(x,Math.min(b.top,Math.max(0,height(x,z))+5.5),z,.7)
   }
   if(!galicia)return lamps
-  // Rande has no columns: its road lights sit in the parapets. Steady red
-  // obstacle lights mark the head of each pylon.
+  // Los báculos del tablero original llevan halo. Las luces de la ampliación
+  // se dibujan en el pretil, donde el propio tablero puede ocultarlas.
   const c=Math.cos((90-rande.bearing)*rad),s=Math.sin((90-rande.bearing)*rad)
   const span=(u:number,v:number,y:number,size:number,r:number,g:number,b:number)=>{
     const q=approach(u,v)
     lamps.push({x:rande.x+q.x*c+q.z*s,y:y+q.rise,z:rande.z-q.x*s+q.z*c,size,r,g,b})
   }
-  for(let u=-774;u<=774;u+=12)for(const side of [-1,1])span(u,side*21.6,49.7,.3,.62,.56,.45)
+  streetLamps((x,z,y)=>span(x,z,roadY+y,.38,.93,.86,.76))
   for(const u of [-halfSpan,halfSpan])for(const side of [-1,1])span(u,side*11.8,warningLight,1.5,1.5,.1,.06)
   for(const [x,z] of isleLamps)lamps.push({x,y:Math.max(height(x,z),2)+4.2,z,size:.7,r:1,g:.74,b:.42})
   // Ons, Sálvora and the dunes of Corrubedo and A Lanzada stay dark too.
@@ -114,8 +116,10 @@ export function nightLights(scene:T.Scene,lamps:Lamp[],height:Sounding,moving:Ob
     return {...town,sheet}
   }).filter(t=>t.sprite.count)
   // La linterna de Cangas mide unos 35 cm. De cerca su halo queda en
-  // 1,6 m. De lejos glows conserva el mismo mínimo en pantalla.
-  const lights=beacons.map(b=>({...b,y:Math.max(b.y,height(b.x,b.z)+3),size:b.code==='04840' ? .5 : 2.4}))
+  // 1,6 m. En los postes de Rande, 1,28 m. De lejos glows conserva el
+  // mismo mínimo en pantalla aunque las ópticas sean pequeñas.
+  const lights=beacons.map(b=>({...b,y:Math.max(b.y,height(b.x,b.z)+3),
+    size:b.code==='04840' ? .5 : b.quick ? .4 : 2.4}))
   const vessels=Math.floor(moving.length/3)
   const signals=glows(lights.length+vessels+5,true)
   group.add(...towns.map(t=>t.sprite),signals.sprite)

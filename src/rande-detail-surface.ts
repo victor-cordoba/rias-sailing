@@ -101,5 +101,5 @@ function steelFinish(tile:T.DataTexture){
 
 export function bridgeFinishes(){
   const tile=grain()
-  return {concrete:pierFinish(tile),steel:steelFinish(tile)}
+  return {concrete:pierFinish(tile),steel:steelFinish(tile),tile}
 }

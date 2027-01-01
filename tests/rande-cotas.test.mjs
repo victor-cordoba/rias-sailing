@@ -83,5 +83,7 @@ test('Rande · las cuatro luces rojas quedan sobre las coronaciones, sin afectar
     close(lamp.y,warningLight)
     assert.ok(lamp.y>portalTop&&lamp.r>lamp.g*10)
   }
-  assert.ok(lamps.some(l=>Math.abs(l.y-49.7)<.001))
+  // Los halos pertenecen a los báculos. La cota de las ópticas bajas
+  // se comprueba directamente sobre su vidrio en rande-calzada.test.mjs.
+  assert.equal(lamps.filter(l=>Math.abs(l.y-roadY-11.23)<.001).length,30)
 })

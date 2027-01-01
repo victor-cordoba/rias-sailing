@@ -26,6 +26,9 @@ test('Bouzas tiene mar al pie del muro y tierra bajo la plataforma',()=>{
     const edge=bouzasPoint(u,terminal.depth)
     assert.ok(height(edge.x,edge.z)>1.2)
   }
+  // La malla de 32 m también cruza la zapata de Domaio. Comprobar
+  // las tres cotas originales sin excluir ningún rectángulo de la ría.
+  const domaio=new Map([['5568,-5120',1],['5600,-5120',2],['5600,-5088',1]])
   let changes=0
   for(let k=0;k<base.land.length;k++){
     if(!base.land[k]||base.land[k]===base.surface[k])continue
@@ -34,10 +37,18 @@ test('Bouzas tiene mar al pie del muro y tierra bajo la plataforma',()=>{
     if(sunk.some(p=>p[0]===x&&p[1]===z))continue
     // The built moles of Baiona, Canido, Panxón, Aldán and Ons also replace their coarse shoals.
     if(z>13000||(z=== -14816&&(x=== -16672||x=== -16640))||(x>= -6144&&x<= -5888&&z>=5440&&z<=5536)||(x>= -8096&&x<= -7904&&z>=11328&&z<=11424)||(x>= -7840&&x<= -7712&&z>= -4320&&z<= -4224))continue
+    const point=x+','+z
+    if(domaio.has(point)){
+      assert.equal(base.land[k],domaio.get(point))
+      assert.equal(base.surface[k],-2)
+      domaio.delete(point)
+      continue
+    }
     assert.ok(Math.hypot(x-terminal.x,z-terminal.z)<490)
     assert.ok(base.land[k]>base.surface[k])
     changes++
   }
+  assert.equal(domaio.size,0)
   assert.ok(changes>0&&changes<40)
 })
 

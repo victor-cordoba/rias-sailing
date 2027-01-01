@@ -169,7 +169,7 @@ function chassis(){
   return lower
 }
 
-export function buildVehicles(bridge:T.Group){
+export function buildVehicles(bridge:T.Group,project?:(bodies:T.InstancedMesh)=>void){
   const mat=finish()
   function batch(name:string,g:T.BufferGeometry,n:number){
     const mesh=new T.InstancedMesh(g,mat,n)
@@ -238,6 +238,7 @@ export function buildVehicles(bridge:T.Group){
     })
     traffic.mesh.instanceMatrix.needsUpdate=true
     cabs.mesh.instanceMatrix.needsUpdate=true
+    project?.(traffic.mesh)
   }
   animate(0)
   return animate

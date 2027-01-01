@@ -23,11 +23,12 @@ const close=(actual,expected,tolerance=.002)=>assert.ok(
 
 test('Rande conserva los 48 discos de la 0.41 y el vano de navegación',()=>{
   const {bridge,discs}=setup()
-  assert.equal(discs.length,48)
+  assert.equal(discs.length,52)
+  assert.equal(discs.filter(d=>!d.hull).length,48)
   close(bridge.position.x,rande.x)
   close(bridge.position.z,rande.z)
   close(bridge.rotation.y,(90-rande.bearing)*Math.PI/180)
-  const remains=discs.slice()
+  const remains=discs.filter(d=>!d.hull)
   function expect(x,z,radius){
     const p=approach(x,z),centre=bridge.localToWorld(new T.Vector3(p.x,0,p.z))
     const index=remains.findIndex(d=>d.radius===radius&&Math.hypot(centre.x-d.x,centre.z-d.z)<.001)
@@ -115,7 +116,7 @@ test('Los carriles, la escucha y el dibujo comparten el mismo reloj incluso en p
   }
 })
 
-test('El Oceanis cruza en ambas direcciones sobre la malla de 8 m y encuentra bases, resalte y bateas',async()=>{
+test('El Oceanis cruza en ambas direcciones sobre la malla de 8 m y encuentra bases y bateas',async()=>{
   const files=['vigo','harbours'].map(name=>readFile(new URL('../src/'+name+'.b64',import.meta.url),'utf8'))
   const [area,details]=await Promise.all(files)
   const {height,patches}=await coastField(area,details)
@@ -127,9 +128,9 @@ test('El Oceanis cruza en ambas direcciones sobre la malla de 8 m y encuentra ba
   const sample=(x,z)=>bridge.localToWorld(new T.Vector3(x,0,z))
   for(const spot of randeRafts)assert.equal(reason(spot),'Colisión')
   for(const x of [-200,200])assert.equal(reason(sample(x,0)),'Colisión')
-  const ledge=sample(-175,-30)
-  assert.ok(height(ledge.x,ledge.z)>3)
-  assert.equal(reason(ledge),'Encallado')
+  const gap=sample(-175,-30)
+  assert.equal(height(gap.x,gap.z),0)
+  for(const heading of [95,275])assert.equal(reason(gap,heading),'')
   for(let u=-150;u<=175;u+=2.5)for(let v=-30;v<=30;v+=2.5){
     const p=sample(u,v)
     assert.ok(patches.some(tile=>tile.step===8&&tile.contains(p.x,p.z)))

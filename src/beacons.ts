@@ -2,6 +2,7 @@ import {far} from './world.ts'
 import {lightPorta} from './porta.ts'
 import {lightCies} from './rodas.ts'
 import {lightCangas} from './cangas-baliza-site.ts'
+import {randeLights} from './rande-balizas-site.ts'
 import {lantern} from './alcabre-site.ts'
 import {zones} from './norte/zones.ts'
 
@@ -14,7 +15,7 @@ import {zones} from './norte/zones.ts'
 type Rhythm=readonly (readonly [on:number,off:number])[]
 export type Beacon={name:string,x:number,z:number,y:number,colour:'white'|'red'|'green',rhythm:Rhythm,
   /** National number, focal height for the chart and range in miles. */
-  code?:string,focal?:number,range?:string,
+  code?:string,focal?:number,range?:string,quick?:true,
   /** Shows white too in another sector, which the game does not draw. */
   sectors?:'WR'}
 const flashes=(count:number,period:number,on=.5,off=1.4):Rhythm=>
@@ -37,6 +38,7 @@ export const riaBeacons:Beacon[]=[
   {name:'Cabo Silleiro',...at(42.1044,-8.8965),y:85,colour:'white',rhythm:twoAndOne(15),code:'05280',focal:85,range:'30'},
   // The lamp stands 10 m short of the end of the rocks. Only its model has a height.
   {name:'Cangas',...lightCangas,colour:'red',rhythm:flashes(1,5),code:'04840',range:'5'},
+  ...randeLights,
   // Private lamp of the museum: not in the official list, so not on the chart.
   {name:'Museo do Mar',...lantern,colour:'white',rhythm:[[1,0]]},
   // North of Cabo Home. Without a national number they stay off the training chart.
