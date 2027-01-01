@@ -2,7 +2,8 @@ import * as T from 'three/webgpu'
 import {materialColor,positionWorld,smoothstep,vec3} from 'three/tsl'
 import {nightfall} from './daylight.ts'
 import {approach} from './approach.ts'
-import {roadTraffic as vehicles,roadLength as length,roadY as road,trafficX} from './rande-traffic.ts'
+import {roadLength as length,roadY as road} from './rande-traffic.ts'
+import {buildVehicles} from './rande-vehiculos.ts'
 import {pylonTop as top,portalTop,sidePostTop} from './rande-elevacion.ts'
 import {buildSoffit} from './rande-detail.ts'
 import {bridgeFinishes,pierSection} from './rande-detail-surface.ts'
@@ -217,39 +218,6 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]){
     bridge.add(mesh)
   }
 
-  // Simulación determinista. Una velocidad por carril evita adelantamientos
-  // dentro del mismo carril. Cada vehículo consta de dos cajas.
-  const traffic=new T.InstancedMesh(unit,material,vehicles.length*2)
-  traffic.instanceMatrix.setUsage(T.DynamicDrawUsage)
-  traffic.boundingSphere=new T.Sphere(new T.Vector3(0,road,0),end+12)
-  const paints=[0x334860,0xedece5,0x993e36,0x414348,0xc2c4be,0xd6a653]
-  vehicles.forEach(({truck},i)=>{
-    traffic.setColorAt(i*2,new T.Color(paints[i%paints.length]))
-    traffic.setColorAt(i*2+1,new T.Color(truck?0xe1e2db:0x34434b))
-  })
-  bridge.add(traffic)
-  const vehicle=new T.Object3D()
-  let lastTime=NaN
-  function animate(time:number){
-    if(time===lastTime)return
-    lastTime=time
-    vehicles.forEach(({start,z,speed,truck},i)=>{
-      const x=trafficX(start,speed,time)
-      const dir=Math.sign(speed)
-      const q=approach(x,z)
-      vehicle.rotation.set(0,q.yaw,q.pitch,'YXZ')
-      vehicle.scale.set(truck?10:4.5,truck?1.35:.85,truck?2.5:1.8)
-      vehicle.position.set(q.x,road+q.rise+(truck ? .85 : .56),q.z)
-      vehicle.updateMatrix()
-      traffic.setMatrixAt(i*2,vehicle.matrix)
-      vehicle.scale.set(truck?7.8:2.7,truck?2.3:.57,truck?2.5:1.65)
-      vehicle.position.y=road+q.rise+(truck?2.67:1.27)
-      vehicle.translateX(-dir*(truck?1:.2))
-      vehicle.updateMatrix()
-      traffic.setMatrixAt(i*2+1,vehicle.matrix)
-    })
-    traffic.instanceMatrix.needsUpdate=true
-  }
-  animate(0)
+  const animate=buildVehicles(bridge)
   return Object.assign(animate,{structure:bridge})
 }
