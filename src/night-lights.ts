@@ -113,7 +113,9 @@ export function nightLights(scene:T.Scene,lamps:Lamp[],height:Sounding,moving:Ob
     town.send()
     return {...town,sheet}
   }).filter(t=>t.sprite.count)
-  const lights=beacons.map(b=>({...b,y:Math.max(b.y,height(b.x,b.z)+3)}))
+  // La linterna de Cangas mide unos 35 cm. De cerca su halo queda en
+  // 1,6 m. De lejos glows conserva el mismo mínimo en pantalla.
+  const lights=beacons.map(b=>({...b,y:Math.max(b.y,height(b.x,b.z)+3),size:b.code==='04840' ? .5 : 2.4}))
   const vessels=Math.floor(moving.length/3)
   const signals=glows(lights.length+vessels+5,true)
   group.add(...towns.map(t=>t.sprite),signals.sprite)
@@ -132,7 +134,7 @@ export function nightLights(scene:T.Scene,lamps:Lamp[],height:Sounding,moving:Ob
       g.lens.value=camera.projectionMatrix.elements[5]
     }
     let i=0
-    for(const b of lights)show(i++,b.x,b.y,b.z,b.colour,shining(b.rhythm,time)*5,2.4)
+    for(const b of lights)show(i++,b.x,b.y,b.z,b.colour,shining(b.rhythm,time)*5,b.size)
     const facing=(x:number,z:number)=>Math.atan2(camera.position.x-x,z-camera.position.z)/rad
     for(let n=0;n<vessels;n++){
       const o=moving[n*3+1],bow=moving[n*3+2]
