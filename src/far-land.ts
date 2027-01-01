@@ -96,11 +96,21 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   const levels=new Map<string,number>()
   const tiles:{cx:number,cz:number,update:(distance:number)=>void}[]=[]
 
-  function fineMesh(p:Grid,material:T.Material){
-    const pos=new Float32Array(p.surface.length*3),uv=new Float32Array(p.surface.length*2),triangles:number[]=[]
+  // One mesh for each 512 m, over the same vertices: what lies behind the
+  // camera is not drawn. A whole tile at 8 m would be half a million triangles.
+  const block=64
+  function fineMeshes(p:Grid,material:T.Material){
+    const pos=new Float32Array(p.surface.length*3),uv=new Float32Array(p.surface.length*2)
+    const blocks=new Map<number,number[]>(),across=Math.ceil(p.width/block)
+    let triangles:number[]=[]
     const face=(a:number,b:number,c:number)=>{if(p.surface[a]>0||p.surface[b]>0||p.surface[c]>0)triangles.push(a,b,c)}
     for(let j=0;j<p.rows;j++)for(let i=0;i<p.width;i++){
       const k=i+j*p.width,x=p.x0+i*p.step,z=p.z0+j*p.step
+      if(i%block===0){
+        const id=Math.floor(j/block)*across+i/block
+        triangles=blocks.get(id)??[]
+        blocks.set(id,triangles)
+      }
       pos.set([x,p.surface[k],z],3*k)
       uv.set([(x-bounds.x)/bounds.width,1-(z-bounds.z)/bounds.depth],2*k)
       if(i+1<p.width&&j+1<p.rows&&!cragAt(x+4,z+4)&&!close.cut(x+p.step/2,z+p.step/2)){face(k,k+p.width,k+1);face(k+1,k+p.width,k+p.width+1)}
@@ -108,11 +118,20 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     const g=new T.BufferGeometry()
     g.setAttribute('position',new T.BufferAttribute(pos,3))
     g.setAttribute('uv',new T.BufferAttribute(uv,2))
-    g.setIndex(triangles)
+    g.setIndex([...blocks.values()].flat())
     g.computeVertexNormals()
-    const mesh=new T.Mesh(g,material)
-    mesh.name='Relieve de 8 m · '+p.x0+' '+p.z0
-    return mesh
+    const point=new T.Vector3()
+    return [...blocks.values()].filter(list=>list.length).map(list=>{
+      const part=new T.BufferGeometry(),box=new T.Box3()
+      for(const [key,attribute] of Object.entries(g.attributes))part.setAttribute(key,attribute)
+      part.setIndex(list)
+      for(const k of list)box.expandByPoint(point.fromArray(pos,3*k))
+      part.boundingBox=box
+      part.boundingSphere=box.getBoundingSphere(new T.Sphere())
+      const mesh=new T.Mesh(part,material)
+      mesh.name='Relieve de 8 m · '+p.x0+' '+p.z0
+      return mesh
+    })
   }
   function localUV(g:T.BufferGeometry,west:number,north:number){
     const xyz=g.getAttribute('position'),uv=g.getAttribute('uv')
@@ -180,12 +199,12 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
         }
         for(const mesh of groups.values())mesh.visible=mesh===next&&mesh.geometry.index!.count>0
         if(d===1&&!near.length)for(const p of inserts){
-          const mesh=fineMesh(p,material)
-          if(material!==common)localUV(mesh.geometry,west,north)
-          near.push(mesh)
-          scene.add(mesh)
+          const meshes=fineMeshes(p,material)
+          if(material!==common&&meshes.length)localUV(meshes[0].geometry,west,north)
+          near.push(...meshes)
+          scene.add(...meshes)
         }
-        for(const mesh of near)mesh.visible=d===1&&mesh.geometry.index!.count>0
+        for(const mesh of near)mesh.visible=d===1
         level=d
         levels.set(name,d*step)
       }
@@ -194,18 +213,22 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
       void loader.loadAsync(geodata+name+'.webp').then(map=>{
         map.colorSpace=T.SRGBColorSpace
         map.anisotropy=4
+        // As in the Rías: a new tile takes the sheet of one left behind before
+        // the graphics card hears of its own, or a passage piles them up.
+        const image=map.image as HTMLImageElement,lent=sheets.some(s=>s.free),own=lent?sheet(image):{map,free:false}
+        if(!lent)sheets.push(own)
         localUV(g,west,north)
-        for(const mesh of near)localUV(mesh.geometry,west,north)
-        material=ground(map)
+        // The blocks of a fine grid share their vertices.
+        const seen=new Set<unknown>()
+        for(const {geometry} of near)if(!seen.has(geometry.attributes.uv)){seen.add(geometry.attributes.uv);localUV(geometry,west,north)}
+        material=ground(own.map)
         for(const mesh of [...groups.values(),...near])mesh.material=material
-        const image=map.image as HTMLImageElement,small=document.createElement('canvas')
+        const small=document.createElement('canvas')
         image.dataset.tile=name+'.webp'
         small.width=small.height=384
         small.getContext('2d')!.drawImage(image,0,0,384,384)
         const copy=new T.CanvasTexture(small)
         copy.colorSpace=T.SRGBColorSpace
-        const own={map,free:false}
-        sheets.push(own)
         photo={image,near:own,far:copy}
         photos.push({x:west,z:north,width:4096,depth:4096,image})
         loaded++
