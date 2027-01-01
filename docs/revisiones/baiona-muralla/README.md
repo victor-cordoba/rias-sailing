@@ -39,6 +39,27 @@ En `baiona`, la vista completa conserva los 107 dibujos y 73 texturas en WebGL 2
 
 La cámara de sombras añade 208 025 triángulos y 29 dibujos del Oceanis cuando Three actualiza el mapa. La prueba dibujó la escena dos veces en el mismo fotograma del navegador y una en el siguiente. En `bateria`, con la embarcación quieta, se midieron 99, 70 y 99 dibujos. Para comparar costes hay que dejar pasar un fotograma entre capturas y asegurarse de que se ha cargado la zona.
 
+## Matorral entre el muro y el camino
+
+La segunda pasada corresponde a `a28ac6de`.
+
+| Vista occidental en 2014 | Vista de estudio en el juego |
+| --- | --- |
+| [![Matorral, camino y garita desde el oeste](ladera-real.jpg)](ladera-real.jpg) | [![Los mismos paños desde la cámara de la ladera](ladera.jpg)](ladera.jpg) |
+
+[JCNazza, Bayona - panoramio (35)](https://commons.wikimedia.org/?curid=57918688), 4 de julio de 2014, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Miniatura de Wikimedia Commons sin retocar. La cámara `ladera` mira a 119,6° desde 42,12659° N, 8,85009° O. Se ajustó el encuadre por la garita. La foto y el simulador discrepan en el relieve del fondo y el color del agua. El dique del puerto aparece a la izquierda en el juego y no se distingue en la foto. Se conserva su trazado, visible en las teselas [2-6](../../../public/geodata/2-6.webp) y [3-6](../../../public/geodata/3-6.webp) de la ortofoto.
+
+| Antes desde el agua | Ahora desde el agua |
+| --- | --- |
+| [![Talud sin volumen junto a la batería](bateria-antes.jpg)](bateria-antes.jpg) | [![Manchas de vegetación a los pies de la batería](bateria-ahora.jpg)](bateria-ahora.jpg) |
+
+- [El muestreo](../../../scripts/qa/rande-monterreal-mato.mjs) localiza manchas verdes entre los paños y la cinta clara del paseo sobre la [ortofoto de Monterreal](../../../public/geodata/monterreal.webp), PNOA 2023, © Instituto de Estudos do Territorio, Xunta de Galicia. En la primera prueba las copas parecían discos iguales y faltaban matas en la sombra del muro. Se midió también el exceso de verde sobre la media de rojo y azul en sombra, con una zona de 3,75 × 3,75 m por muestra. Se descartaron los centros ya arbolados y los bordes de grava o roca clara. El tono de las hojas y su altura son estimaciones. Las copas reutilizan el atlas de [trees.ts](../../../src/trees.ts), con relieve y recorte alfa. De cerca aún se percibe la repetición de las hojas. Falta el relieve menudo del sendero y de la roca en la orilla.
+- Las 336 copas se elevan entre 0,82 y 2,44 m sobre el terreno. Al comprobar 24 puntos alrededor de cada copa con la marea a +1,20 m, la distancia vertical mínima a la lámina de agua fue de 4,96 m. No se desplazaron las rocas, el camino ni el caserío.
+- Las mallas instanciadas de carga diferida de Baiona pasan de 25 410 a 26 082 triángulos, dentro del límite de 65 000. Los once lotes se conservan y quedan ocultos al volver a Vigo. En 33 posiciones espaciadas frente al castillo, el volumen de visión de la cámara corta las dos envolventes, la del muro y la del matorral. Es una prueba de selección geométrica sin renderizado. Los 1 036 elementos anteriores del paseo y Monteferro, incluidos los 89 coches del control, coinciden con la prueba inicial.
+- La prueba de apoyo descubrió hasta 24,4 cm de aire en el extremo inferior de 150 de las 934 almenas medidas. Ahora cada base penetra en el pretil unos 5 cm como mínimo sin mover el remate. Se trazaron 2 802 rayos, uno en el centro y dos cerca de los extremos de cada almena.
+- La comparación de `bateria` se hizo a 960 × 640 en WebGPU desde `41645336`, con la misma cámara, barco, hora y marea. El recuento visible de la batería pasa de 92 a 93 dibujos y mantiene 74 texturas. La caja envolvente de las copas incluye ahora el talud. En la pareja de JPG el cambio se concentra entre las filas 266 y 414. Por encima y por debajo de esa franja ningún canal cambia más de 12 niveles sobre 255.
+- En las nuevas vistas de estudio `ladera`, `terraza` y `parapeto`, el punto de vista vuela sobre tierra y el Oceanis permanece en el agua fuera de plano. Se revisaron las tres vistas de 960 × 640 en WebGPU y la vista de archivo en WebGL 2. Las 17 pruebas de la zona y la comprobación de tipos pasan.
+
 ## Repetir la prueba
 
 Desde la raíz, con Chromium y FFmpeg disponibles. Conservar los JPG y JSON de cámara de la primera pasada en `b26e0f46` con la opción `MONTERREAL=1` y los guiones de `3b4416ca` en la carpeta indicada por `ANTES`. Los cuatro controles nuevos fallan con la muralla antigua y pasan con la nueva. También pasan las otras once pruebas de la zona.
@@ -48,6 +69,9 @@ salida=$(mktemp -d)
 MONTERREAL=1 node scripts/qa/rande-referencias.mjs "$salida/gl" baiona bateria garita parapeto panos amanecer
 MONTERREAL=1 WEBGPU=1 node scripts/qa/rande-referencias.mjs "$salida/gpu" baiona bateria garita
 MONTERREAL=1 SIZE=500x750 node scripts/qa/rande-referencias.mjs "$salida/vertical" terraza
+MONTERREAL=1 WEBGPU=1 SIZE=960x640 PINTADAS=3 node scripts/qa/rande-referencias.mjs "$salida/talud" ladera bateria garita
+node scripts/qa/rande-monterreal-mato.mjs --tabla | cmp - src/monterreal-acabado-mato.ts
+TALUD=1 node scripts/qa/rande-monterreal-medidas.mjs
 node scripts/qa/rande-monterreal-medidas.mjs "$ANTES" "$salida/gl" "$salida/gpu"
 node --test tests/monterreal*.test.mjs tests/club-walls.test.mjs tests/baiona-land.test.mjs tests/coast-rocks.test.mjs
 ```
