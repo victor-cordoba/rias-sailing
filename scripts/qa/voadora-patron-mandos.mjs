@@ -15,7 +15,18 @@ try{
     import '/src/instruments.css';import '/src/cockpit.css';import '/src/dashboard.css'
     import '/src/engine-lever.css';import '/src/chart.css';import '/src/settings.css'
     import {launchPad,launched} from '/src/launch-pad.ts'
+    import {drive,fend} from '/src/launch.ts'
+    import {start} from '/src/sim.ts'
     const state={launch:launched(),speed:0}
+    // Misma palanca que lleva el dedo, ante una orilla recta a 12 metros.
+    window.shore=()=>{
+      const s={...start(),x:0,z:0,heading:0,speed:10,launch:state.launch}
+      for(let i=0;i<240;i++){
+        const before={x:s.x,z:s.z,heading:s.heading}
+        drive(s,s.launch,1/60)
+        if(fend(s,s.launch,before,(x,z)=>z< -12?5:-20,[])!==undefined)return s.launch.against
+      }
+    }
     const pad=launchPad(state,()=>false,()=>{})
     window.draw=y=>{pad.show(y===null?undefined:{x:.5,y,diameter:.314});return [state.launch.wheel,state.launch.lever]}
     window.draw(.8)
@@ -101,6 +112,28 @@ try{
     assert.ok(Math.abs((await el('wheel').boundingBox()).y-w.y)>.03*height)
     await page.keyboard.press('n')
     assert.equal((await draw(.8))[1],0)
+
+    // Un empujón involuntario después de entrar en punto muerto no puede
+    // recuperar el gas anterior. También si el golpe llega antes de pintar.
+    for(const reset of ['orilla','mismo fotograma','teclado','sin foco']){
+      await touch('touchStart',stick)
+      await touch('touchMove',gasUp)
+      const ahead=Number(await el('gas').inputValue())
+      assert.ok(ahead>12)
+      if(reset!=='mismo fotograma')await draw(.8)
+      if(reset==='teclado')await page.keyboard.press('n')
+      else if(reset==='sin foco')await page.evaluate(()=>window.dispatchEvent(new Event('blur')))
+      else assert.equal(await page.evaluate(()=>window.shore()),'tierra')
+      const keep=reset==='sin foco'?ahead:0
+      await draw(.8)
+      assert.equal(Number(await el('gas').inputValue()),keep,reset+' al soltar la palanca')
+      await touch('touchMove',{...gasUp,y:gasUp.y+1})
+      await draw(.8)
+      assert.equal(Number(await el('gas').inputValue()),keep,reset+' con el dedo apoyado')
+      await touch('touchEnd')
+      await page.keyboard.press('n')
+      assert.equal((await draw(.8))[1],0)
+    }
   }
   assert.deepEqual(errors,[])
 }finally{await browser.close()}

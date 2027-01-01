@@ -80,7 +80,14 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
   for(const type of ['pointerup','pointercancel','lostpointercapture'] as const)wheel.addEventListener(type,letGo)
 
   // The lever of the auxiliary engine, over its own range.
-  gas.addEventListener('input',()=>{if(s.launch)s.launch.lever=detent(+gas.value/100)})
+  let seen='',shownGear=-1
+  gas.addEventListener('input',()=>{
+    if(!s.launch)return
+    s.launch.lever=detent(+gas.value/100)
+    // El golpe puede devolver la palanca al punto muerto antes de
+    // pintar la aceleración. Hay que comprobar el mando en ese caso.
+    seen=''
+  })
   // El limitador no desplaza la palanca. Confirmar al levantar el dedo evita
   // cambiar de marcha si el jugador desliza fuera de una opción.
   const limit=at<HTMLButtonElement>('#launch-limit'),value=at('#launch-limit-value')
@@ -143,11 +150,15 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
       e.preventDefault()
       keys.add(e.key)
       held()
-    }else if(!handle.key(e))return
+    }else{
+      if(!handle.key(e))return
+      handle.release()
+    }
     e.stopImmediatePropagation()
   },true)
   window.addEventListener('keyup',e=>{if(keys.delete(e.key))held()},true)
   function release(){
+    handle.release()
     closeLimit()
     helm=undefined
     keys.clear()
@@ -156,7 +167,6 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
   window.addEventListener('blur',release)
   document.addEventListener('visibilitychange',release)
 
-  let seen='',shownGear=-1
   const put=(el:HTMLElement,text:string)=>{if(el.textContent!==text)el.textContent=text}
   /** Una vez por fotograma. Solo escribe lo que cambia. */
   function show(target?:import('./launch-pilot.ts').WheelTarget){
@@ -175,7 +185,7 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
   function readings(){
     const l=s.launch
     document.body.classList.toggle('motor',!!l)
-    if(!l){closeLimit();seen='';return}
+    if(!l){handle.release();closeLimit();seen='';return}
     const turned=Math.round((helm?l.wheel:l.steer)*lock*57.3),way=Math.abs(s.speed)/knot
     const ordered=Math.round(l.wheel*100),knots=Math.round(way),metric=Math.round(way*1.852)
     const state=[turned,ordered,l.lever,l.gear,knots,metric].join()
@@ -185,6 +195,7 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
     wheel.setAttribute('aria-valuenow',String(ordered))
     // A blow takes the lever back to neutral by itself.
     if(detent(+gas.value/100)!==l.lever){
+      handle.release()
       gas.value=String(l.lever?100*Math.sign(l.lever)*(.12+.88*Math.abs(l.lever)):0)
       handle.draw()
     }
