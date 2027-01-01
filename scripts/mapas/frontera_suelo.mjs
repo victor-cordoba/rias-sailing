@@ -6,7 +6,9 @@ import {farField} from '../../src/far-field.ts'
 import {creus} from '../../src/world-creus.ts'
 import {brava} from '../../src/world-brava.ts'
 import {bravasur} from '../../src/world-bravasur.ts'
-const [out,which]=process.argv.slice(2),map={brava,bravasur}[which]??creus
+import {maresme} from '../../src/world-maresme.ts'
+import {barcelona} from '../../src/world-barcelona.ts'
+const [out,which]=process.argv.slice(2),map={brava,bravasur,maresme,barcelona}[which]??creus
 const at=n=>new URL('../../public/geodata/'+map.id+'/'+n,import.meta.url)
 const field=await farField(new Uint8Array(readFileSync(at('relieve.bin'))),readFileSync(at('finos.txt'),'utf8'),map.crags.map(c=>new Uint8Array(readFileSync(at(c.name+'.bin')))))
 const index={},parts=[]

@@ -18,7 +18,7 @@ from casas import cuerpos
 
 LADO = 1536
 # El vuelo de Baleares es más oscuro que el de Cataluña.
-LUZ = {'creus': 1.0, 'eivissa': 1.3, 'brava': 1.0, 'bravasur': 1.0}
+LUZ = {'creus': 1.0, 'eivissa': 1.3, 'brava': 1.0, 'bravasur': 1.0, 'maresme': 1.0, 'barcelona': 1.0}
 
 def tono(im, luz):
     """Contraste y color que el vuelo de mediodía pierde, sin quemar lo claro."""
@@ -137,8 +137,8 @@ def tesela(m, d, t):
     l.sort(key=lambda p: (int(p[1] // 512), int(p[0] // 512)))
     b = bytearray(b'CAS1' + struct.pack('<I', len(l)))
     for x, z, w, e, a, h, (R, G, B) in l:
-        b += struct.pack('<HHBBBBH', round(min(4095.9, x) * 10), round(min(4095.9, z) * 10), round(w * 2), round(e * 2),
-                         round(a / np.pi * 256) % 256, min(255, round(h * 4)), int(R) >> 3 << 11 | int(G) >> 2 << 5 | int(B) >> 3)
+        b += struct.pack('<HHBBBBH', round(min(4095.9, x) * 10), round(min(4095.9, z) * 10), max(1, min(255, round(w * 2))), max(1, min(255, round(e * 2))),
+                         round(a / np.pi * 256) % 256, max(1, min(255, round(h * 4))), int(R) >> 3 << 11 | int(G) >> 2 << 5 | int(B) >> 3)
     (m.salida / f'casas-{t}.bin').write_bytes(b)
     # Pinos
     def mascara(lista):

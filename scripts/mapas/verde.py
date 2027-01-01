@@ -14,12 +14,12 @@ from PIL import Image
 from scipy.ndimage import binary_dilation, distance_transform_edt, gaussian_filter, maximum_filter
 from comun import MAPAS, TESELA
 
-LUZ = {'creus': 1.0, 'eivissa': 1.3, 'brava': 1.0, 'bravasur': 1.0}
+LUZ = {'creus': 1.0, 'eivissa': 1.3, 'brava': 1.0, 'bravasur': 1.0, 'maresme': 1.0, 'barcelona': 1.0}
 # Cadaqués, Port de la Selva, Montjoi, Jóncols y el norte de Formentera llevan sus propias copas.
-PROPIO = {'creus': [(-1180, -1730, 1100, 700), (-7640, -6464, -6300, -5200), (-4928, 3488, -3840, 4544), (-2752, 3392, -1728, 4288)], 'eivissa': [(600, 13600, 3300, 20800)], 'brava': [], 'bravasur': []}
+PROPIO = {'creus': [(-1180, -1730, 1100, 700), (-7640, -6464, -6300, -5200), (-4928, 3488, -3840, 4544), (-2752, 3392, -1728, 4288)], 'eivissa': [(600, 13600, 3300, 20800)], 'brava': [], 'bravasur': [], 'maresme': [], 'barcelona': []}
 TOPE, MATAS = 15000, 13000
 # Lado del cuadro, en celdas de 2 m, donde cabe una copa: los pinares de Begur son cerrados.
-JUNTOS = {'creus': 7, 'eivissa': 7, 'brava': 5, 'bravasur': 5}
+JUNTOS = {'creus': 7, 'eivissa': 7, 'brava': 5, 'bravasur': 5, 'maresme': 6, 'barcelona': 6}
 
 def orilla(m, d, t):
     """Metros hasta el mar en la tesela, cada 4 m."""

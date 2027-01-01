@@ -8,7 +8,9 @@ const notes:Record<WorldId,string>={
   creus:'Cadaqués, el cabo y el golfo de Roses',
   eivissa:'Es Vedrà, Dalt Vila y la arena de Formentera',
   brava:'Begur, Calella, Llafranc y Palamós',
-  bravasur:'Platja d’Aro, Sant Feliu, Tossa y Lloret'
+  bravasur:'Platja d’Aro, Sant Feliu, Tossa y Lloret',
+  maresme:'Calella, Sant Pol, Arenys y Mataró, con el tren en la orilla',
+  barcelona:'La Barceloneta, el Port Vell, el Fòrum y Badalona'
 }
 /** Races, tours and lessons are laid out on the Rías. */
 const only=['tours','open-tours','regatta','open-course','open-per','open-skies','open-drills','real-weather','real-now']

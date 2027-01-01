@@ -662,6 +662,18 @@ Mapa aparte (`public/geodata/bravasur/`), con origen en 41,76 N 2,95 E y 32,8 ×
 
 Orden: el de `brava`, con [brava_sur.py](scripts/mapas/brava_sur.py), `brava_sur_rocas.py`, `frontera_suelo.mjs carpeta bravasur`, `brava_sur_pueblos.py` y `paseos.py bravasur`.
 
+### El Maresme y Barcelona
+
+Dos mapas aparte, `maresme` (origen 41,60 N 2,615 E) y `barcelona` (41,45 N 2,305 E), de 32,8 × 28,7 km. Mismas fuentes que la Costa Brava, consultadas el 1-1-2027: relieve y alturas del LiDAR del ICGC (CC BY 4.0), foto PNOA del IGN (CC BY 4.0 scne.es), plantas de OpenStreetMap (ODbL 1.0) y, donde faltan, del mapa base del ICGC. Con estas diferencias:
+
+- **Casas**: 16.035 y 10.354 una a una en `pueblos.json`; el resto, por teselas, con las manzanas unidas a más de 650 m del mar.
+- **Frente** (`frente.json`): torres de 45 m o más y andenes. La fachada de las torres es supuesta.
+- **Puertos a 2 m**: diez zonas. Se allanan toldos, grúas y setos, y se baja el blanco quemado del hormigón.
+- **Arena**: donde la foto tenía agua o sombra sobre una playa de OpenStreetMap, lleva el tono del resto de la playa.
+- **Palmeras**: copas del LiDAR junto a los paseos; en el Paseo Marítimo de Barcelona, además, dos filas supuestas cada 9 m.
+
+Orden, con `M` = `maresme` o `barcelona`: [litoral.py](scripts/mapas/litoral.py), `litoral_rocas.py M carpeta` y `litoral_rocas.py M carpeta playas`, `frontera_suelo.mjs carpeta M`, `litoral_pueblos.py M carpeta` y `paseos.py M carpeta`.
+
 ### Cadaqués y Portlligat
 
 Las 1.509 casas del rectángulo X −1150 a 1100, Z −1700 a 700 no salen de los archivos generales: van en `cadaques.json`, cada una con su planta de OpenStreetMap (ODbL), la altura del modelo de edificación MDSnE2.5 del IGN y el color de su tejado en la PNOA (CC BY 4.0 scne.es). Las copas de olivos y pinos, en `cadaques-arboles.bin`, se leen en la misma foto y en el modelo de vegetación MDSnV2.5.
