@@ -6,6 +6,8 @@
 
 *Foto de juantiagues, [Bajo el puente de Rande](https://commons.wikimedia.org/?curid=41954226), 2014, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). La foto es anterior a la ampliación. La vista del juego, hacia Redondela, incluye los dos tableros laterales. La comparación sirve para comprobar que se ve agua a los dos lados de la pila.*
 
+[Las cuatro señales del vano](balizas/) · Compara el encendido y el apagado de las luces, y la altura de la escala de Domaio con la foto de 2021.
+
 ## El mismo punto, con la misma cámara
 
 Desde cubierta, mirando hacia Domaio, había tierra donde debía pasar la luz. El J/80 encallaba incluso sin rozar el hormigón. Al subir la cámara se distinguía un bulto que unía la pila a la defensa más cercana a San Simón.

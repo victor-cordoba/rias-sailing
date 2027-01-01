@@ -29,7 +29,7 @@ Cada pareja comparte margen. En el modelo, W mira hacia Vigo y E hacia San Simó
 | SW | 4,4 | 0 | (525, 420) · [Redondela 2023](../vuelos/redondela.jpg) | ±1 m |
 | SE | 5,3 | −2,0 | (865, 274) · [Redondela 2024](fotos/redondela-2024.jpg) | ±1,2 m |
 
-El poste nordeste ocupa entre 14 y 16 píxeles de ancho y entre 24 y 26 de alto en la foto de 2021. La distancia entre los chaflanes da unos 13 píxeles por metro. De ahí salen los 1,10 m de ancho y 1,90 m de alto del cuerpo pintado. El desenfoque admite varias secciones. Se ha elegido un prisma de esquinas recortadas. La escala de esa misma cara ocupa 6 a 8 píxeles de ancho y se distinguen unos 59 de altura. El modelo usa 54 cm entre montantes y 16 peldaños cada 30 cm. Su número, los anclajes y las otras tres escalas son aproximaciones.
+El poste nordeste ocupa entre 14 y 16 píxeles de ancho y entre 24 y 26 de alto en la foto de 2021. La distancia entre los chaflanes da unos 13 píxeles por metro. De ahí salen los 1,10 m de ancho y 1,90 m de alto del cuerpo pintado. El desenfoque admite varias secciones. Se ha elegido un prisma de esquinas recortadas. La escala de esa misma cara ocupa 6 a 8 píxeles de ancho y se distinguen unos 59 de altura. Una segunda lectura deja unos 35 píxeles de pared bajo los montantes de los 101 que se distinguen hasta el agua. La proporción aplicada a la coronación de 4,10 m sitúa el arranque a 1,42 m sobre el cero del juego. La [comparación con la foto](README.md) explica por qué retiramos cinco peldaños. El modelo usa 54 cm entre montantes y 11 peldaños a intervalos de 30 cm. La marea de la toma, el número de peldaños, los anclajes y las otras tres escalas son estimaciones.
 
 ## De la ficha a la carta del juego
 

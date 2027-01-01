@@ -747,3 +747,7 @@ Pruebas: 1.065 de Node, tipos y compilación, huella `ac59fb9fd026`.
 - **Sin probar**: iPhone, iPad y fluidez.
 
 Publicada a las 16:38 UTC en `8000a9d8`. `/version.json` da 0.44.0 y `ac59fb9fd026`. De los 1.486 archivos de `dist`, 1.483 se sirven iguales; los otros tres son los iconos que el servidor recomprime. En la web publicada, con WebGL y en móvil simulado, abren Ibiza y Cadaqués.
+
+## 1 de enero de 2027 · Luces del vano en revisión
+
+`codex/bajo-rande`, Codex. [Fotografías reales, arcilla y dos motores](docs/revisiones/rande-cimentacion/balizas/). El modelo y la carta comparten las cuatro luces en `47072191`. Las alturas, las manchas del hormigón y el esmalte quedan en `37aa712b`. Se han comprobado las ocho pruebas de geometría y balizamiento, doce imágenes WebGL 2 y once WebGPU en Chromium por software, incluidos el cambio de color e intensidad en seis parejas por motor. Falta confirmar la fase de las luces reales, la marea de la foto y el coste en un dispositivo físico. Siguiente paso en esta rama, comprobar la sombra y el reflejo de las cuatro defensas. Pendiente de integrar con el relevo de la 0.46.0. La 0.45.0 mantiene el modelo anterior.

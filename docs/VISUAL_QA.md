@@ -85,3 +85,11 @@ Para comparar una ladera se realizan por defecto 148 actualizaciones de carga si
 *PNOA julio de 2023, © IGN y Xunta de Galicia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [SCNE](https://www.scne.es/).*
 
 A los 27 s, desde `canal` y `huella`, el terreno interpolado en `79e13e51` une la pila norte y su defensa NE. [Los vuelos, la arcilla y las dos cámaras](revisiones/rande-cimentacion/) muestran el hueco. Se corrigen 26 vértices al cargar la superficie en `f89d5de6` y se mantienen los contactos contra los chaflanes. Verificado desde seis posiciones tanto en WebGL 2 como en WebGPU. En `coronacion` queda un cajetín con poco detalle sobre la defensa y falta su sombra de contacto. Seguimiento abierto para las balizas.
+
+## El peldaño y el destello de Rande
+
+| Instante y versión | Qué se ve | Cambio y evidencia | Estado |
+| --- | --- | --- | --- |
+| Mediodía, 27,00 s, `47072191` | En Domaio el último peldaño toca el agua. El primer modelo extrapolaba la escala hasta el pie sumergido. | [Fotografía de 2021, antes y después](revisiones/rande-cimentacion/balizas/). En `37aa712b` la base de los montantes pasa a 1,42 m y quedan 11 peldaños. | Revisado en ambos motores. La cota depende de la marea de la fotografía. |
+| Mediodía, 27,00 s, `47072191` | La antigua pasarela dejaba un rectángulo oscuro sobre el frente. | La huella pasa a ser una [mancha que sigue la junta](revisiones/rande-cimentacion/balizas/#la-superficie-a-la-luz-del-día) en el mismo material de hormigón. | Revisado en `37aa712b`. |
+| Noche, 27,12 y 27,62 s, `37aa712b` | Desde la entrada, las luces apenas ocupan unos píxeles. Una mirada al plano general puede confundirlas con tierra. | [Seis parejas por motor](revisiones/rande-cimentacion/balizas/#dos-instantes-de-la-misma-noche), cuatro a distancia y dos cerca. Se comprueban el aumento en el canal de color del destello y el tinte del halo. | Pasan WebGL 2 y WebGPU por software. Pendiente la fase real. |
