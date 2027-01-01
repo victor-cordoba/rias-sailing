@@ -1,9 +1,10 @@
 import * as T from 'three/webgpu'
-import {cameraViewMatrix,materialColor,mix,normalView,normalWorld,positionView,positionWorld,select,
+import {cameraViewMatrix,materialColor,mix,normalViewGeometry,normalWorldGeometry,positionView,positionWorld,select,
   smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
 import {PhotoLoader} from './photo-pack.ts'
+import {sunward,sunShare} from './daylight.ts'
 import {cargoFrame} from './rande-cargadero.ts'
-import {caissons,pierAngle,shoe,startPier} from './rande-cargadero-site.ts'
+import {berthWidth,caissons,pierAngle,pierLength,shoe,spanFloor,startPier,track} from './rande-cargadero-site.ts'
 
 const names=['hormigon','hormigon-relieve','lavado','acero','acero-relieve'] as const
 type Maps=Record<typeof names[number],T.Texture>
@@ -38,7 +39,7 @@ function weathered(maps:Maps,level:Tide){
   const axis=vec3(c,0,-s),shore=vec3(s,0,c)
   const p=positionWorld.sub(vec3(startPier.x,0,startPier.z))
   const u=p.dot(axis),w=p.dot(shore),y=p.y
-  const n=normalWorld,face=n.dot(shore)
+  const n=normalWorldGeometry,face=n.dot(shore)
   const cross=n.dot(axis).abs().greaterThan(face.abs()),horizontal=n.y.abs().greaterThan(.71)
   const surface=select(horizontal,vec2(u,w),vec2(select(cross,w,u),y))
   // World metres rather than the UVs of the unit extrusion. Each projected
@@ -52,33 +53,55 @@ function weathered(maps:Maps,level:Tide){
     const slope=data.rg.sub(128/255).mul(grain).mul(1.56)
     const world=lateral.mul(slope.x).add(rise.mul(slope.y))
     const view=cameraViewMatrix.mul(vec4(world.sub(n.mul(n.dot(world))),0)).xyz
-    return {normal:normalView.add(view).normalize(),rough:data.b}
+    return {normal:normalViewGeometry.add(view).normalize(),rough:data.b}
   }
 
   const stone=texture(maps.hormigon,surface.div(2)).rgb
   const grainStone=relief(maps['hormigon-relieve'],2)
   const wash=texture(maps.lavado,surface.div(vec2(5.82,7.65))).rgb
-  const stain=texture(maps.lavado,surface.div(vec2(19.4,12.1))).g
-  const speckle=wash.g.sub(.136).mul(1.78).add(stone.g.sub(.2).mul(1.24))
+  const stain=texture(maps.lavado,surface.div(vec2(19.4,12.1)).add(.254)).g
+  const leak=texture(maps.lavado,surface.mul(vec2(.29,.066)).add(vec2(.19,.48))).g
+  const speckle=wash.g.sub(.136).mul(.71).add(stone.g.sub(.2).mul(1.34))
+    .add(stain.sub(.143).mul(1.21)).add(leak.sub(.12).mul(.84))
   // The tide moves wet sheen. Paint, leaching, salt and the maximum
   // growth band are marks on the stone, fixed to the datum.
   const wet=smoothstep(.02,.83,y.sub(level).add(speckle)).oneMinus()
-  const algae=smoothstep(.83,1.51,y.add(speckle)).oneMinus()
-  const salt=smoothstep(.12,.37,speckle.add(y.sub(1.49)).abs()).oneMinus()
+  const algae=smoothstep(.51,1.14,y.add(speckle)).oneMinus()
+  const salt=smoothstep(.12,.37,speckle.add(y.sub(1.05)).abs()).oneMinus()
   const course=u.div(caissons[1]).floor()
   const along=u.sub(course.mul(caissons[1])).div(shoe.length)
   const front=smoothstep(.89,.99,face).mul(smoothstep(9.24,9.4,w))
     .mul(smoothstep(9.58,9.77,w).oneMinus()).mul(smoothstep(4.04,4.22,y).oneMinus())
     .mul(smoothstep(1.08,1.7,y.add(speckle)))
   const atlas=texture(letters(),vec2(along,y.sub(1.24).div(3.15).clamp(0,1).add(course).div(3))).r
-  const remains=smoothstep(.046,.28,wash.r.mul(.61).add(stain.mul(.39)))
-  const paint=vec3(.45,.86,.288).add(vec3(2.7,2.23,1.48).mul(atlas).mul(remains))
-  const tone=mix(vec3(1.19,1.16,1.05),paint,front.mul(remains.mul(.69).add(.28)))
+  const remains=smoothstep(.025,.244,wash.r.mul(.53).add(stain.mul(.31)).add(leak.mul(.16)))
+  const paint=vec3(.52,1.06,.28).add(vec3(3.1,2.56,1.83).mul(atlas).mul(remains))
+  const tone=mix(vec3(1.19,1.16,1.05),paint,front.mul(remains.mul(.5).add(.5)))
   const mottling=stone.mul(3.1).add(vec3(.38,.42,.44)).mul(wash.mul(.92).add(.78)).mul(stain.mul(1.3).add(.78))
-  const dry=tone.mul(mottling).add(salt.mul(.23))
+  // Project the actual lower chords, the diaphragms and the conveyor onto
+  // the stone. These remain outside the moving boat's small shadow camera.
+  const above=sunward.y.max(.09),intoU=sunward.dot(axis).div(above),intoW=sunward.dot(shore).div(above)
+  const toFoot=y.negate().add(spanFloor+.22).max(0)
+  const projectedU=u.add(toFoot.mul(intoU)),projectedW=w.add(toFoot.mul(intoW))
+  const bay=pierLength/20
+  const support=projectedU.div(bay).add(.5).fract().sub(.5).abs().mul(bay)
+  const chord=projectedW.abs().sub(berthWidth/2-.22).abs()
+  const below=smoothstep(.081,.31,support.min(chord)).oneMinus()
+    .mul(smoothstep(5.92,6.19,projectedW.abs()).oneMinus())
+    .mul(smoothstep(pierLength/2,pierLength/2+.27,projectedU.sub(pierLength/2).abs()).oneMinus())
+  const toBelt=y.negate().add(track-.34).max(0)
+  const belt=smoothstep(1.06,1.37,w.add(toBelt.mul(intoW)).sub(2.59).abs()).oneMinus()
+    .mul(smoothstep(pierLength/2,pierLength/2+.27,u.add(toBelt.mul(intoU)).sub(pierLength/2).abs()).oneMinus())
+  const shade=below.max(belt).mul(smoothstep(.025,.24,n.dot(sunward))).mul(sunShare.clamp(0,1))
+  const roof=smoothstep(4.75,7.98,w.abs()).oneMinus().mul(smoothstep(3.2,7.7,y))
+  const pitch=u.sub(course.mul(caissons[1])).sub(shoe.length*.5).abs()
+  const under=smoothstep(1.17,2.35,pitch.sub(shoe.length*.5-1.87).abs()).oneMinus()
+  const drips=under.mul(smoothstep(.6,4.15,y)).mul(smoothstep(.015,.31,leak).oneMinus())
+  const dry=tone.mul(mottling).mul(mix(vec3(1),vec3(.67,.42,.25),drips)).add(salt.mul(.19))
   const weather=mix(dry,dry.mul(vec3(.34,.48,.34)),algae).mul(wet.mul(.46).oneMinus())
   const near=smoothstep(680,2110,distance).oneMinus()
-  masonry.colorNode=materialColor.rgb.mul(mix(vec3(1),weather,near))
+  masonry.colorNode=materialColor.rgb.mul(mix(vec3(1),weather.mul(shade.mul(.7).oneMinus()),near))
+  masonry.aoNode=roof.mul(.32).add(under.mul(.22).mul(smoothstep(2.8,4.27,y))).mul(near).oneMinus()
   masonry.roughnessNode=grainStone.rough.mul(wet.mul(.54).oneMinus()).clamp(.24,.98)
   masonry.normalNode=grainStone.normal
 
