@@ -1,4 +1,5 @@
 import './launch.css'
+import {wheelStep,type Grip} from './launch-turn.ts'
 import {asked,gears,launched,type Launch} from './launch.ts'
 import {stamped} from './assets.ts'
 import {detent} from './engine.ts'
@@ -52,27 +53,26 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
   const speed=at('#launch-speed'),kmh=at('#launch-kmh'),tops=[...pad.querySelectorAll<HTMLButtonElement>('.tops button')]
 
   // Each control keeps its own finger, so both thumbs work at once.
-  let helm:{id:number,last:number,turn:number,range:number}|undefined
+  let helm:{id:number,last:Grip,hub:number,turn:number,range:number}|undefined
   const keys=new Set<string>()
   function held(){
     if(helm||!s.launch)return
     s.launch.wheel=(keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0)
   }
-  const bearing=(e:PointerEvent)=>{
-    const r=wheel.getBoundingClientRect()
-    return Math.atan2(e.clientX-r.x-r.width/2,r.y+r.height/2-e.clientY)
-  }
+  const grip=(e:PointerEvent,r:DOMRect)=>({x:e.clientX-r.x-r.width/2,y:e.clientY-r.y-r.height/2})
   const lock=2.1
   wheel.addEventListener('pointerdown',e=>{
     if(helm||!s.launch)return
     wheel.setPointerCapture(e.pointerId)
     const range=wheel.classList.contains('aro')?.42:lock
-    helm={id:e.pointerId,last:bearing(e),turn:s.launch.steer*range,range}
+    const box=wheel.getBoundingClientRect()
+    helm={id:e.pointerId,last:grip(e,box),hub:box.width/8,turn:s.launch.steer*range,range}
   })
   wheel.addEventListener('pointermove',e=>{
     if(helm?.id!==e.pointerId||!s.launch)return
-    const now=bearing(e),by=Math.atan2(Math.sin(now-helm.last),Math.cos(now-helm.last))
+    const now=grip(e,wheel.getBoundingClientRect()),by=wheelStep(helm.last,now,helm.hub)
     helm.last=now
+    if(!by)return
     helm.turn=clamp(helm.turn+by,-helm.range,helm.range)
     s.launch.wheel=helm.turn/helm.range
   })

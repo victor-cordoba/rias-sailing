@@ -17,7 +17,7 @@ try{
     import {launchPad,launched} from '/src/launch-pad.ts'
     const state={launch:launched(),speed:0}
     const pad=launchPad(state,()=>false,()=>{})
-    window.draw=y=>{pad.show({x:.5,y,diameter:.314});return [state.launch.wheel,state.launch.lever]}
+    window.draw=y=>{pad.show(y===null?undefined:{x:.5,y,diameter:.314});return [state.launch.wheel,state.launch.lever]}
     window.draw(.8)
     document.getElementById('splash').hidden=true
     document.body.classList.add('inspect')
@@ -26,12 +26,38 @@ try{
   await page.goto(BASE+'?barco=lancha',{waitUntil:'domcontentloaded'})
   await page.waitForSelector('#launch-wheel.aro')
   const cdp=await page.context().newCDPSession(page)
-  const touch=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+  const touch=async(type,...touchPoints)=>{
+    await cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+    // El compositor puede responder al CDP antes de despachar el movimiento
+    // o la cancelación al documento, sobre todo al alternar dos dedos.
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true)))))
+  }
   const draw=y=>page.evaluate(y=>window.draw(y),y)
   const el=key=>page.locator('#launch-'+key)
   const at=({x,y})=>page.evaluate(([x,y])=>document.elementFromPoint(x,y)?.closest('[id]')?.id,[x,y])
   for(const [width,height] of sizes){
     await page.setViewportSize({width,height})
+    // Al cruzar el centro la dirección del radio se invierte de golpe.
+    // Un dedo que pasa por el buje no ha girado media vuelta.
+    for(const y of [.8,null]){
+      await draw(y)
+      const box=await el('wheel').boundingBox(),x=box.x+box.width*.5,cy=box.y+box.height*.5
+      const r=box.width*.38
+      await page.mouse.move(x-1,cy)
+      await page.mouse.down()
+      await page.mouse.move(x+1,cy)
+      assert.equal((await draw(y))[0],0,'Dos píxeles en el buje mandan todo el timón')
+      await page.mouse.move(x+r,cy)
+      assert.equal((await draw(y))[0],0,'La vuelta al aro dio un tirón')
+      await page.mouse.move(x+r,cy+r*.3)
+      const [turned]=await draw(y)
+      assert.ok(turned>.1&&turned<.85,'El volante no recuperó el agarre')
+      // Los eventos táctiles se pueden agrupar de un lado al otro del aro.
+      await page.mouse.move(x-r,cy-r*.3)
+      assert.equal((await draw(y))[0],turned,'Cruzar el eje con un solo evento invirtió el giro')
+      await page.mouse.up()
+      assert.equal((await draw(y))[0],0)
+    }
     const [steer,throttle]=await draw(.8)
     assert.equal(steer,0)
     const rimBefore=await el('wheel').boundingBox()
@@ -48,6 +74,16 @@ try{
     const stick={id:2,x:l.x+l.width*.5,y:l.y+l.height*.5}
     assert.equal(await at(rim),'launch-wheel')
     assert.equal(await at(stick),'launch-lever')
+    const hub={...rim,y:w.y+w.height*.5}
+    await touch('touchStart',{...hub,x:hub.x-w.width*.06})
+    await touch('touchMove',{...hub,x:hub.x+w.width*.06})
+    assert.equal((await draw(.8))[0],0,'Tocar el buje pidió virar')
+    await touch('touchMove',{...hub,x:hub.x+w.width*.36})
+    assert.equal((await draw(.8))[0],0)
+    await touch('touchMove',rim)
+    assert.ok((await draw(.8))[0]<-.9)
+    await touch('touchCancel')
+    assert.deepEqual(await draw(.8),[0,throttle])
     await touch('touchStart',rim)
     await touch('touchStart',rim,stick)
     await draw(.75)
@@ -56,6 +92,10 @@ try{
     const held=await draw(.76)
     console.log(width+'×'+height,'giro y palanca',held)
     assert.ok(held[0]>.9&&held[1]>0)
+    const gasUp={...stick,y:l.y+l.height*.19}
+    await touch('touchMove',hub,gasUp)
+    await touch('touchMove',{...rim,x:w.x+w.width*.12,y:hub.y},gasUp)
+    assert.deepEqual(await draw(.76),held,'Atravesar el buje movió el timón o la palanca')
     await touch('touchEnd')
     assert.deepEqual(await draw(.75),[0,held[1]])
     assert.ok(Math.abs((await el('wheel').boundingBox()).y-w.y)>.03*height)
