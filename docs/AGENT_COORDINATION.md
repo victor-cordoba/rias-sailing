@@ -46,7 +46,7 @@ Base: `main` en `3ebc3b1`, versión 0.41.0. Todo lo entregado está publicado y 
 | Tarea | Archivos | Rama | Estado |
 | --- | --- | --- | --- |
 | Este documento | `docs/AGENT_COORDINATION.md` | `coordinacion` | Entregado el 1 de enero de 2027 |
-| N8 · Tiempo real de cada zona | `src/real-weather.ts`, `servidor/`, `tests/real-weather.test.mjs`, `scripts/tiempo/`; en `src/main.ts`, solo la función `realWeather` | `tiempo-real-por-zonas` | En marcha desde el 1 de enero de 2027 |
+| N8 · Tiempo real de cada zona | `src/real-weather.ts`, `servidor/`, `tests/real-weather.test.mjs`, `scripts/tiempo/`; en `src/main.ts`, solo la función `realWeather` | `tiempo-real-por-zonas` | Entregado el 1 de enero de 2027, código en `c00f3983`, sin unir. 946 pruebas de Node, compilación y `scripts/tiempo/real.mjs` con WebGL y WebGPU. Al publicar hay que copiar `servidor/tiempo-real.php` al alojamiento ([guía](../servidor/README.md)) |
 
 ### Tareas disponibles
 
