@@ -678,7 +678,10 @@ export async function makeScene(){
     if(shadow||coves)for(let i=0;i<pos.count;i++){
       const x=cx+pos.getX(i),z=cz+pos.getZ(i)
       let shade=1-.51*coves*(coves?underSpan(x,z):0)
-      if(shadow){
+      if(shadow&&pixelCap>1&&!cinematic){
+        const dark=shadow(x,z)
+        shade*=dark+(1-dark)*blend
+      }else if(shadow){
         eye.fromBufferAttribute(pos,i).add(sea.position).sub(camera.position).normalize()
         const fresnel=.02+.98*(1-Math.min(1,Math.abs(eye.y)))**5
         eye.y=-eye.y

@@ -51,11 +51,14 @@ function coverage(x:number,z:number,dx:number,dy:number,dz:number,level:number){
 
 export function bridgeLight(sun:Ray,contrast:number,level=0){
   const sx=axis(sun.x,sun.z),sz=across(sun.x,sun.z)
-  return (east:number,south:number,reflected:Ray,fresnel:number)=>{
+  return (east:number,south:number,reflected?:Ray,fresnel=0)=>{
     const dx=east-rande.x,dz=south-rande.z
     if(Math.abs(dx)>1650||Math.abs(dz)>1250)return 1
     const x=axis(dx,dz),z=across(dx,dz)
     const shade=coverage(x,z,sx,sun.y,sz,level)
+    // In standard quality each pixel already sees the bridge along its
+    // own normal. A second copy here would stay flat across moving waves.
+    if(!reflected||fresnel<=0)return 1-.49*shade*contrast
     const reflection=coverage(x,z,axis(reflected.x,reflected.z),reflected.y,across(reflected.x,reflected.z),level)
     // Only the diffuse water colour changes. Preserve the sun glint and
     // the existing wave normals on the WebGL 2 and WebGPU material.
