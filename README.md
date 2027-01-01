@@ -15,7 +15,7 @@
 <p align="center">Con pantalla táctil, ratón o teclado. Sin instalar nada.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.39.0 del repositorio · 4 veleros · 80 salidas · 8 paseos"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.40.0 del repositorio · 4 veleros · 80 salidas · 8 paseos"></a>
 </p>
 
 <p align="center">
@@ -127,6 +127,8 @@ Dos mapas del Mediterráneo, con su relieve, sus faros y su carta. Se eligen en 
 | **[Cap de Creus](https://sailing.victorcordoba.com/?mapa=creus)**, ante Cadaqués | Bajo las rocas del cabo |
 | [![El Oceanis ante Dalt Vila](docs/localizaciones/img/eivissa/dalt-vila.jpg)](https://sailing.victorcordoba.com/?mapa=eivissa) | [![Un J/80 ante Illetes](docs/localizaciones/img/eivissa/illetes.jpg)](docs/localizaciones/ibiza-formentera.md) |
 | **[Ibiza](https://sailing.victorcordoba.com/?mapa=eivissa)**, con Dalt Vila al fondo | **Formentera**, en Illetes |
+| [![Cala Montjoi desde el agua](docs/localizaciones/img/creus/montjoi-ahora.jpg)](docs/localizaciones/cap-de-creus.md) | [![Tagomago y su faro](docs/localizaciones/img/eivissa/tagomago-ahora.jpg)](docs/localizaciones/ibiza-formentera.md) |
+| **Cala Montjoi**, entre Roses y Cadaqués | **Tagomago**, al este de Ibiza |
 
 <p align="center"><a href="docs/localizaciones/README.md"><strong>Localizaciones: cada sitio, con su foto real y cómo se trabajó</strong></a></p>
 

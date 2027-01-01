@@ -153,6 +153,14 @@ Then, 0.39.0:
 - **Creus and Ibiza, with LiDAR along the whole coast**: every tree and house at the height measured from the air.
 - Once merged, 58 boats overlapped another pontoon or another boat. A program found them, and those berths were left empty.
 
+And 0.40.0:
+
+![Es Cap Bernat, in the cove of Benirràs](localizaciones/img/eivissa/cap-bernat.jpg)
+
+- **More places with rock measured every 2 metres**: Cala Montjoi and Cala Jóncols in Creus; Benirràs, Tagomago, sa Conillera, ses Salines and the cliffs of southern Formentera.
+- **Ground and façades up close**: sand where the shore used to look green, grain on the terrain, and windows and terraces with depth.
+- Four threads worked at once and each one added weight. Once merged, Barbaria had almost doubled. Distant things are now drawn with fewer pieces, and Sant Antoni is 19% lighter than before we started.
+
 📒 **[All the commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 
 ## Who and how

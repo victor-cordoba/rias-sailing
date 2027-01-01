@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## 0.40.0 · Calas de Creus, islas y acantilados de Ibiza y Formentera
+
+- **Cala Montjoi y Cala Jóncols**, con su roca, sus pinos, sus casas, elBulli y el hotel de Jóncols. Las dos salidas empiezan más cerca.
+- **Benirràs, Tagomago y sa Conillera**. Es Cap Bernat guarda la cala, y las dos islas tienen su faro y sus acantilados.
+- **Ses Salines y el sur de Formentera**. Los almacenes y los montes de sal, Cala Saona con sus varaderos, y los acantilados y faros de la Mola y Barbaria.
+- **Suelo más real de cerca** en los tres mapas, y arena en orillas de Creus e Ibiza que salían verdes.
+- **Fachadas con fondo**: terrazas, ventanas, persianas y toldos que dan sombra según el sol.
+- **Menos carga en Sant Antoni** y en la costa lejana de Creus, Ibiza y Formentera, sin que se note a la vista.
+- Parte del detalle es inventado, como ventanas y sombrillas. No es una carta náutica.
+
 ## 0.39.0 · Muros y Noia, barcos de verdad en los puertos y roca fotografiada
 
 - **Ría de Muros y Noia**. El mapa de Galicia llega a Monte Louro y Lira, con Porto do Son, Portosín, Noia y su viaducto, O Freixo, Muros, sus faros y 126 bateas. Cinco salidas nuevas. Por debajo del viaducto pasa un casco, pero no un palo.

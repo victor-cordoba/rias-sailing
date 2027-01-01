@@ -609,3 +609,32 @@ Chocaron `src/aldan.ts`, `src/far-coast.ts`, `src/norte/barbanza.ts`, `src/port.
 - **Amarres.** 58 barcos pisaban otro pantalán u otro barco (50 en Galicia y 8 en Ibiza). Esos amarres quedan vacíos (`src/norte/berthing.ts`). Siguen unos 14 roces pequeños entre barcos vecinos, en Sanxenxo, Aldán, Panxón y Combarro.
 - **Memoria.** La textura completa de un barco amarrado se carga solo de cerca. En Sanxenxo, las texturas pasan de 350 MB en la 0.38.0 a 390 MB (eran 444 MB sin el arreglo); en Vigo, de 421 a 462 MB; en Sant Antoni, de 388 a 425 MB. Lo más pesado sigue siendo Sant Antoni, con 1.153.000 triángulos en la peor vista.
 - **Boyas.** Los barcos atados a un pantalán ya no llevan la boya naranja.
+
+### 1 de enero de 2027 · 0.40.0 · Calas de Creus, islas y acantilados de Ibiza y Formentera
+
+Preparada en `leon/project-thread-alh63n` sobre la 0.39.0 (`8676004`, aún sin publicar). Sin unir a `main`: falta el visto bueno del propietario. Une:
+
+- **Suelo de cerca y fachadas** (`leon/project-thread-8totbz`, `914eb1e`).
+- **Cala Montjoi y Cala Jóncols** (`leon/project-thread-rlmuo8`, `b13269a`).
+- **Benirràs, Tagomago y sa Conillera** (`leon/project-thread-83ys7j`, `7b803c4`).
+- **Ses Salines y el sur de Formentera** (`leon/project-thread-42mo8e`, `153883b`).
+
+Chocaron `GEODATA.md`, `docs/PENDIENTES.md`, `src/far-coast.ts`, `src/far-crags.ts`, `src/far-fine.ts`, `src/far-land.ts`, `src/world.ts`, `src/world-eivissa.ts` y `tests/formentera.test.mjs`; se conserva lo de todas. Dos ramas habían escrito cada una su forma de dibujar la caliza de 2 m: queda una, `src/cliffs.ts`, también para Benirràs.
+
+Peso en la peor vista, en miles de triángulos, con el mismo medidor en las tres columnas. Son medidas de contenedor, no de fluidez:
+
+| Sitio | 0.39.0 | Unidas sin más | 0.40.0 |
+| --- | ---: | ---: | ---: |
+| Sant Antoni | 1.133 | 1.133 | 918 |
+| Barbaria | 550 | 1.011 | 690 |
+| Cala Saona | 656 | 689 | 567 |
+| La Mola | 453 | 535 | 409 |
+| Benirràs, dentro de la cala | 456 | 557 | 525 |
+| Cala Montjoi | 656 | 751 | 552 |
+| Cala Jóncols | 635 | 712 | 593 |
+| Roses | 637 | 638 | 606 |
+
+- **Hoteles de Sant Antoni** por manzanas de 200 m: enteros a menos de 480 m; más lejos, sin las caras que no se ven.
+- **Relieve de 8 m** con una muestra de cada dos desde 1,5 km y de cada cuatro desde 3,4 km (`src/block-triangles.ts`). El primer intento dejaba agujeros en la Mola, junto al mar; lo cubre una prueba nueva.
+- **Acantilados** en una sola pieza a más de 4,2 km, y **muelles** por cuadros de 1,5 km.
+

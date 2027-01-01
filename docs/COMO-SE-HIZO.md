@@ -153,6 +153,14 @@ Después, la 0.39.0:
 - **Creus e Ibiza, con LiDAR en toda la costa**: cada árbol y cada casa, con la altura que midió el avión.
 - Al juntarlo todo, 58 barcos pisaban otro pantalán u otro barco. Un programa los encontró y esos amarres se quedaron vacíos.
 
+Y la 0.40.0:
+
+![Es Cap Bernat, en la cala de Benirràs](localizaciones/img/eivissa/cap-bernat.jpg)
+
+- **Más sitios con roca medida cada 2 metros**: Cala Montjoi y Cala Jóncols en Creus; Benirràs, Tagomago, sa Conillera, ses Salines y los acantilados del sur de Formentera.
+- **Suelo y fachadas de cerca**: arena donde la orilla salía verde, grano en el terreno y ventanas y terrazas con fondo.
+- Cuatro hilos trabajaron a la vez y cada uno sumó peso. Al juntarlos, Barbaria casi se doblaba. Lo lejano se dibuja ahora con menos piezas, y Sant Antoni pesa un 19 % menos que antes de empezar.
+
 📒 **[Todos los commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 
 ## Quién y cómo

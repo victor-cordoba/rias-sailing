@@ -8,7 +8,7 @@ Otro mar. Es un mapa aparte, con su carta, sus faros, sus doce salidas y una tra
 
 **Entrar:** en **Ajustes → Salida → Mapa**, o directo con [?mapa=creus](https://sailing.victorcordoba.com/?mapa=creus).
 
-[Cadaqués](#cadaqués) · [Portlligat](#portlligat) · [El cabo y Tudela](#el-cabo-y-tudela) · [Port de la Selva](#port-de-la-selva)
+[Cadaqués](#cadaqués) · [Portlligat](#portlligat) · [El cabo y Tudela](#el-cabo-y-tudela) · [Port de la Selva](#port-de-la-selva) · [Cala Montjoi y Cala Jóncols](#cala-montjoi-y-cala-jóncols)
 
 ## Cadaqués
 
@@ -84,7 +84,27 @@ Otro mar. Es un mapa aparte, con su carta, sus faros, sus doce salidas y una tra
 
 **Cómo se trabajó.** El LiDAR corrigió la altura de las casas y de los pinos. La iglesia, la lonja y los muelles son modelos propios, con detalles supuestos.
 
-**Qué falta.** De muy cerca, el suelo se ve borroso.
+## Cala Montjoi y Cala Jóncols
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/creus/montjoi-antes.jpg"><img src="img/creus/montjoi-antes.jpg" alt="Antes"></a><br><sub>Antes</sub></td>
+<td width="50%" valign="top"><a href="img/creus/montjoi-ahora.jpg"><img src="img/creus/montjoi-ahora.jpg" alt="Ahora. Cala Montjoi"></a><br><sub>Ahora. Cala Montjoi</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/creus/joncols-antes.jpg"><img src="img/creus/joncols-antes.jpg" alt="Antes"></a><br><sub>Antes</sub></td>
+<td width="50%" valign="top"><a href="img/creus/joncols-ahora.jpg"><img src="img/creus/joncols-ahora.jpg" alt="Ahora. Cala Jóncols"></a><br><sub>Ahora. Cala Jóncols</sub></td>
+</tr>
+<tr>
+<td width="100%" valign="top"><a href="img/creus/bulli.jpg"><img src="img/creus/bulli.jpg" alt="El antiguo restaurante elBulli, entre los pinos de Montjoi"></a><br><sub>El antiguo restaurante elBulli, entre los pinos de Montjoi</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** Las dos calas, entre Roses y Cadaqués, usan el LiDAR de un metro del Institut Cartogràfic i Geològic de Catalunya. De ahí salen la roca, 50 casas y 3.167 copas de pino, cada una donde la midió el avión. Al principio el programa tomaba pinos por rocas y salían picos en el suelo; ahora los separa por su brillo.
+
+**Qué es inventado.** Ventanas, arcos, placas solares, sombrillas, piraguas y cipreses, el sitio exacto de las boyas y el fondo bajo el agua.
+
+**Qué falta.** Se nota el paso de la cala a los montes de detrás, más lisos y verdes que los de verdad.
 
 ## Toda la costa, con LiDAR
 

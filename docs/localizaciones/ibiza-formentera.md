@@ -8,7 +8,7 @@ El segundo mapa del Mediterráneo: veinte salidas, de Portinatx al cap de Barbar
 
 **Entrar:** en **Ajustes → Salida → Mapa**, o directo con [?mapa=eivissa](https://sailing.victorcordoba.com/?mapa=eivissa).
 
-[Es Vedrà](#es-vedrà) · [Cala Comte y Sant Antoni](#cala-comte-y-sant-antoni) · [Dalt Vila y el puerto](#dalt-vila-y-el-puerto) · [Es Freus](#es-freus) · [Formentera](#formentera)
+[Es Vedrà](#es-vedrà) · [Cala Comte y Sant Antoni](#cala-comte-y-sant-antoni) · [Dalt Vila y el puerto](#dalt-vila-y-el-puerto) · [Benirràs, Tagomago y sa Conillera](#benirràs-tagomago-y-sa-conillera) · [Ses Salines](#ses-salines) · [Es Freus](#es-freus) · [Formentera](#formentera) · [El sur de Formentera](#el-sur-de-formentera)
 
 ## Es Vedrà
 
@@ -70,6 +70,37 @@ El segundo mapa del Mediterráneo: veinte salidas, de Portinatx al cap de Barbar
 
 Los ferris no llevan marca de ninguna naviera. Las fachadas del castillo son una interpretación.
 
+## Benirràs, Tagomago y sa Conillera
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/benirras-antes.jpg"><img src="img/eivissa/benirras-antes.jpg" alt="Antes"></a><br><sub>Antes</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/benirras-ahora.jpg"><img src="img/eivissa/benirras-ahora.jpg" alt="Ahora. Cala Benirràs"></a><br><sub>Ahora. Cala Benirràs</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/tagomago-antes.jpg"><img src="img/eivissa/tagomago-antes.jpg" alt="Antes"></a><br><sub>Antes</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/tagomago-ahora.jpg"><img src="img/eivissa/tagomago-ahora.jpg" alt="Ahora. Tagomago y su faro"></a><br><sub>Ahora. Tagomago y su faro</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/cap-bernat.jpg"><img src="img/eivissa/cap-bernat.jpg" alt="Es Cap Bernat, la roca que guarda la cala"></a><br><sub>Es Cap Bernat, la roca que guarda la cala</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/conillera.jpg"><img src="img/eivissa/conillera.jpg" alt="Sa Conillera"></a><br><sub>Sa Conillera</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** Las dos islas y la cala tienen relieve del IGN cada 2 metros, sus faros, los varaderos y 5.688 pinos más. Es Cap Bernat, de 27 metros, no aparece en el mapa de relieve del IGN: se modeló aparte.
+
+**Qué es inventado.** La parte de atrás de las casas, las casetas, las sombrillas y la altura de los pinos.
+
+**Qué falta.** El pinar de Benirràs es más ralo que el real, y los restaurantes y la villa de Tagomago son sencillos.
+
+## Ses Salines
+
+![Los almacenes de sal de sa Canal y la playa](img/eivissa/ses-salines.jpg)
+
+**Cómo se trabajó.** Están los almacenes y el cargadero de sa Canal, los montes de sal, los chiringuitos y los catamaranes de la playa. La maquinaria del cargadero y la forma de la sal son decorado.
+
+**Qué falta.** Los estanques de las salinas son solo la foto aérea, sin agua propia. Desde el mar no se ven.
+
 ## Es Freus
 
 <table>
@@ -106,6 +137,26 @@ Los ferris no llevan marca de ninguna naviera. Las fachadas del castillo son una
 </table>
 
 **Cómo se trabajó.** Hay 22.772 sabinas colocadas según la foto aérea. Los muelles, el molino y las balizas están donde los sitúa OpenStreetMap. Las sombrillas, los puestos y los barcos son decorado.
+
+## El sur de Formentera
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/barbaria-antes.jpg"><img src="img/eivissa/barbaria-antes.jpg" alt="Antes"></a><br><sub>Antes</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/barbaria-ahora.jpg"><img src="img/eivissa/barbaria-ahora.jpg" alt="Ahora. Cap de Barbaria"></a><br><sub>Ahora. Cap de Barbaria</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/cala-saona-antes.jpg"><img src="img/eivissa/cala-saona-antes.jpg" alt="Antes"></a><br><sub>Antes</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/cala-saona-ahora.jpg"><img src="img/eivissa/cala-saona-ahora.jpg" alt="Ahora. Cala Saona, con sus varaderos y su hotel"></a><br><sub>Ahora. Cala Saona, con sus varaderos y su hotel</sub></td>
+</tr>
+<tr>
+<td width="100%" valign="top"><a href="img/eivissa/la-mola.jpg"><img src="img/eivissa/la-mola.jpg" alt="Los acantilados y el faro de la Mola"></a><br><sub>Los acantilados y el faro de la Mola</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** Los acantilados de la Mola, Barbaria y Cala Saona pasan de un punto cada 8 metros a uno cada 2, con piedra fotografiada. Es la misma roca que frena el barco.
+
+**Qué es inventado.** Las casetas una a una, las ventanas y los canales de roca de menos de 20 metros.
 
 ## Toda la costa, con LiDAR
 

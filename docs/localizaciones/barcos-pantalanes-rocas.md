@@ -1,8 +1,8 @@
-# Barcos, pantalanes y rocas
+# Barcos, pantalanes, rocas, suelo y fachadas
 
 [Localizaciones](README.md) · [Cómo se trabaja una costa](como-se-trabaja.md) · [Créditos del juego](../../ASSETS.md)
 
-Lo que se repite en todos los puertos y acantilados de los tres mapas. Las dos columnas son capturas del juego.
+Lo que se repite en todos los puertos, pueblos y acantilados de los tres mapas. Las dos columnas son capturas del juego.
 
 ## Barcos amarrados
 
@@ -62,6 +62,29 @@ Lo que se repite en todos los puertos y acantilados de los tres mapas. Las dos c
 **Cómo se trabajó.** Los acantilados de Creus, Ibiza, Formentera, Cíes y Costa da Vela llevan piedra fotografiada, de [Poly Haven](https://polyhaven.com/) con licencia CC0. La forma sigue siendo la del relieve medido.
 
 **Qué falta.** Al pie de s’Espalmador queda una franja verde demasiado plana.
+
+## Suelo y fachadas
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/barcos/suelo-salines-antes.jpg"><img src="img/barcos/suelo-salines-antes.jpg" alt="Antes"></a><br><sub>Antes</sub></td>
+<td width="50%" valign="top"><a href="img/barcos/suelo-salines-ahora.jpg"><img src="img/barcos/suelo-salines-ahora.jpg" alt="Ahora. Ses Salines, con arena en la orilla"></a><br><sub>Ahora. Ses Salines, con arena en la orilla</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/barcos/suelo-roses-antes.jpg"><img src="img/barcos/suelo-roses-antes.jpg" alt="Antes"></a><br><sub>Antes</sub></td>
+<td width="50%" valign="top"><a href="img/barcos/suelo-roses-ahora.jpg"><img src="img/barcos/suelo-roses-ahora.jpg" alt="Ahora. Roses"></a><br><sub>Ahora. Roses</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/barcos/suelo-moana-antes.jpg"><img src="img/barcos/suelo-moana-antes.jpg" alt="Antes"></a><br><sub>Antes</sub></td>
+<td width="50%" valign="top"><a href="img/barcos/suelo-moana-ahora.jpg"><img src="img/barcos/suelo-moana-ahora.jpg" alt="Ahora. Moaña"></a><br><sub>Ahora. Moaña</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** De cerca, la foto aérea se veía borrosa. Ahora lleva encima el grano de tres texturas de [Poly Haven](https://polyhaven.com/) con licencia CC0. En Creus e Ibiza, además, la orilla salía verde: la foto se había rellenado sobre el mar y el juego la tomaba por monte. Las fachadas tienen terrazas hundidas, ventanas con fondo, persianas, toldos y sombra según el sol.
+
+**Qué es inventado.** Qué edificio lleva terrazas, toldos o persianas, y sus colores.
+
+**Qué falta.** Las galerías blancas gallegas aún no tienen fondo.
 
 ---
 

@@ -15,7 +15,7 @@
 <p align="center">Touch screen, mouse or keyboard. Nothing to install. The game itself is in Spanish.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.39.0 · 4 boats · 80 starting points · 8 guided trips"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.40.0 · 4 boats · 80 starting points · 8 guided trips"></a>
 </p>
 
 <p align="center">
@@ -129,6 +129,8 @@ Two Mediterranean maps, each with its own terrain, lighthouses and chart. Pick o
 | **[Cap de Creus](https://sailing.victorcordoba.com/?mapa=creus)**, off Cadaqués | Under the rocks of the cape |
 | [![The Oceanis off Dalt Vila](docs/localizaciones/img/eivissa/dalt-vila.jpg)](https://sailing.victorcordoba.com/?mapa=eivissa) | [![A J/80 off Illetes](docs/localizaciones/img/eivissa/illetes.jpg)](docs/localizaciones/ibiza-formentera.md) |
 | **[Ibiza](https://sailing.victorcordoba.com/?mapa=eivissa)**, with Dalt Vila behind | **Formentera**, at Illetes |
+| [![Cala Montjoi from the water](docs/localizaciones/img/creus/montjoi-ahora.jpg)](docs/localizaciones/cap-de-creus.md) | [![Tagomago and its lighthouse](docs/localizaciones/img/eivissa/tagomago-ahora.jpg)](docs/localizaciones/ibiza-formentera.md) |
+| **Cala Montjoi**, between Roses and Cadaqués | **Tagomago**, off eastern Ibiza |
 
 <p align="center"><a href="docs/localizaciones/README.md"><strong>Locations: every place, next to its real photo (in Spanish)</strong></a></p>
 
