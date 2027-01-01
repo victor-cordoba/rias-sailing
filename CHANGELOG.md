@@ -1,5 +1,16 @@
 # Historial de cambios
 
+## 0.38.0 · De Vigo a Arousa, Cap de Creus e Ibiza
+
+- **Galicia llega hasta Arousa**. El mapa sigue hacia el norte sin cortes: Ons, Sanxenxo, la ría de Pontevedra, O Grove, O Salnés, Vilagarcía, el Barbanza, Ribeira, Sálvora y Corrubedo, con sus puertos, sus bateas y sus faros. Hay 17 salidas nuevas y puedes ir navegando desde Vigo.
+- **Mapa de Cap de Creus**. En **Ajustes > Salida > Mapa** cambias de mar: Cadaqués con su iglesia, Portlligat y la casa de Dalí, el faro del cabo, las rocas de Tudela, Port de la Selva y el golfo de Roses. Doce salidas.
+- **Mapa de Ibiza y Formentera**. Dalt Vila con sus murallas y el puerto, Es Vedrà, Cala Comte, Sant Antoni, Es Freus, Illetes y la Savina. Veinte salidas.
+- **Cada mapa guarda su travesía**. Al volver a las Rías sigues donde lo dejaste. Las regatas, los paseos, las clases y el tiempo real solo están en las Rías.
+- **Estrellas más finas**. En el firmamento, las lecciones de noche y el astrolabio se dibujan con más detalle y un halo más suave.
+- **Astrolabio de bronce más real**. Curvas lisas, y de noche la lupa enseña la pínula de metal y estrellas redondas.
+- **Viajes largos más ligeros**. El juego suelta las fotos del terreno que quedan atrás.
+- Relieve, costa y faros salen de datos reales, pero no es una carta náutica. De cerca, los barcos amarrados de las zonas nuevas aún son sencillos.
+
 ## 0.37.0 · Astrolabio, navegación nocturna y estrellas más redondas
 
 - **Navegar con astrolabio**. En **Entrenamiento PER**, cinco pruebas para sacar la latitud como en el siglo XVI: el Sol a mediodía y la Polar de noche, en calma y con marejada, y tres medidas en el Atlántico sin decirte dónde estás. Cuelgas el instrumento, giras la alidada con el dedo y lees los grados con la lupa.
