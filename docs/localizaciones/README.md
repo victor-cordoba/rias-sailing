@@ -18,8 +18,8 @@ Los sitios por los que se navega en **O Capitán do Carallo**, zona a zona: la f
 <td width="50%" valign="top"><a href="muros-noia.md"><img src="img/muros/monte-louro.jpg" alt="Muros y Noia"></a><br><strong><a href="muros-noia.md">Muros y Noia</a></strong><br>Porto do Son, Portosín, Noia, Muros y Monte Louro</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="cap-de-creus.md"><img src="img/creus/portada.jpg" alt="Cap de Creus"></a><br><strong><a href="cap-de-creus.md">Cap de Creus</a></strong><br>Cadaqués, Portlligat, el cabo, Tudela, Port de la Selva, Montjoi y Jóncols</td>
-<td width="50%" valign="top"><a href="ibiza-formentera.md"><img src="img/eivissa/portada.jpg" alt="Ibiza y Formentera"></a><br><strong><a href="ibiza-formentera.md">Ibiza y Formentera</a></strong><br>Es Vedrà, Sant Antoni, Dalt Vila, Benirràs, Tagomago, ses Salines, Es Freus y Formentera</td>
+<td width="50%" valign="top"><a href="cap-de-creus.md"><img src="img/creus/portada.jpg" alt="Cap de Creus"></a><br><strong><a href="cap-de-creus.md">Cap de Creus</a></strong><br>De Cerbère y Portbou a L'Estartit y las Medes, con Cadaqués, Portlligat y el cabo</td>
+<td width="50%" valign="top"><a href="ibiza-formentera.md"><img src="img/eivissa/portada.jpg" alt="Ibiza y Formentera"></a><br><strong><a href="ibiza-formentera.md">Ibiza y Formentera</a></strong><br>La vuelta entera a Ibiza, con Es Vedrà, Dalt Vila y ses Salines, y Formentera</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="barcos-pantalanes-rocas.md"><img src="img/barcos/sanxenxo-ahora.jpg" alt="Barcos, pantalanes, rocas, suelo y fachadas"></a><br><strong><a href="barcos-pantalanes-rocas.md">Barcos, pantalanes, rocas, suelo y fachadas</a></strong><br>Lo que comparten todos los puertos, pueblos y acantilados</td>
@@ -33,7 +33,7 @@ Los sitios por los que se navega en **O Capitán do Carallo**, zona a zona: la f
 | --- | :---: | --- |
 | Rías Baixas, de San Simón y Baiona a Muros | 48 | [Jugar](https://sailing.victorcordoba.com/) |
 | Cap de Creus | 23 | [?mapa=creus](https://sailing.victorcordoba.com/?mapa=creus) |
-| Ibiza y Formentera | 20 | [?mapa=eivissa](https://sailing.victorcordoba.com/?mapa=eivissa) |
+| Ibiza y Formentera | 33 | [?mapa=eivissa](https://sailing.victorcordoba.com/?mapa=eivissa) |
 
 ## Cómo leer las fotos
 

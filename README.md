@@ -15,7 +15,7 @@
 <p align="center">Con pantalla táctil, ratón o teclado. Sin instalar nada.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.43.0 del repositorio · 4 veleros · 80 salidas · 8 paseos"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.44.0 del repositorio · 4 veleros · 104 salidas · 8 paseos"></a>
 </p>
 
 <p align="center">
@@ -141,6 +141,8 @@ Sal de Baiona y sigue hacia el norte: Sanxenxo, Combarro, Ons, O Grove, Cambados
 
 Dos mapas del Mediterráneo, con su relieve, sus faros y su carta. Se eligen en **Ajustes → Salida → Mapa**. Las regatas, los paseos con piloto, la escuela y el tiempo real se quedan en las Rías Baixas.
 
+El de **Cataluña** va ya de Cerbère, pasada la frontera, a L'Estartit y las islas Medes, con Portbou y su estación de tren, Colera, Empúries y L'Escala. El de **Ibiza** da la vuelta entera a la isla con relieve fino: calas, varaderos, muelles y chiringuitos. En las playas hay gente tomando el sol y bañándose.
+
 | [![Un J/80 ante Cadaqués al amanecer](docs/localizaciones/img/creus/portada.jpg)](https://sailing.victorcordoba.com/?mapa=creus) | [![Navegando bajo las rocas del Cap de Creus](docs/localizaciones/img/creus/cabo.jpg)](docs/localizaciones/cap-de-creus.md) |
 | :---: | :---: |
 | **[Cap de Creus](https://sailing.victorcordoba.com/?mapa=creus)**, ante Cadaqués | Bajo las rocas del cabo |
@@ -148,6 +150,8 @@ Dos mapas del Mediterráneo, con su relieve, sus faros y su carta. Se eligen en 
 | **[Ibiza](https://sailing.victorcordoba.com/?mapa=eivissa)**, con Dalt Vila al fondo | **Formentera**, en Illetes |
 | [![Cala Montjoi desde el agua](docs/localizaciones/img/creus/montjoi-ahora.jpg)](docs/localizaciones/cap-de-creus.md) | [![Tagomago y su faro](docs/localizaciones/img/eivissa/tagomago-ahora.jpg)](docs/localizaciones/ibiza-formentera.md) |
 | **Cala Montjoi**, entre Roses y Cadaqués | **Tagomago**, al este de Ibiza |
+| [![Portbou y su playa desde el agua](docs/localizaciones/img/creus/portbou-juego.jpg)](docs/localizaciones/cap-de-creus.md#de-llançà-a-la-frontera) | [![Es Jondal con gente en la playa](docs/localizaciones/img/eivissa/es-jondal.jpg)](docs/localizaciones/ibiza-formentera.md#levante-y-migjorn) |
+| **Portbou**, el último pueblo antes de Francia | **Es Jondal**, en el sur de Ibiza |
 
 <p align="center"><a href="docs/localizaciones/README.md"><strong>Localizaciones: cada sitio, con su foto real y cómo se trabajó</strong></a></p>
 
@@ -223,7 +227,7 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, el Capi
 ## Todo lo que trae
 
 - **Cuatro veleros** con su física: J/80, Oceanis 34.1, ILCA 7 y Cat 16 con trapecio.
-- **Tres mapas y 80 salidas**: 48 en las Rías Baixas, de San Simón y Baiona a Muros, 12 en el Cap de Creus y 20 en Ibiza y Formentera. Y **8 paseos con piloto** por la ría de Vigo.
+- **Tres mapas y 104 salidas**: 48 en las Rías Baixas, de San Simón y Baiona a Muros, 23 en la costa catalana, de Cerbère a las islas Medes, y 33 en Ibiza y Formentera. Y **8 paseos con piloto** por la ría de Vigo.
 - **Regata** de cuatro J/80 con reglas de paso, penalizaciones, spinnaker en los cuatro barcos, repetición y fantasma.
 - **Escuela**: curso de tres lecciones guiadas, a la boya, virada, virar desde cubierta, atracar a motor, persona al agua y vuelco.
 - **Entrenamiento PER**: la unidad 1 completa con 91 términos y test, seis lecciones de preferencias de paso, marcas de día y señales acústicas, y diez lecciones de carta de navegación, con la corrección total, la estima, las enfilaciones y las mareas.
