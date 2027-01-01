@@ -28,10 +28,23 @@ function north({x0,z0}:{x0:number,z0:number}):Rock{
   if(x0<11400)return {pale:[.445,.345,.24],warm:[.415,.245,.135],sand:true,wood:true}
   return {pale:[.435,.34,.245],warm:[.42,.24,.135],sand:z0> -18600,wood:true}
 }
+/** Ochre marl at Aigües Blanques and es Figueral, grey limestone in the capes
+ *  of Campanitx and Cala Llonga, and flat beds of marès between them. */
+function levante({x0,z0}:{x0:number,z0:number}):Rock{
+  if(z0< -14000)return {pale:[.47,.375,.26],warm:[.42,.27,.155],sand:true,wood:true}
+  if(x0>16800||x0<10800&&z0< -1500)return {pale:[.43,.35,.255],warm:[.40,.25,.145],sand:true,wood:true}
+  return {pale:[.455,.35,.235],warm:[.415,.24,.13],sand:true,wood:true}
+}
+/** Red earth and marès from Porroig to sa Caleta; grey in the Cap des Falcó. */
+function migjorn({x0,z0}:{x0:number,z0:number}):Rock{
+  if(z0>7800)return {pale:[.43,.35,.26],warm:[.40,.255,.15],sand:true,wood:true}
+  return x0> -8300?{pale:[.47,.335,.22],warm:[.43,.215,.105],sand:true,wood:true}:{pale:[.455,.345,.235],warm:[.42,.245,.13],sand:true,wood:true}
+}
 /** Rock of each strip, by the name of its file. */
 const rocks:Record<string,(piece:{x0:number,z0:number})=>Rock>={
   poniente:west,
-  tramuntana:north
+  tramuntana:north,
+  levante,migjorn
 }
 export const rockOf=(g:{name:string,x0:number,z0:number})=>(rocks[g.name.split('-')[0]]??west)(g)
 type Print={map:T.Texture,free:boolean}
