@@ -1,0 +1,166 @@
+// Deterministic cameras in the real simulator. See docs/VISUAL_QA.md.
+// node scripts/qa/rande-referencias.mjs /tmp/puntos [nombre ...]
+// COTO=1 WEBGPU=1 node scripts/qa/rande-referencias.mjs /tmp/coto primera-pila
+import {readFile,mkdir,writeFile} from 'node:fs/promises'
+import {join} from 'node:path'
+import {execFileSync} from 'node:child_process'
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright-core'
+import {localServer} from './rande-video-server.mjs'
+import {rendered} from './rande-imagen.mjs'
+
+const {COTO,WEBGPU,CHROME_PATH='/usr/bin/chromium',CALIDAD='2',PINTADAS='4',ASENTAR='148',SIZE}=process.env
+const points=new URL(COTO==='1'?'rande-cargadero-vistas.json':'../../docs/pruebas/bajo-rande/puntos.json',import.meta.url)
+const shots=JSON.parse(await readFile(points,'utf8'))
+const [out,...names]=process.argv.slice(2)
+assert.ok(out,'Indica un directorio de salida')
+for(const name of names)assert.ok(Object.hasOwn(shots,name),'Vista desconocida '+name)
+const [width,height]=(SIZE||(COTO==='1'?'960x640':'960x540')).split('x').map(Number)
+const renderer=WEBGPU==='1'?'WebGPU':'WebGL 2'
+const server=await localServer('referencias-'+process.pid)
+const root=process.env.RANDE_ROOT||process.cwd()
+assert.ok(Number.isInteger(+ASENTAR)&&+ASENTAR>=0&&+ASENTAR<=600,'ASENTAR entre 0 y 600')
+assert.ok(Number.isInteger(+PINTADAS)&&+PINTADAS>=2&&+PINTADAS<=24,'PINTADAS entre 2 y 24')
+const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim()
+const revision=git('rev-parse','HEAD')
+const pending=git('status','--porcelain','--','src/','public/').split('\n').filter(Boolean)
+const errors=[],maps=[],warnings=[]
+let browser
+try{
+  await mkdir(out,{recursive:true})
+  browser=await chromium.launch({executablePath:CHROME_PATH,args:[
+    '--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage',
+    ...WEBGPU==='1'?['--enable-unsafe-webgpu','--enable-features=Vulkan','--use-vulkan=swiftshader','--disable-vulkan-surface']:['--disable-webgpu']
+  ]})
+  const page=await browser.newPage({viewport:{width,height}})
+  page.setDefaultTimeout(240000)
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('console',m=>{
+    if(m.type()==='error'||/invalid shader|validation error|GL_INVALID/i.test(m.text()))errors.push(m.text().slice(0,520))
+    else if(m.type()==='warning'&&!/GPU stall|swiftshader|No available adapters|running under WebGL2/i.test(m.text()))warnings.push(m.text().slice(0,240))
+  })
+  page.on('response',r=>{
+    if(r.status()>=400)errors.push(r.status()+' '+r.url())
+    if(r.url().includes('/geodata/coto-'))maps.push(r.url().split('/').pop())
+  })
+  await page.route('**/puntos?*',r=>r.fulfill({contentType:'text/html',body:
+    '<!doctype html><link rel="icon" href="data:,"><style>body{margin:0}</style><title>Puntos de la ría</title><body></body>'}))
+  await page.goto(server.url+'puntos?mapa=rias&mirada=libre')
+  const backend=await page.evaluate(async quality=>{
+    const [{makeScene},S,{presets},{bodyPending},{minutesOf}]=await Promise.all([
+      import('/src/scene.ts'),import('/src/sim.ts'),import('/src/sky-studies.ts'),import('/src/crew-body.ts'),import('/src/carta.ts')])
+    const env=await makeScene()
+    env.quality(quality)
+    let frame,shot,face,s,w,onboard,bow,previous,instant
+    env.film(camera=>{
+      if(shot.ojo){
+        camera.position.set(...shot.ojo)
+        camera.up.set(0,1,0)
+        camera.lookAt(...shot.mira)
+        camera.near=.15
+        camera.zoom=1
+      }
+      if(shot.fov)camera.fov=shot.fov
+      camera.updateProjectionMatrix()
+      camera.updateMatrixWorld(true)
+      const dir=camera.getWorldDirection(camera.position.clone())
+      const pos=minutesOf(camera.position)
+      frame={eye:camera.position.toArray(),latitude:pos.lat/60,longitude:-pos.lon/60,direction:dir.toArray(),azimuth:(Math.atan2(dir.x,-dir.z)*180/Math.PI+360)%360,
+        altitude:Math.asin(dir.y)*180/Math.PI,verticalFov:camera.getEffectiveFOV()}
+    })
+    const terminal=env.scene.getObjectByName('Rande · cargadero de Coto Wagner')
+    window.pose=f=>{
+      shot=f
+      const {luz='noon',vela='oceanis',puesto,rumbo=95.32,segundos=27}=f
+      if(!presets[luz])throw Error('Luz no disponible '+luz)
+      if(luz!==previous)env.change(previous=luz)
+      s=S.start(vela)
+      w={...S.defaults(),wind:f.viento??10,from:f.desde??175,sheet:f.escota??39}
+      onboard=puesto==='rueda'||puesto==='cubierta'
+      bow=puesto==='proa'
+      face=f.tripulante??'capitan'
+      if(onboard||bow){
+        for(let i=0;i<60*45;i++){s.heading=rumbo;S.step(s,w,1/60,env.tide.level)}
+      }
+      const [x,z]=f.barco??(()=>{
+        const a=Math.atan2(f.mira[0]-f.ojo[0],f.mira[2]-f.ojo[2])
+        return [f.ojo[0]-60*Math.sin(a),f.ojo[2]-60*Math.cos(a)]
+      })()
+      Object.assign(s,{heading:rumbo,time:segundos,x,z})
+      if(!onboard&&!bow)s.speed=0
+      env.helmView(onboard,()=>{})
+      env.orient(f.giro??0,f.inclinacion??0)
+      instant=presets[luz].utc
+    }
+    function census(){
+      let cells=0,visible=0,triangles=0
+      for(const mesh of env.scene.children)if(mesh.name==='Casas · Xunta'){
+        cells++
+        if(mesh.visible){visible++;triangles+=mesh.geometry.drawRange.count/3}
+      }
+      return {cells,visible,triangles}
+    }
+    // homes() admits one new cell per update. Hold the simulation clock
+    // and let the actual streaming code run, omitting only the GPU draws
+    // of intermediate frames. Always verify the result with real frames.
+    window.settle=async count=>{
+      const render=env.renderer.render,first=census()
+      try{
+        env.renderer.render=()=>{}
+        for(let i=0;i<count;i++){
+          window.capture(false)
+          if(i%16===15)await new Promise(done=>requestAnimationFrame(done))
+        }
+      }finally{env.renderer.render=render}
+      return {first,after:census(),updates:count}
+    }
+    window.capture=save=>{
+      env.ferry(s.time,true,1,true,w)
+      env.draw(s,0,onboard,false,S.loadRatio(s,w),false,true,!onboard&&!bow,false,undefined,bow,undefined,face,false,w)
+      // Read within the render tick. The WebGPU canvas may be cleared after presentation.
+      const image=save?env.canvas.toDataURL('image/jpeg',.94):undefined
+      return {image,...frame,sim:s.time,utc:instant,boat:s.boat,hull:[s.x,s.z],heading:s.heading,heel:s.heel,
+        wind:w.wind,from:w.from,sheet:w.sheet,level:env.tide.level,tiles:env.loaded(),homes:census(),stats:env.stats(),
+        waiting:(onboard||bow)&&bodyPending(face),lod:terminal?.getCurrentLevel(),
+        finish:terminal?.getObjectByName('Cajones')?.material?.type}
+    }
+    return env.backend
+  },+CALIDAD)
+  assert.equal(backend,renderer)
+  console.log(revision,renderer,width,height)
+  if(COTO==='1'){
+    // Pose a distant camera first, with the same game and no map cache.
+    await page.evaluate(()=>{window.pose({ojo:[150,3,-60],mira:[-4544,3,-1450]});window.capture(false)})
+    await page.waitForLoadState('networkidle')
+    assert.deepEqual(maps,[],'Los mapas de Coto Wagner se pidieron desde el Náutico')
+  }
+  for(const name of names.length?names:Object.keys(shots)){
+    const shot=shots[name]
+    await page.evaluate(f=>window.pose(f),shot)
+    let warmup
+    for(let i=0;i<24;i++){
+      const meta=await page.evaluate(()=>window.capture(false))
+      await page.waitForLoadState('networkidle')
+      if(i===1&&+ASENTAR){
+        warmup=await page.evaluate(n=>window.settle(n),+ASENTAR)
+        await page.waitForLoadState('networkidle')
+      }
+      if(i+1>=+PINTADAS&&!meta.waiting&&(COTO!=='1'||meta.finish==='MeshStandardNodeMaterial'))break
+    }
+    const {image,...info}=await page.evaluate(()=>window.capture(true))
+    assert.ok(!info.waiting,'Falta la malla del navegante en '+name)
+    if(COTO==='1'){
+      assert.equal(new Set(maps).size,5)
+      assert.equal(maps.length,5,'Un mapa se descargó dos veces')
+      assert.equal(info.finish,'MeshStandardNodeMaterial')
+    }
+    await rendered(page,join(out,name+'.jpg'),image)
+    await writeFile(join(out,name+'.json'),JSON.stringify({name,revision,pending,renderer,width,height,
+      quality:+CALIDAD,shot,warmup,...info,maps,warnings,errors},null,2)+'\n')
+    console.log(name,info.stats,info.homes,info.eye.map(n=>n.toFixed(2)).join(','),info.finish)
+    assert.deepEqual(errors,[])
+  }
+}finally{
+  await browser?.close()
+  await server.close()
+}
