@@ -15,7 +15,7 @@
 <p align="center">Con pantalla táctil, ratón o teclado. Sin instalar nada.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.41.0 del repositorio · 4 veleros · 80 salidas · 8 paseos"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.42.0 del repositorio · 4 veleros · 80 salidas · 8 paseos"></a>
 </p>
 
 <p align="center">
@@ -78,7 +78,7 @@ El láser tiene su pañol en **Ajustes → Barco**: León, Percebe, Solpor, Gali
 | :---: | :---: | :---: |
 | Fondea y vigila el borneo | Atraca a motor | Cruza Rande de noche |
 
-En el J/80 y el Oceanis puedes izar, arriar, tomar rizos y echar el ancla. El J/80 lleva además un spinnaker con seis diseños. En el ILCA cuenta tu peso y el Cat 16 se adriza entre dos. Las islas y los montes quitan viento o lo encajonan.
+En el J/80 y el Oceanis puedes izar, arriar, tomar rizos y echar el ancla. El J/80 lleva además un spinnaker con seis diseños. En el ILCA cuenta tu peso y el Cat 16 se adriza entre dos. Las islas y los montes quitan viento o lo encajonan, y con poco viento la hora cuenta: de día entra brisa del mar y de noche sale el terral.
 
 <a name="costa"></a>
 
@@ -162,7 +162,7 @@ Con el **astrolabio** averiguas tu latitud como en el siglo XVI, en calma o con 
 | :---: | :---: | :---: | :---: |
 | **Las partes del barco**, tocándolas | **Quién cede el paso**, con trece segundos para decidir | **La carta**: coordenadas, distancias y rumbos con el dedo | **A bordo**: toma dos demoras y averigua dónde estás |
 
-El **Entrenamiento PER** sigue el temario oficial y repite lo que fallas. De momento cubre las partes del barco, los cruces entre veleros y la carta de navegación, también con rumbos de aguja, declinación y desvío. Los faros de la carta llevan el ritmo de la lista oficial del Puerto de Vigo. No sustituye a un curso.
+El **Entrenamiento PER** sigue el temario oficial y repite lo que fallas. De momento cubre las partes del barco, los cruces entre veleros y la carta de navegación: rumbos de aguja, declinación y desvío, estima, enfilaciones y mareas. Los faros de la carta llevan el ritmo de la lista oficial del Puerto de Vigo. No sustituye a un curso.
 
 <a name="farina"></a>
 
@@ -203,22 +203,22 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, el Capi
 
 - **Cuatro veleros** con su física: J/80, Oceanis 34.1, ILCA 7 y Cat 16 con trapecio.
 - **Tres mapas y 80 salidas**: 48 en las Rías Baixas, de San Simón y Baiona a Muros, 12 en el Cap de Creus y 20 en Ibiza y Formentera. Y **8 paseos con piloto** por la ría de Vigo.
-- **Regata** de cuatro J/80 con reglas de paso, penalizaciones, repetición y fantasma.
+- **Regata** de cuatro J/80 con reglas de paso, penalizaciones, spinnaker en los cuatro barcos, repetición y fantasma.
 - **Escuela**: curso de tres lecciones guiadas, a la boya, virada, virar desde cubierta, atracar a motor, persona al agua y vuelco.
-- **Entrenamiento PER**: partes del barco, preferencias de paso entre veleros y siete lecciones de carta de navegación, con la corrección total.
+- **Entrenamiento PER**: partes del barco, preferencias de paso entre veleros y diez lecciones de carta de navegación, con la corrección total, la estima, las enfilaciones y las mareas.
 - **Firmamento** interactivo con el cielo real de la ría, y cinco lecciones para **guiarse por las estrellas**.
 - **Navegar con astrolabio**: cinco pruebas para sacar la latitud del Sol y de la Polar.
 - **Navegación nocturna**: seis lecciones de faros, boyas y luces de barcos, y una travesía de noche.
 - **Maniobras**: izar y arriar, rizos, spinnaker con seis diseños, fondeo con cadena o cabo, segunda ancla y noche al ancla, motor y atraque de costado o de popa, también en el Náutico de Vigo y en el Monte Real de Baiona.
-- **El mar manda**: viento por procedencia, abrigo de los montes, marea, poco fondo donde se encalla y un aparejo que choca con muelles y puentes.
+- **El mar manda**: viento por procedencia, brisas según la hora, abrigo de los montes, marea, poco fondo donde se encalla y un aparejo que choca con muelles y puentes.
 - **Averías y rescates**: vuelco y adrizado, persona al agua, vía de agua, fallo eléctrico y niebla súbita.
 - **Luz y tiempo**: amanecer, mediodía, tarde, puesta de sol y noche de luna llena con faros y ciudades encendidas; bruma, niebla que tapa la otra orilla y tormenta con lluvia, rachas, rayos y truenos.
-- **Tiempo real de la ría**: si quieres, el viento, el cielo, la marea y la ola de la previsión de MeteoGalicia para la hora en la que juegas.
+- **Tiempo real de la ría**: si quieres, el viento, el cielo, la marea y la ola de la previsión de MeteoGalicia para la hora en la que juegas, distinta en once zonas de Vigo a Muros.
 - **Cámaras a bordo**: timón, proa, tripulación, aparejo y vista libre.
 - **Carta** con capas, rumbo y teletransporte a cualquier punto del agua.
 - **Siete tripulantes** con saludo propio, velas de color y encuentros con arroaces, orcas y Gaspar.
 - **Fariña Express**, una carrera nocturna aparte.
-- **Se guarda la travesía** en el dispositivo y hay copia para jugar sin red.
+- **Se guarda la travesía** en el dispositivo, también con el spinnaker izado, y hay copia para jugar sin red.
 
 ## ¿Cómo está hecho?
 

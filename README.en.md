@@ -15,7 +15,7 @@
 <p align="center">Touch screen, mouse or keyboard. Nothing to install. The game itself is in Spanish.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.41.0 · 4 boats · 80 starting points · 8 guided trips"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.42.0 · 4 boats · 80 starting points · 8 guided trips"></a>
 </p>
 
 <p align="center">
@@ -80,7 +80,7 @@ The Laser has its own sail locker in **Ajustes → Barco** (Settings → Boat): 
 | :---: | :---: | :---: |
 | Drop anchor and watch her swing | Dock under engine | Pass Rande at night |
 
-On the J/80 and the Oceanis you can hoist, lower and reef the sails, and drop anchor. The J/80 also carries a spinnaker with six designs. Your weight counts on the ILCA, and it takes two to right the Cat 16. Islands and hills block the wind or funnel it.
+On the J/80 and the Oceanis you can hoist, lower and reef the sails, and drop anchor. The J/80 also carries a spinnaker with six designs. Your weight counts on the ILCA, and it takes two to right the Cat 16. Islands and hills block the wind or funnel it, and in light air the hour matters: a sea breeze by day, a land breeze by night.
 
 <a name="costa"></a>
 
@@ -164,7 +164,7 @@ With the **astrolabe** you work out your latitude as sailors did in the 16th cen
 | :---: | :---: | :---: | :---: |
 | **Parts of the boat**, by touching them | **Who gives way**, with thirteen seconds to decide | **The chart**: coordinates, distances and courses with your finger | **On board**: take two bearings and work out where you are |
 
-**Entrenamiento PER** follows the official syllabus of the PER, the Spanish recreational skipper licence, and brings back whatever you get wrong. So far it covers the parts of the boat, crossings between sailing boats and chart work, including compass courses, variation and deviation. The lighthouses on the chart flash as in the official list of the Port of Vigo. It does not replace a course.
+**Entrenamiento PER** follows the official syllabus of the PER, the Spanish recreational skipper licence, and brings back whatever you get wrong. So far it covers the parts of the boat, crossings between sailing boats and chart work: compass courses, variation and deviation, dead reckoning, leading lines and tides. The lighthouses on the chart flash as in the official list of the Port of Vigo. It does not replace a course.
 
 <a name="farina"></a>
 
@@ -207,22 +207,22 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, Captain
 
 - **Four boats** with their own physics: J/80, Oceanis 34.1, ILCA 7 and a Cat 16 with trapeze.
 - **Three maps and 80 starting points**: 48 in the Rías Baixas, from San Simón and Baiona to Muros, 12 around Cap de Creus and 20 in Ibiza and Formentera. Plus **8 guided trips** around the Ría de Vigo.
-- **Racing** with four J/80s: right-of-way rules, penalties, replay and a ghost boat.
+- **Racing** with four J/80s: right-of-way rules, penalties, spinnakers on all four boats, replay and a ghost boat.
 - **Sailing school**: a three-lesson guided course, reach the buoy, tacking, tacking from the deck, docking under power, man overboard and capsizing.
-- **PER licence training**: parts of the boat, right of way between sailing boats and seven chart lessons, with compass error.
+- **PER licence training**: parts of the boat, right of way between sailing boats and ten chart lessons, with compass error, dead reckoning, leading lines and tides.
 - **An interactive night sky** with the real stars over the ría, and five lessons on **steering by the stars**.
 - **Astrolabe**: five tests to find your latitude from the Sun and the Pole Star.
 - **Night sailing**: six lessons on lighthouses, buoys and boat lights, and a night passage.
 - **Manoeuvres**: hoist and lower, reefs, a spinnaker in six designs, anchoring on chain or rope, a second anchor and a night at anchor, engine and docking alongside or stern-to, also at the Náutico in Vigo and the Monte Real in Baiona.
-- **The sea decides**: wind, shelter behind the hills, tide, shallows where you run aground and a rig that hits piers and bridges.
+- **The sea decides**: wind, breezes that follow the hour, shelter behind the hills, tide, shallows where you run aground and a rig that hits piers and bridges.
 - **Breakdowns and rescues**: capsize and righting, man overboard, leaks, electrical failure and sudden fog.
 - **Light and weather**: dawn, noon, afternoon, sunset and a full-moon night with lighthouses and towns lit up; mist, fog that hides the far shore and a storm with rain, gusts, lightning and thunder.
-- **Live weather in the ría**: if you want, the wind, sky, tide and wave height from the MeteoGalicia forecast for the hour you are playing.
+- **Live weather in the ría**: if you want, the wind, sky, tide and wave height from the MeteoGalicia forecast for the hour you are playing, different in eleven areas from Vigo to Muros.
 - **On-board cameras**: helm, bow, crew, rig and free view.
 - **Chart** with layers, heading and teleport to any point on the water.
 - **Seven crew members** with their own greeting, coloured sails and encounters with dolphins, orcas and Gaspar.
 - **Fariña Express**, a separate night race.
-- **Your trip is saved** on the device, with a copy to play offline.
+- **Your trip is saved** on the device, spinnaker and all, with a copy to play offline.
 
 ## How was it made?
 

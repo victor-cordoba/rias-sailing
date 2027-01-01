@@ -41,16 +41,16 @@ Las ramas `codex/` antiguas aparecen con commits que no están en `main` porque 
 
 ## Estado del equipo de navegación
 
-Base: `main` en `3ebc3b1`, versión 0.41.0. Todo lo entregado está publicado y no queda ninguna rama de desarrollo abierta.
+Base: la 0.42.0. Todo lo entregado está publicado y no queda ninguna rama de desarrollo abierta.
 
 | Tarea | Archivos | Rama | Estado |
 | --- | --- | --- | --- |
 | Este documento | `docs/AGENT_COORDINATION.md` | `coordinacion` | Entregado el 1 de enero de 2027 |
-| N4 · Brisas térmicas, y abrigo del viento en paseos y regatas | `src/lee.ts`, `src/guide.ts`, `src/regatta.ts`, módulo nuevo `src/thermal.ts`, enganche corto en `src/main.ts` e `index.html` | `brisas-y-abrigo` | Entregado el 1 de enero de 2027, sin unir a `main`. 958 pruebas, WebGL y WebGPU por software |
-| N5 · Spinnaker en la partida guardada y en la repetición de los rivales | `src/saved.ts`, `src/logbook.ts`, `src/regatta.ts`, `src/replay.ts` (la barra no respondía), módulo nuevo `src/kite-kept.ts` | `spinnaker-guardado`, sobre `brisas-y-abrigo` | Entregado el 1 de enero de 2027, sin unir a `main`. 961 pruebas; WebGL por software, y WebGPU solo al retomar la partida |
-| N8 · Tiempo real de cada zona | `src/real-weather.ts`, `servidor/`, `tests/real-weather.test.mjs`, `scripts/tiempo/`; en `src/main.ts`, solo la función `realWeather` | `tiempo-real-por-zonas` | Entregado el 1 de enero de 2027, código en `c00f3983`, sin unir. 946 pruebas de Node, compilación y `scripts/tiempo/real.mjs` con WebGL y WebGPU. Al publicar hay que copiar `servidor/tiempo-real.php` al alojamiento ([guía](../servidor/README.md)) |
-| N2 · PER: estima, enfilaciones y mareas en la carta | `src/carta*.ts`, `src/carta.css`, `tests/carta.test.mjs`, `scripts/per/carta.mjs` y sus documentos. Sin tocar `main.ts` ni `index.html` | `estima-mareas` | Entregada el 1 de enero de 2027 en `3dc7b0cf`, sin unir. 944 pruebas, alumno simulado con WebGL 2 y WebGPU por software |
-| Catamaranes de pasaje con modelo real: ferri de Cangas, su gemelo y los pequeños de la Savina | `src/passenger-ferry.ts`, `src/catamaran.ts`, `src/ferry.ts`, `src/moored-fleet.ts`, `src/far-coast.ts`, `src/formentera.ts`, `scripts/modelos/amarrados/`, `public/modelos/amarrados/catamaran-pasaje.glb` | `catamaranes-reales` | Entregado el 1 de enero de 2027, sin unir. Pasan `npm run check` y `crossing.mjs`; visto con WebGL y WebGPU por software |
+| N4 · Brisas térmicas, y abrigo del viento en paseos y regatas | `src/lee.ts`, `src/guide.ts`, `src/regatta.ts`, módulo nuevo `src/thermal.ts`, enganche corto en `src/main.ts` e `index.html` | `brisas-y-abrigo` | Entregado el 1 de enero de 2027, publicado en la 0.42.0. 958 pruebas, WebGL y WebGPU por software |
+| N5 · Spinnaker en la partida guardada y en la repetición de los rivales | `src/saved.ts`, `src/logbook.ts`, `src/regatta.ts`, `src/replay.ts` (la barra no respondía), módulo nuevo `src/kite-kept.ts` | `spinnaker-guardado`, sobre `brisas-y-abrigo` | Entregado el 1 de enero de 2027, publicado en la 0.42.0. 961 pruebas; WebGL por software, y WebGPU solo al retomar la partida |
+| N8 · Tiempo real de cada zona | `src/real-weather.ts`, `servidor/`, `tests/real-weather.test.mjs`, `scripts/tiempo/`; en `src/main.ts`, solo la función `realWeather` | `tiempo-real-por-zonas` | Entregado el 1 de enero de 2027, código en `c00f3983`, publicado en la 0.42.0. 946 pruebas de Node, compilación y `scripts/tiempo/real.mjs` con WebGL y WebGPU. Al publicar hay que copiar `servidor/tiempo-real.php` al alojamiento ([guía](../servidor/README.md)) |
+| N2 · PER: estima, enfilaciones y mareas en la carta | `src/carta*.ts`, `src/carta.css`, `tests/carta.test.mjs`, `scripts/per/carta.mjs` y sus documentos. Sin tocar `main.ts` ni `index.html` | `estima-mareas` | Entregada el 1 de enero de 2027 en `3dc7b0cf`, publicado en la 0.42.0. 944 pruebas, alumno simulado con WebGL 2 y WebGPU por software |
+| Catamaranes de pasaje con modelo real: ferri de Cangas, su gemelo y los pequeños de la Savina | `src/passenger-ferry.ts`, `src/catamaran.ts`, `src/ferry.ts`, `src/moored-fleet.ts`, `src/far-coast.ts`, `src/formentera.ts`, `scripts/modelos/amarrados/`, `public/modelos/amarrados/catamaran-pasaje.glb` | `catamaranes-reales` | Entregado el 1 de enero de 2027, publicado en la 0.42.0. Pasan `npm run check` y `crossing.mjs`; visto con WebGL y WebGPU por software |
 
 ### Tareas disponibles
 
@@ -60,11 +60,8 @@ Salen de [PENDIENTES](PENDIENTES.md). Ninguna está empezada. Al empezar una, pa
 | --- | --- | --- | --- |
 | N1 | PER: marcas de día, señales acústicas, motor y canales estrechos | Módulo nuevo, `src/per-cruces*.ts` | Solo el enganche |
 | N3 | PER: resto de la unidad 1 y preguntas de test | `src/per.ts`, `src/per-screen.ts`, módulo nuevo | Ninguno |
-| N4 | Brisas térmicas, y abrigo del viento en paseos y regatas | `src/lee.ts`, `src/guide.ts`, `src/regatta.ts` | Enganche en `main.ts` |
-| N5 | Spinnaker en la partida guardada y en la repetición de los rivales | `src/saved.ts`, `src/logbook.ts`, `src/regatta.ts` | Ninguno. Después de N4 |
 | N6 | Amarrar en navegación libre, con defensas y esprines | `src/berth.ts`, `src/engine.ts`, `src/marina.ts` | `src/berth-view.ts` y `main.ts` |
 | N7 | Fondear por popa o a dos anclas opuestas, y borneo con la corriente | `src/anchor.ts`, `src/night-watch.ts` | `src/anchor-view.ts` |
-| N8 | Previsión real distinta en cada zona de la ría | `src/real-weather.ts`, `servidor/` | Ninguno. El periodo de la ola toca el océano |
 
 Se solapan y no se empiezan sin acuerdo: fondos medidos en la navegación (geografía), luces y faros con niebla (atmósfera), barco más hundido con agua dentro (océano y cascos), ferri de Cangas y catamaranes de la Savina (modelos), noche en el norte (luz) y dividir `main.ts`.
 
