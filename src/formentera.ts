@@ -1,13 +1,12 @@
 import * as T from 'three/webgpu'
 import {attribute,texture,vec3} from 'three/tsl'
 import {stamped} from './assets.ts'
-import {catamaran} from './catamaran.ts'
 import {nightfall,skyShare} from './daylight.ts'
 import {masonry} from './quay-finish.ts'
 import {stoneMap} from './granite.ts'
 import {species,stand} from './trees.ts'
 import {geodata,type Far} from './world.ts'
-import {blocks,ferries,inland,lampPosts,marks,palms,parasols,paving,penjats,pou,quay,readBushes,saltMill,savinaLight,stalls,taverns,watchtower,type Bush,type P} from './formentera-site.ts'
+import {blocks,inland,lampPosts,marks,palms,parasols,paving,penjats,pou,quay,readBushes,saltMill,savinaLight,stalls,taverns,watchtower,type Bush,type P} from './formentera-site.ts'
 import type {Skyline} from './coast-light.ts'
 import {PhotoLoader} from './photo-pack.ts'
 
@@ -306,16 +305,8 @@ export function formentera(scene:T.Scene,far:Far,height:Height,sky:T.Color){
     port.add(trunks,crowns)
   }
   place(port,640,20740,4200)
-  // Ships ride the small tide of these waters with the other boats.
+  // The floating marks ride the small tide of these waters with the boats.
   const afloat:T.Object3D[]=[]
-  for(const f of ferries){
-    const boat=catamaran(),k=f.size/26
-    boat.name='La Savina · catamarán de pasaje'
-    boat.scale.setScalar(k)
-    boat.position.set(f.x,0,f.z)
-    boat.rotation.y=Math.atan2(-f.dx,-f.dz)
-    afloat.push(place(boat,f.x,f.z,1900))
-  }
 
   for(const m of marks){
     const k=kit(),paint=(c:number)=>new T.MeshStandardMaterial({color:c,roughness:.55})

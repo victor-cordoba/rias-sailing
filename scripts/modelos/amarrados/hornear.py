@@ -496,6 +496,12 @@ def work(name):
         x.name = x.data.name = f'L{n}'
         bpy.ops.object.select_all(action='DESELECT'); x.select_set(True)
         bpy.context.view_layer.objects.active = x
+        if r.get('liso') and n < 2:
+            # Mallas con bollos: que manden los paños grandes en el sombreado.
+            bpy.ops.object.shade_smooth_by_angle(angle=math.radians(r['liso']))
+            m = x.modifiers.new('n', 'WEIGHTED_NORMAL'); m.keep_sharp, m.weight, m.thresh = True, 100, .01
+            bpy.ops.object.modifier_apply(modifier='n')
+            continue
         bpy.ops.object.shade_smooth_by_angle(angle=math.radians(38 if n == 0 else 50))
     bpy.ops.object.select_all(action='DESELECT')
     for x in levels: x.select_set(True)

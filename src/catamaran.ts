@@ -11,12 +11,18 @@ const stations=[
   [-9.9,1.34,2.39],[-7.86,1.5,2.27],[-5,1.55,2.24],[-1,1.55,2.23],
   [5,1.55,2.23],[9,1.54,2.22],[11.47,1.48,2.21],[11.8,1.39,2.18],[11.84,.01,2.17]
 ]
-// External envelope. The foredeck links the two bows, so the narrow
-// tunnel between them is not a channel for a small sailing boat.
-export const ferryLines=stations.map(([z,w,y]):[number,number,number]=>[z,2.66+w,y])
+// External envelope of the model in passenger-ferry.ts, measured on its
+// mesh. The foredeck links the two bows, so the narrow tunnel between them
+// is not a channel for a small sailing boat.
+export const ferryLines:[number,number,number][]=[
+  [-13,3.4,2.5],[-12,3.65,2.6],[-10,3.95,2.45],[-8,4.17,1.9],[-4,4.18,1.9],
+  [0,4.18,1.9],[4,4.18,1.9],[8,4.18,1.9],[12,4.15,1.7],[13,4.13,1.2]
+]
+// Centre of each demi-hull at the waterline, off the centre line.
+const spread=3.33
 
-// Original passenger ferry, 26 × 8.5 m. The three collision discs and
-// the route are defined separately, in ferry.ts. Local -Z is the bow.
+// Original passenger ferry, 26 × 8.5 m, drawn until the model arrives. The
+// three collision discs and the route are in ferry.ts. Local -Z is the bow.
 export function catamaran(){
   const boat=new T.Group()
   boat.name='Vigo–Cangas · tráfico simulado'
@@ -177,9 +183,8 @@ export function propellerWash(scene:T.Scene,sample:Sample){
   wake.visible=false
   scene.add(wake)
   const bow=shoulder(wake,map,true)
-  // Centres of the demi-hulls are 2.66 m off the centre line. The wet
-  // beam broadens rapidly aft of the stem and opens into a diverging wave.
-  const shoulderWidth=(q:number)=>2.66+.58+.78*(1-Math.exp(-q*19))+.84*q
+  // The wet beam broadens rapidly aft of the stem and opens into a diverging wave.
+  const shoulderWidth=(q:number)=>spread+.2+.55*(1-Math.exp(-q*19))+.84*q
   const centre=new T.Vector3(),forward=new T.Vector3(),previous=new T.Vector3()
   function update(time:number,chop:number,surface:Water,lag=0){
     // The texture fades at both edges. Keep the bow out of the strip.
@@ -197,8 +202,8 @@ export function propellerWash(scene:T.Scene,sample:Sample){
       for(let j=0;j<4;j++){
         const sign=j<2?-1:1,k=4*i+j
         const width=(1.18+age*3.95)*(.82+.18*Math.sin(t*6+sign))
-        const spread=sign*(2.63+age*(1.71+wash*3.26))+(j%2?width:-width)
-        const x=tailX-forward.z*spread,z=tailZ+forward.x*spread
+        const offset=sign*(spread+age*(1.71+wash*3.26))+(j%2?width:-width)
+        const x=tailX-forward.z*offset,z=tailZ+forward.x*offset
         foam.setXYZ(k,x,surface(x,z,time,chop)+.055,z)
         uv.setXY(k,j%2,t*.38+sign*.26)
         tint.setXYZW(k,.81,.94,.92,power)
