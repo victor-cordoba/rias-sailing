@@ -5,6 +5,7 @@ import {mkdir,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {chromium} from 'playwright-core'
 import {photograph} from './rande-imagen.mjs'
+import {worlds} from '../../src/world.ts'
 
 const {CHROME_PATH='/usr/bin/chromium',WEBGPU='0',BASE='http://127.0.0.1:4173/',
   OUT='tmp/rande-mapas',SIZE='390x844'}=process.env
@@ -29,22 +30,30 @@ page.on('console',m=>{
   if(m.type()==='error'||/invalid shader|validation error|GL_INVALID|Objeto sin pintar|WebGPU is not available/i.test(text))fail(text)
 })
 const tap=selector=>page.locator(selector).tap()
-const saved=()=>page.evaluate(()=>localStorage.getItem('ria-travesia'))
-let original
+const stored=new Map()
+const keyFor=world=>'ria-travesia'+(world==='rias'?'':'-'+world)
+const maps=worlds.map(w=>w.id)
+async function checkVoyages(){
+  const snapshots=await page.evaluate(keys=>keys.map(k=>localStorage.getItem(k)),maps.map(keyFor))
+  for(const [id,before] of stored)assert.equal(snapshots[maps.indexOf(id)],before,'Cambió la partida de '+id)
+  const previous=shots.at(-1)?.world
+  if(!previous)return
+  const voyage=snapshots[maps.indexOf(previous)]
+  assert.ok(JSON.parse(voyage)?.pose,'No se guardó la salida de '+previous)
+  stored.set(previous,voyage)
+}
 async function play(world,name=world){
   await page.locator('#splash').waitFor({state:'hidden'})
   await page.locator('#title .zarpar').waitFor()
   const chosen=await page.locator('#maps [aria-pressed=true]').getAttribute('data-map')
   assert.equal(chosen,world,'Se abrió otro mapa')
-  // Al volver, leer la partida antes de arrancar el reloj de a bordo.
-  if(name==='creus'){
-    original=await saved()
-    assert.ok(JSON.parse(original)?.pose,'No se guardó la salida de Galicia')
-  }
-  if(original)assert.equal(await saved(),original,'Cambió la partida de las Rías al navegar fuera')
+  // Tras el cambio ya se ha guardado la salida anterior y aún no
+  // corre el reloj de la nueva. Comparar también las cartas intermedias.
+  await checkVoyages()
+  assert.deepEqual(await page.locator('#maps [data-map]').evaluateAll(cards=>cards.map(c=>c.dataset.map)),maps)
   await tap('#title')
   await page.locator('#title').waitFor({state:'detached'})
-  const key='ria-travesia'+(world==='rias'?'':'-'+world)
+  const key=keyFor(world)
   await page.waitForFunction(k=>!!JSON.parse(localStorage.getItem(k))?.pose,key)
   const device=await page.locator('#device').textContent()
   assert.ok(device.startsWith(engine),'Motor inesperado '+device)
@@ -72,13 +81,14 @@ async function to(next){
 try{
   await page.goto(BASE,{waitUntil:'domcontentloaded'})
   await play('rias')
-  for(const world of ['creus','eivissa','rias']){
+  for(const world of [...maps.filter(id=>id!=='rias'),'rias']){
     await to(world)
     await play(world,world==='rias'?'vuelta':world)
   }
   assert.deepEqual(errors,[])
-  console.log('Las dos salidas del Mediterráneo conservaron íntegro el guardado de Galicia')
+  assert.equal(stored.size,maps.length)
+  console.log('Viajes independientes en los '+stored.size+' mapas. Vuelta a Galicia sin cambios en el guardado.')
 }finally{
-  await writeFile(join(OUT,'travesia.json'),JSON.stringify({width,height,engine,chromium:browser.version(),shots,errors},null,2)+'\n')
+  await writeFile(join(OUT,'travesia.json'),JSON.stringify({width,height,engine,chromium:browser.version(),verified:[...stored.keys()],shots,errors},null,2)+'\n')
   await browser.close()
 }
