@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {buildFerry} from '../../src/ferry.ts'
-import {coastField} from '../../src/height-field.ts'
+import {coastField,joinSheets,sheetField} from '../../src/height-field.ts'
+import {sheets} from '../../src/sheets.ts'
 import * as T from 'three/webgpu'
 import {manualTide} from '../../src/tide.ts'
 import {innerArm,outerArm,promenade} from '../../src/harbour-arms.ts'
@@ -34,12 +35,18 @@ import {fairleads} from '../../src/bouzas.ts'
 import {crossing as footbridge,islesWatch} from '../../src/simon-site.ts'
 import {footprints,departureProblem} from '../../src/chart-travel.ts'
 
-const data=await readFile(new URL('../../src/vigo.b64',import.meta.url),'utf8')
-const sectors=await readFile(new URL('../../src/harbours.b64',import.meta.url),'utf8')
-const islands=await readFile(new URL('../../src/cies.b64',import.meta.url),'utf8')
-const toralla=await readFile(new URL('../../src/toralla.b64',import.meta.url),'utf8')
-const alcabre=await readFile(new URL('../../src/alcabre.b64',import.meta.url),'utf8')
-const {height,base,patches}=await coastField(data,sectors+'\n'+islands+'\n'+alcabre+'\n'+toralla)
+// The connectivity graph covers Vigo. The fleet now starts on all the
+// Galician sheets, so collision probes need the same relief as terrain.ts.
+const read=name=>readFile(new URL('../../src/'+name+'.b64',import.meta.url),'utf8')
+const detail=await Promise.all(['harbours','cies','alcabre','toralla','baiona','cabos'].map(read))
+const vigo=await coastField(await read('vigo'),detail.join('\n'))
+const {base,patches}=vigo
+async function gridFile(name){
+  const bytes=await readFile(new URL('../../public/geodata/'+name,import.meta.url))
+  return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)
+}
+const height=joinSheets([vigo,...await Promise.all(sheets.filter(s=>s.relief).map(async s=>
+  sheetField(await gridFile(s.relief),await Promise.all(s.patches.map(gridFile)))))])
 const {width:w,rows:h,x0,z0,land,step}=base
 const count=w*h
 const col=x=>(x-x0)/step, row=z=>(z-z0)/step
@@ -91,20 +98,28 @@ const elevations=[]
 scene.traverse(node=>{if(node.isInstancedMesh)elevations.push(node)})
 harbour.update(150,-60,false,1.2)
 const moving=elevations.filter(m=>m.position.y===1.2)
-const hulls=elevations.filter(m=>m.name==='Puerto · hull')
-assert.ok(hulls.length&&hulls.every(m=>moving.includes(m)))
+// The browser streams the models by camera. Node sees the berth records
+// and the two groups that carry their transforms, even before a GLB loads.
+const moored=scene.getObjectByName('Barcos amarrados')
+assert.ok(moored?.isGroup)
+const [afloat,ashore]=moored.children,camera=new T.PerspectiveCamera()
+function checkFleet(x,z,level){
+  camera.position.set(x,2+level,z)
+  harbour.moored.update(camera,level)
+  assert.equal(afloat.position.y,level)
+  assert.equal(ashore.position.y,0)
+}
+checkFleet(150,-60,1.2)
+const hulls=harbour.moored.boats.filter(b=>!b.dry)
+assert.ok(hulls.length&&hulls.every(b=>b.y===0&&b.length>0))
 const berths=[]
-for(const fleet of hulls){
-  for(let i=0;i<fleet.count;i++){
-    const matrix=new T.Matrix4()
-    fleet.getMatrixAt(i,matrix)
-    const {x,z}=new T.Vector3().setFromMatrixPosition(matrix)
-    if(!(x>=0&&x<=660)&&!(x>=-4800&&x<=-4400&&z>=-2000&&z<=-1500))continue
-    assert.equal(height(x,z),0,'Amarre sobre tierra')
-    assert.ok(positions.some(p=>Math.hypot(x-p.x,z-p.z)<=p.radius+1.35),'Casco sin colisión')
-    assert.ok(!berths.some(p=>Math.hypot(x-p.x,z-p.z)<3.3),'Amarre duplicado')
-    berths.push({x,z})
-  }
+for(const {x,z} of hulls){
+  if(!(x>=0&&x<=660)&&!(x>=-4800&&x<=-4400&&z>=-2000&&z<=-1500))continue
+  assert.equal(height(x,z),0,'Amarre sobre tierra')
+  assert.ok(positions.some(p=>Math.hypot(x-p.x,z-p.z)<=p.radius+1.35),'Casco sin colisión')
+  assert.equal(contact({...start(),x,z},height,positions),'Colisión')
+  assert.ok(!berths.some(p=>Math.hypot(x-p.x,z-p.z)<3.3),'Amarre duplicado')
+  berths.push({x,z})
 }
 const vigoBerths=berths.filter(p=>p.x>0).length
 assert.ok(vigoBerths>0&&berths.length>vigoBerths)
@@ -121,6 +136,7 @@ assert.ok(elevations.some(m=>m.name==='Puerto · box'&&m.position.y===0))
 assert.ok(elevations.filter(m=>m.name==='Puerto · rock').every(m=>m.position.y===0))
 assert.deepEqual(portObstacles,positions)
 harbour.update(150,-60,false,0)
+checkFleet(150,-60,0)
 assert.ok(elevations.every(m=>m.position.y===0))
 console.log('Marea manual ·',moving.length,'lotes flotantes de',elevations.length,'sin mover obstáculos')
 harbour.update(-16200,3840,false)
@@ -130,19 +146,28 @@ harbour.update(-16200,3840,true)
 assert.ok(visiblePort()>distant)
 // The new Cíes breakwater has its own rock batch, beyond even the
 // binocular detail range from Vigo. Check both directions independently.
-const baiona=elevations.filter(southern)
-const slips=baiona.filter(m=>m.name==='Puerto · hull')
-assert.ok(slips.reduce((n,m)=>n+m.count,0)>=24,'Faltan barcos en Baiona')
-assert.ok(slips.every(m=>moving.includes(m)))
+// Keep Panxón out of Baiona's count. The visible floating fittings on the
+// pontoons exercise near/far switching without assuming a loaded hull mesh.
+const slips=hulls.filter(b=>b.x< -9000&&b.z>13000)
+assert.ok(slips.length>=24,'Faltan barcos en Baiona')
+const pedestals=elevations.filter(m=>southern(m)&&m.name==='Puerto · pedestal')
+assert.ok(pedestals.length&&pedestals.every(m=>moving.includes(m)&&!m.visible))
 const pinta=scene.getObjectByName('La Pinta · Baiona')
 assert.ok(pinta&&!pinta.visible)
 const balconies=elevations.filter(m=>!southern(m)&&m.name==='Puerto · balcony')
 const fittings=elevations.filter(m=>!southern(m)&&m.name==='Puerto · fitting')
 const quayGear=fittings.filter(m=>!moving.includes(m))
 assert.ok(fittings.length>1&&fittings.every(m=>!m.visible))
-assert.ok(quayGear.length&&quayGear.every(m=>m.boundingSphere.center.x>1400&&m.position.y===0))
+assert.ok(quayGear.some(m=>m.boundingSphere.center.x>1400))
+assert.ok(quayGear.every(m=>{
+  const {x,z}=m.boundingSphere.center
+  return m.position.y===0&&(x>1400||Math.hypot(x+5950,z-5520)<150) // Guixar and Canido
+}))
 assert.ok(fittings.filter(m=>moving.includes(m)).length>1)
-const hiddenGear=()=>fittings.reduce((n,m)=>n+(m.visible?0:m.count),0)
+const pontoonGear=elevations.filter(m=>!southern(m)&&['Puerto · cleat','Puerto · pedestal'].includes(m.name))
+const aldan=elevations.filter(m=>m.name.startsWith('Aldán · '))
+const jettyRail=scene.getObjectByName('Torre de Toralla · balcony')
+const hiddenGear=()=>[...fittings,...pontoonGear,...aldan,jettyRail].reduce((n,m)=>n+(m.visible?0:m.count),0)
 assert.ok(balconies.length>0&&balconies.every(m=>!m.visible))
 const lagoonRocks=[],armour=[]
 scene.traverse(node=>{
@@ -160,6 +185,9 @@ assert.ok(detailsCangas.length&&detailsCangas.every(m=>!m.visible))
 assert.ok(ramps&&!ramps.visible)
 assert.ok(armour.length>0&&armour.every(mesh=>!mesh.visible))
 assert.ok(fittings.some(m=>m.visible)&&fittings.every(m=>!m.visible||m.boundingSphere.center.x>0))
+assert.ok(pontoonGear.some(m=>m.visible)&&pontoonGear.every(m=>!m.visible||m.boundingSphere.center.x>0))
+assert.ok(aldan.length&&aldan.every(m=>m.visible===(m.name==='Aldán · box')))
+assert.ok(jettyRail&&!jettyRail.visible)
 const museum=elevations.filter(m=>m.name.startsWith('Alcabre · '))
 const railings=museum.filter(m=>m.name==='Alcabre · rubble'||m.name==='Alcabre · balcony')
 assert.ok(railings.length>=2&&railings.every(m=>!m.visible))
@@ -184,29 +212,33 @@ harbour.update(-4600,0,true)
 assert.ok(yardsOnly.every(m=>m.visible)&&city.every(m=>!m.visible))
 assert.ok(ramps.visible&&detailsCangas.every(m=>m.visible))
 assert.ok(fittings.every(m=>!m.visible))
+assert.ok(pontoonGear.every(m=>!m.visible)&&!jettyRail.visible)
+assert.ok(aldan.every(m=>m.visible===/ · (box|boards|pile|wall|pane)$/.test(m.name)))
 assert.ok(museum.every(m=>m.visible))
 // From here the binoculars reach the silhouette of Toralla. Count
 // only the expected new groups on top of the original Vigo frame.
-const profile=['tree','wall','house','hip','box'].map(k=>scene.getObjectByName('Toralla · '+k))
+// The residential roofs now belong to the streamed house tiles.
+const profile=['tree','wall','box'].map(k=>scene.getObjectByName('Toralla · '+k))
 assert.ok(profile.every(m=>m?.visible))
+assert.ok(scene.getObjectByName('Torre de Toralla · gallery')?.visible)
 assert.equal(visiblePort()+hiddenGear()+city.reduce((n,m)=>n+m.count,0),all+profile.reduce((n,m)=>n+m.count,0))
 harbour.update(150,-60,false)
 assert.ok(balconies.some(m=>m.visible)&&balconies.some(m=>!m.visible))
 assert.deepEqual(portObstacles,positions)
 console.log('Puerto desde el Atlántico',distant,'instancias de',all)
 harbour.update(-9562,13668,false,1.2)
+checkFleet(-9562,13668,1.2)
 assert.ok(pinta.visible&&pinta.position.y===1.2)
-assert.ok(slips.every(m=>m.visible&&m.position.y===1.2))
+assert.ok(pedestals.every(m=>m.visible&&m.position.y===1.2))
 assert.equal(contact({...start(),x:pinta.position.x,z:pinta.position.z},height,portObstacles),'Colisión')
-for(const block of slips)for(let i=0;i<block.count;i++){
-  const m=new T.Matrix4()
-  block.getMatrixAt(i,m)
-  const {x,z}=new T.Vector3().setFromMatrixPosition(m)
-  assert.equal(height(x,z),0,'Velero de Baiona en tierra')
+for(const {x,z} of slips){
+  assert.equal(height(x,z),0,'Barco de Baiona en tierra')
   assert.equal(contact({...start(),x,z},height,portObstacles),'Colisión')
 }
 harbour.update(150,-60,false)
-assert.ok(!pinta.visible&&slips.every(m=>!m.visible))
+checkFleet(150,-60,0)
+assert.ok(!pinta.visible&&pedestals.every(m=>!m.visible&&m.position.y===0))
+console.log('Baiona ·',slips.length,'amarres con contacto, La Pinta y detalle de los pantalanes')
 const portCount=portObstacles.length
 
 // Bouzas. No terrain wedge under the berth and no invisible line before
@@ -252,11 +284,11 @@ const portCount=portObstacles.length
   console.log('Bouzas · 47 defensas, costado del portacoches y cinco amarras a tres niveles')
 }
 
-// Check the two footprints before loading any decorative island batches.
+// Bridge, two arms of the western landing and the eastern and northern quays.
 {
   const islands=portObstacles.filter(p=>Math.hypot(p.x-footbridge.x,p.z-footbridge.z)<250)
   const sites=Array.from(footprints(islands))
-  assert.equal(sites.length,2)
+  assert.equal(sites.length,5)
   assert.ok(sites.every(p=>p.polygon))
   for(const id of Object.keys(fleet)){
     assert.equal(departureProblem(islesWatch,id,height,1.2,portObstacles),'')
@@ -270,12 +302,14 @@ const portCount=portObstacles.length
   harbour.update(islesWatch.x,islesWatch.z,false,1.2)
   const original=arcade()
   assert.ok(original?.visible&&original.count===1)
-  const batches=original.parent.children.length
+  // Magnifying the view may also stream new raft sectors.
+  const portBatches=()=>original.parent.children.filter(m=>m.name.startsWith('Puerto · ')).length
+  const batches=portBatches()
   harbour.update(150,-60,true)
   assert.ok(!original.visible)
   harbour.update(islesWatch.x,islesWatch.z,true)
   assert.ok(arcade()===original&&original.visible)
-  assert.equal(original.parent.children.length,batches)
+  assert.equal(portBatches(),batches)
   assert.equal(portObstacles.length,portCount)
   harbour.update(150,-60,false)
 }
@@ -312,12 +346,10 @@ const portCount=portObstacles.length
   const triangles=district.reduce((n,m)=>n+m.count*(m.geometry.index??m.geometry.attributes.position).count/3,0)
   assert.ok(triangles<32000)
   harbour.update(samilWatch.x,samilWatch.z,false)
-  for(const kind of ['tree','wall','house','hip','box']){
-    assert.ok(scene.getObjectByName('Toralla · '+kind)?.visible,'Perfil ausente desde Samil · '+kind)
-  }
+  for(const m of profile)assert.ok(m.visible,'Perfil ausente desde Samil · '+m.name)
   assert.equal(scene.getObjectByName('Toralla · balcony').visible,false)
   harbour.update(150,-60,false)
-  assert.ok(district.every(m=>m.visible===m.name.startsWith('Torre de Toralla · ')))
+  assert.ok(district.every(m=>m.visible===(m.name.startsWith('Torre de Toralla · ')&&m!==jettyRail)))
   harbour.update(westWatch.x,westWatch.z,true,1.2)
   assert.ok(district.every(m=>m.visible&&m.position.y===0))
   assert.equal(portObstacles.length,portCount)
@@ -331,9 +363,13 @@ const portCount=portObstacles.length
   const district=[]
   scene.traverse(m=>{if(m.name.startsWith('Samil · '))district.push(m)})
   assert.ok(district.length>=6&&district.length<=12)
-  assert.ok(district.every(m=>m.isInstancedMesh&&m.visible&&m.position.y===0))
-  const triangles=district.reduce((n,m)=>n+m.count*(m.geometry.index??m.geometry.attributes.position).count/3,0)
-  assert.ok(triangles<35000)
+  // The Lagares bank has its own rock batch, beyond the beach view.
+  const rocks=scene.getObjectByName('Samil · rock')
+  assert.ok(rocks?.count&&!rocks.visible)
+  assert.ok(district.every(m=>m.isInstancedMesh&&m.visible===(m!==rocks)&&m.position.y===0))
+  const tris=m=>m.count*(m.geometry.index??m.geometry.attributes.position).count/3
+  const triangles=district.reduce((n,m)=>n+tris(m),0)
+  assert.ok(triangles-tris(rocks)<35000&&tris(rocks)<13000)
   for(const id of Object.keys(fleet)){
     assert.equal(departureProblem(samilWatch,id,height,1.2,portObstacles),'')
     const s=start(id)
@@ -358,7 +394,7 @@ const portCount=portObstacles.length
   harbour.update(vaoWatch.x,vaoWatch.z,true,1.2)
   const local=[]
   scene.traverse(m=>{if(m.name.startsWith('O Vao · '))local.push(m)})
-  assert.ok(local.length>=7&&local.length<=10)
+  assert.deepEqual(local.map(m=>m.name.split(' · ')[1]).sort(),['balcony','box','grass','pane','tree'])
   assert.ok(local.every(m=>m.visible&&m.isInstancedMesh&&m.position.y===0))
   const grass=scene.getObjectByName('O Vao · grass')
   assert.ok(grass.count>200)
