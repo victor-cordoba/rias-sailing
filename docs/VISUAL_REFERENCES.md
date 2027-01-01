@@ -16,6 +16,8 @@ La prueba principal consiste en reconocer el puente con la vista a la altura de 
 
 El punto de vista condiciona cuánto monte se ve bajo el tablero. En el [primer ajuste](pruebas/bajo-rande/contraluz/ajuste-inicial.jpg), A Guía parece casi tocarlo. Al revisar la óptica y la altura de los pilonos, la cima pasa detrás del acceso izquierdo. El relieve del juego sigue intacto. Las coronaciones de las dos torres quedan unos ocho píxeles más bajas que en la fotografía. Bajo el puente, el mar se dibuja en bandas horizontales y se pierde el centelleo de las olas. Las [dos cámaras de control](pruebas/bajo-rande/contraluz/san-simon-dia.json) permiten repetir la prueba.
 
+[Comparar las dos alturas con el mismo encuadre](revisiones/rande-cotas/). Las torres, los tirantes y el balizamiento ya parten de la cota revisada.
+
 <details>
 <summary>Cómo se ha estimado el encuadre y qué queda por verificar</summary>
 
