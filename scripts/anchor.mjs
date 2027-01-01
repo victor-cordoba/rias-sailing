@@ -49,7 +49,7 @@ try{
         const met=new RegExp(goal).test(line)
         if(met||performance.now()-began>limit*1000){
           clearInterval(timer)
-          return done({met,seen,backend:document.querySelector('body>canvas').dataset.backend})
+          return done({met,seen,backend:get('device').textContent})
         }
         if(goal==='^Suelta'){gas(0);if(get('chain').hidden){clearInterval(timer);return done({met:true,seen})}get('heave').click();return}
         if(get('chain').hidden){
