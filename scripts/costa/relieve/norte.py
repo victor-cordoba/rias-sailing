@@ -144,6 +144,14 @@ def iguala(im, mar):
     print('tono', len(general), 'sectores, ganancia', k.round(2), 'medias', a.mean(0).round(), b.mean(0).round())
     return (im - a.mean(0)) * k + b.mean(0)
 
+def despeja(im, mar):
+    """La calima tiñe de azul el monte: a 23 m por píxel, lo oscuro de tierra
+    es bosque. Mismo verde que sin_velo() en teselas.py."""
+    luz = im @ np.array([.3, .6, .1]); k = np.clip((98 - luz) / 22, 0, 1) * np.clip((im[..., 1] - im[..., 0] + 5) / 5, 0, 1) * ~mar
+    im = im.copy(); im[..., 2] -= np.maximum(0, im[..., 2] - .90 * im[..., 1]) * np.clip((125 - luz) / 45, 0, 1)
+    k = k[..., None]
+    return im * (1 - k) + luz[..., None] * np.array([.69, .82, .62]) * k
+
 def foto(t):
     _, f = descarga(t); lado = (round(ANCHO / 23), round(FONDO / 23))
     x, z = np.meshgrid(X0 + ANCHO * (np.arange(lado[0]) + .5) / lado[0], Z0 + FONDO * (np.arange(lado[1]) + .5) / lado[1])
@@ -153,7 +161,7 @@ def foto(t):
     h, mar = signo(detalle(t), 8)
     m = nd.map_coordinates(mar.astype('f4'), [(z - Z0) / 8 - .5, (x - X0) / 8 - .5], order=1, mode='nearest') > .35
     im = tapa(im, nd.binary_dilation(m))
-    im = iguala(im, m)
+    im = despeja(iguala(im, m), m)
     Image.fromarray(np.clip(im, 0, 255).astype('u1')).save(GEO / f'{LAMINA}.webp', quality=72, method=6)
     print('foto', im.shape, (GEO / f'{LAMINA}.webp').stat().st_size // 1024, 'KB')
 

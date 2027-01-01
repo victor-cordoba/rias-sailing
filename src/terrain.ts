@@ -108,6 +108,24 @@ function isleCover(photo:ReturnType<typeof landCover>['colour']){
   return {colour:mix(colour,photo,strand),push:push.mul(strand.oneMinus())}
 }
 
+// Ons, Onza and Sálvora have no photographed ground of their own. Their
+// survey tells heath from grass and bare granite: it gives the hue and the
+// scans only the grain. One brown for the whole island looked like a model.
+function openIsle(photo:ReturnType<typeof landCover>['colour'],datum:ReturnType<typeof waterDatum>){
+  const q=positionLocal,light=materialColor.rgb.dot(vec3(.3,.6,.1)),scrub=heathColour()
+  const ragged=texture(landTile('roca'),q.xz.div(61)).b.sub(.5)
+  const strand=smoothstep(.34,.48,light).mul(smoothstep(5,9,q.y).oneMinus()).mul(smoothstep(.97,.99,normalLocal.y))
+  // Pale ground is granite where it slopes or near the swell, dry grass on top.
+  const pale=smoothstep(.20,.33,light.add(ragged.mul(.10))),foot=smoothstep(4,11,q.y.add(ragged.mul(9))).oneMinus()
+  const {colour,push}=islandCover(pale.mul(2.1).add(foot.mul(1.6)).sub(.7))
+  const grain=scrub.dot(vec3(.3,.6,.1)).div(light.mul(.95).add(.46)).mul(10.5).clamp(.35,1.9)
+  const turf=mix(vec3(light),materialColor.rgb,1.12).max(.004).mul(vec3(.72,.71,.56)).mul(grain)
+  const bare=smoothstep(.05,.21,normalLocal.y.oneMinus().add(ragged.mul(.3))).max(pale.mul(.75)).max(foot.mul(.9))
+  const tide=smoothstep(.4,2,q.y.sub(datum).add(ragged.mul(.8))).oneMinus()
+  const ground=mix(turf,colour.mul(light.mul(1.5).add(.62).min(1.25)),bare).mul(tide.mul(.5).oneMinus())
+  return {colour:mix(ground,photo,strand),push:push.mul(bare).mul(strand.oneMinus())}
+}
+
 // Weight of the exposed capes, fading towards towns and farmland.
 // Flat pale ground near the water is a beach and stays as photographed.
 function capeCover(photo:ReturnType<typeof landCover>['colour'],datum:ReturnType<typeof waterDatum>,cliffs=false){
@@ -232,7 +250,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
   surface.normalNode=cover.normal
   // The harbours of the north sheet carry on the ground of their tile.
   if(p.source==='sheet'){
-    if(wild)finish(surface,cover,isleCover(cover.colour),gain)
+    if(wild)finish(surface,cover,openIsle(cover.colour,datum),gain)
     else surface.colorNode=shoreCover(cover.colour,datum).mul(gain)
     const mesh=new T.Mesh(g,surface)
     mesh.name='Xunta · '+p.x0+' '+p.z0+' · 8 m'
@@ -634,7 +652,7 @@ export async function loadTerrain(scene:T.Scene,sky:T.Color):ReturnType<typeof l
       const m=ground(map,light)
       if(!cape){
         // Before its photograph, a tile has no detail to tell rock from sand.
-        if(isle){const cover=landCover(materialColor.rgb);finish(m,cover,isleCover(cover.colour),light)}
+        if(isle){const cover=landCover(materialColor.rgb);finish(m,cover,wild?openIsle(cover.colour,datum):isleCover(cover.colour),light)}
         else if(map!==atlas)m.colorNode=shoreCover(landCover(materialColor.rgb).colour,datum,name==='5-3').mul(light)
         return m
       }

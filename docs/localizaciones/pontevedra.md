@@ -92,7 +92,7 @@ De las bateas de Aldán a los hórreos de Combarro, con Ons cerrando la ría.
 
 **Cómo se trabajó.** El vuelo daba 139 casas que no existen. Eran árboles y peñascos, y se descartaron una a una sobre la foto.
 
-**Qué falta.** El monte sigue demasiado pardo y liso, y la mitad sur de la isla tiene un relieve más basto.
+**Qué falta.** La mitad sur de la isla tiene un relieve más basto.
 
 ---
 

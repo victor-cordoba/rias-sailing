@@ -34,6 +34,7 @@ flowchart LR
 | Árboles y peñascos contados como casas | Ons, Sálvora, Cortegada, Tambo | Revisarlos sobre la foto y quitarlos. En Sálvora eran falsas todas |
 | Diques convertidos en playas o montículos | Canido, Panxón, casi todos los puertos | Devolver ese suelo al mar y construir la obra encima |
 | Pinares azules y pelados | O Grove | Buscar también el verde azulado de la foto |
+| Montes enteros azules y pelados | De Combarro a Muros | Reconocer el bosque por oscuro y rugoso, plantarlo y devolverle el verde |
 | Un edificio tapado por el terreno | Club de yates de Baiona | Mirar la altura del suelo antes de fijar la del edificio |
 | Un cabo liso | Cap de Creus | Cambiar de fuente: el relieve estatal no llegaba a la punta |
 | Casas sobre pilares | Dalt Vila | Esperar a tener la ciudad completa antes de enseñarla |

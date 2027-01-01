@@ -142,10 +142,15 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
     const lace=smoothstep(.17,.48,swell.trail.add(uneven)).mul(breaking).mul(.66)
     // White water against the shore, as wide as the sea that reaches it.
     const rock=coast.sand.oneMinus()
-    const surge=clock.mul(.83).add(coast.shore.mul(.19)).add(patch.mul(7)).sin().mul(.5).add(.5)
-    const width=swell.open.mul(rock.mul(30).add(11)).add(rock.mul(1.2)).add(breaking.mul(1.2)).add(.6)
-    const wash=smoothstep(0,width,coast.shore.add(patch.sub(.5).mul(width))).oneMinus()
-      .mul(surge.mul(.5).add(.5)).mul(coast.own.oneMinus()).mul(swell.open.mul(1.2).add(coast.sand.mul(.4)).add(.12).min(1))
+    // Two patches without a common period: one alone drew a lattice of dots
+    // around the breakwaters, plain to see from the air.
+    const drift=vec2(metres.x.mul(.83).add(metres.y.mul(.56)),metres.y.mul(.83).sub(metres.x.mul(.56)))
+    const torn=texture(bubbles(),drift.div(vec2(71,43))).g.mul(.72).add(patch.mul(.28))
+    const surge=clock.mul(.83).add(coast.shore.mul(.19)).add(torn.mul(5)).sin().mul(.5).add(.5)
+    const width=swell.open.mul(rock.mul(17).add(11)).add(rock.mul(1.2)).add(breaking.mul(1.2)).add(.6)
+    // Solid against the stones, and only strands further out.
+    const near=smoothstep(0,width,coast.shore.add(torn.sub(.5).mul(width).mul(1.1))).oneMinus()
+    const wash=near.mul(near).mul(surge.mul(.55).add(.45)).mul(coast.own.oneMinus()).mul(swell.open.mul(1.2).add(coast.sand.mul(.4)).add(.12).min(1))
     const froth=Fn(()=>{
       const cap=float(crest).toVar(),web=float(lace).toVar(),shore=float(wash).toVar(),white=float(0).toVar()
       const at=vec2(metres).toVar(),blur=float(smear).toVar(),haze=smoothstep(30,160,range).toVar()
@@ -153,7 +158,7 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
         const read=(span:number)=>texture(bubbles(),at.div(span)).level(blur.mul(256/span).max(1).log2()).r
         const grain=(plain?read(3.1):read(3.1).mul(.55).add(read(.93).mul(.45))).mul(haze.mul(-.55).add(1)).add(haze.mul(.24))
         const over=(edge:Flow,soft:number,more:number)=>smoothstep(edge.oneMinus(),edge.oneMinus().add(soft),grain.add(edge.mul(more)))
-        white.assign(over(cap,.46,0).max(over(web,.5,0).mul(.55)).max(over(shore,.4,.18).mul(smoothstep(.02,.2,shore))))
+        white.assign(over(cap,.46,0).max(over(web,.5,0).mul(.55)).max(over(shore,.55,.18).mul(smoothstep(.02,.2,shore))))
       })
       return white.clamp(0,1)
     })().toVar()

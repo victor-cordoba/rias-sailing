@@ -48,7 +48,7 @@ La última de las Rías Baixas por el norte. Se entra dejando Monte Louro a babo
 
 El faro de Monte Louro, el de Cabo Rebordiño y el de Punta Ínsua se modelaron aparte, con el sitio y el ritmo de OpenStreetMap. La costa sigue hasta Lira, con las playas de Lariño.
 
-**Qué falta.** Desde el aire, la espuma de los diques más expuestos sale como puntos blancos. Desde el barco no se nota.
+**La espuma.** En los diques más expuestos salía como puntos blancos vista desde el aire. Ahora rompe pegada a la piedra y se deshace hacia fuera.
 
 ---
 
