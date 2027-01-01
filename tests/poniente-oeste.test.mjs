@@ -3,13 +3,14 @@ import assert from 'node:assert/strict'
 import {readFile,readdir} from 'node:fs/promises'
 import {eivissa} from '../src/world-eivissa.ts'
 import {farField} from '../src/far-field.ts'
-import {westStrip,rim,square} from '../src/poniente-land.ts'
+import {coastStrips,rim,square} from '../src/poniente-land.ts'
 import {boathouses,cubells} from '../src/poniente-site.ts'
 
 const at=name=>new URL('../public/geodata/eivissa/'+name,import.meta.url),bytes=async name=>new Uint8Array(await readFile(at(name)))
 const general=await farField(await bytes('relieve.bin'),await readFile(at('finos.txt'),'utf8'),await Promise.all(eivissa.crags.map(c=>bytes(c.name+'.bin'))))
-const strip=await westStrip(await bytes(eivissa.strip),general.height)
-const land=await farField(await bytes('relieve.bin'),await readFile(at('finos.txt'),'utf8'),await Promise.all(eivissa.crags.map(c=>bytes(c.name+'.bin'))),await bytes(eivissa.strip))
+const coasts=await Promise.all(['poniente.bin'].map(async name=>({name,bytes:await bytes(name)})))
+const strip=await coastStrips(coasts,general.height)
+const land=await farField(await bytes('relieve.bin'),await readFile(at('finos.txt'),'utf8'),await Promise.all(eivissa.crags.map(c=>bytes(c.name+'.bin'))),coasts)
 
 test('La franja de poniente va de Santa Agnès a Es Cubells y cada pieza tiene su foto',async()=>{
   assert.ok(strip.pieces.length>=50)
@@ -59,4 +60,16 @@ test('Con la franja, todas las salidas siguen flotando y con 400 m libres',()=>{
     for(let r=0;r<=400;r+=10)assert.equal(land.height(s.x+r*Math.sin(a),s.z-r*Math.cos(a)),0,s.name)
     for(let q=0;q<360;q+=30)for(const r of [30,60])assert.equal(land.height(s.x+r*Math.sin(q*Math.PI/180),s.z-r*Math.cos(q*Math.PI/180)),0,s.name)
   }
+})
+test('Solo quedan abiertas las últimas piezas pedidas, y al reabrir una sale igual',async()=>{
+  const [first,...others]=strip.pieces,before=first.surface,copy=before.slice()
+  assert.equal(first.surface,before,'sigue abierta')
+  for(const p of others)p.surface
+  assert.notEqual(first.surface,before,'se cerró')
+  assert.deepEqual(first.surface,copy)
+  for(const p of others)p.surface
+  await first.warm()
+  assert.deepEqual(first.surface,copy)
+  const {rough}=first
+  for(let j=0;j<rough.rows;j+=5)for(let i=0;i<rough.width;i+=5)assert.equal(rough.surface[j*rough.width+i],copy[8*(j*first.width+i)])
 })

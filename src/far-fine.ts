@@ -71,7 +71,7 @@ export async function loadFine(far:Far,field:Field){
 
 /** How far each vertex lies under the ground around it, by two box blurs.
  *  `l` is the length of its normal before it is made one. */
-export function clefts({width:w,rows:h,surface:y}:Grid){
+export function clefts({width:w,rows:h,surface:y}:Pick<Grid,'width'|'rows'|'surface'>){
   const sum=new Float64Array((w+1)*(h+1))
   for(let j=0;j<h;j++)for(let i=0;i<w;i++)sum[(j+1)*(w+1)+i+1]=y[j*w+i]+sum[j*(w+1)+i+1]+sum[(j+1)*(w+1)+i]-sum[j*(w+1)+i]
   const mean=(i:number,j:number,r:number)=>{
