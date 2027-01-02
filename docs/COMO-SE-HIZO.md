@@ -359,9 +359,9 @@ Víctor encontró [Ajian Motion](https://github.com/Ajian-Motion/ajian-motion), 
 | :---: |
 | El mismo instante, antes y ahora |
 
-[![1.619 commits, 33 pull requests, 66 versiones, 1.491 pruebas automáticas, 84.760 líneas de TypeScript y 206 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
+[![1.624 commits, 33 pull requests, 67 versiones, 1.494 pruebas automáticas, 84.933 líneas de TypeScript y 206 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
 
-*Cifras de la 0.50.0 hasta [647bab78](https://github.com/victor-cordoba/rias-sailing/commit/647bab78). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
+*Cifras de la 0.51.0 hasta [75ae0e5e](https://github.com/victor-cordoba/rias-sailing/commit/75ae0e5e). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
 
 📒 **[Todos los commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 

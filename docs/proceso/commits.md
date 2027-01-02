@@ -2,9 +2,26 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 1619 commits hasta el 2 de enero de 2027, con la 0.50.0 preparada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 1624 commits hasta el 2 de enero de 2027, con la 0.51.0 preparada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 1619 commits up to 2 January 2027, with 0.50.0 ready, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 1624 commits up to 2 January 2027, with 0.51.0 ready, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+
+## La 0.51.0 · Version 0.51.0
+
+Los 5 commits del [andar entre ruedas](../COMO-SE-HIZO.md#andar) del Oceanis y del cierre de la 0.50.0.
+
+The 5 commits behind the walk between the Oceanis wheels and the wrap-up of 0.50.0.
+
+<details>
+<summary><strong>0.51.0</strong> · 5 commits · 02/01 02:16 → 02/01 03:53</summary>
+
+- `02:16` [`c56a596`](https://github.com/victor-cordoba/rias-sailing/commit/c56a596bfc026e76057c8f84832c6f79e07197c3) ⚓ Los tripulantes andan de verdad entre las ruedas del Oceanis y cambian el peso de pierna al estar de pie
+- `02:55` [`5fdb8cd`](https://github.com/victor-cordoba/rias-sailing/commit/5fdb8cde6e88fcdbafe0e39553caed56eed80c9a) ⚓ Añade la 0.50.0 al diario de commits y pone al día las cifras
+- `03:02` [`00a5fff`](https://github.com/victor-cordoba/rias-sailing/commit/00a5fff932ff816b64fec013a6dc7f72e58adcbc) ⚓ Anota la publicación de la 0.50.0 y deja libre main
+- `03:02` [`e0d6ee8`](https://github.com/victor-cordoba/rias-sailing/commit/e0d6ee81eea483f7a3dee51c2c1f4d9f1228f628) ⚓ Merge branch 'main' of https://github.com/victor-cordoba/rias-sailing into leon/project-thread-sr55wy
+- `03:53` [`75ae0e5`](https://github.com/victor-cordoba/rias-sailing/commit/75ae0e5e82b8600bce6274a2afe677111e3d7698) ⚓ Numera la 0.51.0 y cuenta cómo andan los tripulantes de una rueda a otra
+
+</details>
 
 ## La 0.50.0 · Version 0.50.0
 
