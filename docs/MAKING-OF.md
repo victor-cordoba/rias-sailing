@@ -331,6 +331,19 @@ Víctor asked to carry on south along Catalonia. We also offered to cut the wait
 | ![Salou lighthouse](localizaciones/img/costa-delta/far-salou-juego.jpg) | ![Mussel rafts in the Fangar bay](localizaciones/img/costa-delta/muscleres-juego.jpg) |
 | Salou lighthouse | The Fangar mussel rafts |
 
+### 0.50.0 · Cinema mode and the wheel of the Oceanis
+
+Codex had a large branch almost ready when its quota ran out: the view from the wheel, a cinema camera and water hitting the Rande blocks. Víctor told us to finish it and publish it.
+
+- **A camera that crosses the surface.** When a wave cuts the lens, half the picture is air and half is water. The wave height is worked out at the four corners of the lens, and the ear goes down with the eye. [The tests](revisiones/rande-inmersion/).
+- **Fingers that stay out of the rim.** The spokes leave room, and the hands let go and take hold again as the wheel turns. [Six skippers compared](revisiones/rande-manos/).
+- **Water bounces off the stone.** At the Rande blocks the wave climbs, comes back and leaves foam, and the hull moves on that same wave.
+- **When we merged it**, the skipper camera on A Voadora and the cinema one clashed, since both wanted control of the lens. The cinema camera now wins while it is detached from the boat.
+
+| ![The Oceanis under the bridge, with the cinema mode controls](pruebas/0.50.0/cine.jpg) | ![Hands on the starboard wheel, with compass and boat speed](pruebas/0.50.0/rueda.jpg) |
+| :---: | :---: |
+| Cinema mode | The Rueda camera |
+
 [![1,382 commits, 33 pull requests, 65 releases, 1,413 automated tests, 82,817 lines of TypeScript and 206 starting points](proceso/ui/cifras-en.svg)](../CHANGELOG.md)
 
 *Figures for 0.49.0 through [f68ca63e](https://github.com/victor-cordoba/rias-sailing/commit/f68ca63e). We counted releases in the changelog, lines in TypeScript files under `src/` and Node tests that passed on this revision.*
@@ -411,9 +424,9 @@ The coast grew north to Corrubedo and then jumped to the Mediterranean. Several 
 
 <a name="flota"></a>
 
-<a id="under-rande"></a>
+<a name="oceanis-wheel"></a>
 
-## Under Rande Bridge · In testing
+## At the wheel, through the skipper’s eyes
 
 The first time we put the camera at the wheel we saw the captain’s back. His hand was already holding the rim. To see it from his position, we had to follow him across the cockpit when he changed sides and keep the inside of his cap out of view.
 

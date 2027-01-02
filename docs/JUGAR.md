@@ -270,13 +270,27 @@ El Kraken, un Oceanis 34.1, llega desde el oeste con arrancada. Hay 77 m hasta l
 
 *Fotografía real de HombreDHojalata, mayo de 2021, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Busca los tirantes exteriores de la ampliación y los apoyos del [antiguo cargadero](revisiones/rande-cargadero/).*
 
-### En la rama de pruebas de Rande
+### Desde los ojos del patrón
 
-En el Oceanis, **Rueda** te sitúa en el puesto ocupado. `&ojos=1.68` ajusta la referencia de altura en metros sobre la teca, entre 1,51 y 1,76. Con `&ojos=atras` recuperas la cámara anterior. Gaspar conserva su encuadre exterior.
+En el Oceanis, **Rueda** te sitúa en el puesto ocupado, con las manos en el aro y los instrumentos delante. Añade `&ojos=1.68` a la dirección para ajustar la altura en metros sobre la teca, entre 1,51 y 1,76. Con `&ojos=atras` recuperas la cámara anterior. Gaspar conserva su encuadre exterior.
+
+<a name="modo-cine"></a>
+
+## Modo cine
+
+Está en la lista de cámaras de la navegación libre. También se abre con la tecla **C** o con [`?experiencia=rande&cine=1`](https://sailing.victorcordoba.com/?experiencia=rande&cine=1). No aparece en regatas, lecciones ni Fariña Express.
+
+- **Arriba**, el anclaje: **Vista actual**, **Seguir barco** o **Libre**. Al lado, el formato de la imagen.
+- **Óptica**: focal, campo y tercios. También puedes pellizcar.
+- **Cámara**: cuatro planos hechos (Través, Proa, Dron e Inmersión) y las flechas para moverte.
+- **Luz**: hora, cielo y exposición. Al salir vuelve el cielo que tenías.
+- **Ruta**: guarda dos o más marcas y dale a reproducir. El recorrido queda guardado en tu dispositivo.
+- **Abajo a la izquierda**, navegar o congelar, y la velocidad del tiempo, de ¼ a 2.
+- **Foto** prepara un PNG sin mandos. El icono de las esquinas esconde los botones; toca la imagen para recuperarlos.
 
 ### Una foto de la quilla
 
-Abre **Modo cine** en la lista de cámaras o pulsa **C**. En **Cámara → Inmersión** puedes bajar al agua desde proa. Arrastra para mirar, elige **Seguir barco** o **Libre** y pulsa **Foto**. **Dron** te saca del agua. En la rama de pruebas también puedes entrar con `?experiencia=rande&cine=1`.
+En **Cámara → Inmersión** bajas al agua desde proa. Arrastra para mirar y pulsa **Foto**. **Dron** te saca del agua.
 
 | Una foto real desde una lancha en Rande | La cámara de El Kraken bajo el agua |
 | --- | --- |
@@ -284,7 +298,7 @@ Abre **Modo cine** en la lista de cámaras o pulsa **C**. En **Cámara → Inmer
 
 *[Fotografía de juantiagues](https://commons.wikimedia.org/?curid=16994880), 2011, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). [Controles de la cámara y ejemplos de Rodas y Rande](revisiones/rande-inmersion/).*
 
-[Capturas y controles](pruebas/bajo-rande/) · [El eco bajo las vigas](revisiones/rande-audio/)
+[El eco bajo las vigas](revisiones/rande-audio/)
 
 ## Por Rande hasta San Simón y las Cíes
 
