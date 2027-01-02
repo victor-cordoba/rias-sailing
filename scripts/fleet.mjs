@@ -18,6 +18,12 @@ const snap=async key=>{
   await settle()
   await page.screenshot({path:'mar-flota-'+key+'.png',timeout:60000})
 }
+// En pausa la lista de cámaras espera abierta. Un toque en la mar la cierra.
+const fold=async()=>{
+  const {width,height}=page.viewportSize()
+  await page.touchscreen.tap(width*.45,height*.45)
+  await page.waitForFunction(()=>document.getElementById('cameras').hidden)
+}
 const gear=()=>page.locator('summary').tap()
 async function choose(id){
   await gear()
@@ -122,9 +128,10 @@ try{
   await snap('rueda')
   const cdp=await page.context().newCDPSession(page)
   const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{id:1,x,y}]:[]})
-  // The hub is near 679, 552. Clockwise movement turns to starboard.
-  await touch('touchStart',620,500)
-  await touch('touchMove',740,500)
+  // From the skipper's eyes the hub sits low, near 614, 770. Drag along
+  // the upper rim. Clockwise movement turns to starboard.
+  await touch('touchStart',500,712)
+  await touch('touchMove',735,712)
   await page.waitForFunction(()=>Number(document.querySelector('#tiller').value)>15)
   await snap('rueda-giro')
   await touch('touchEnd')
@@ -155,6 +162,7 @@ try{
   await snap('ilca-exterior')
   await ui('view').tap()
   await camera('boat-view')
+  await fold()
   await ui('scenic').tap()
   await snap('ligera')
   await ui('scenic').tap()
@@ -168,6 +176,7 @@ try{
     await camera('rig-view')
     await settle()
     assert.equal(await ui('rig-view').getAttribute('aria-pressed'),'true')
+    await fold()
     const rigHud=await ui('hud').textContent(),needle=await turn()
     await ui('scenic').tap()
     await snap('aparejo-'+id)
@@ -184,6 +193,7 @@ try{
     await ui('view').tap()
     await camera('boat-view')
     await settle()
+    await fold()
     await ui('location').tap()
     await page.waitForFunction(()=>document.querySelector('#chart-panel').matches(':modal'))
     assert.match(await ui('chart-bow').textContent(),/Proa 285°/)

@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## 0.50.0 · Modo cine y la rueda del Oceanis
+
+- **Modo cine**, en la lista de cámaras o con la tecla **C**. Sigue al barco, sube como un dron o baja al agua a ver la quilla. Se eligen focal, formato, luz y velocidad del tiempo, y dos marcas bastan para que la cámara haga el recorrido sola. **Foto** guarda un PNG sin mandos. [Cómo se usa](docs/JUGAR.md#modo-cine).
+- **Bajo el agua**, la ola corta la lente, la luz se apaga con la profundidad y el sonido se amortigua.
+- **El Oceanis, desde los ojos del patrón.** En la cámara **Rueda** ves sus manos en el aro, que sueltan y vuelven a coger al girar, y dos pantallas con rumbo y velocidad. [Antes y después](docs/COMO-SE-HIZO.md#rueda-oceanis).
+- **En el J/80**, las manos ya no atraviesan el prolongador de la caña al cambiar de banda.
+- **El agua rebota en los bloques de Rande**, con su espuma, y el barco nota esa ola.
+- **Cada golpe de mar suena cuando toca**, a proa o a popa, a la vez que el casco encuentra la ola.
+- Falta probar en un teléfono y un iPad reales la fluidez, el sonido bajo el agua y guardar la foto desde Safari.
+
 ## 0.49.0 · Hasta el Delta de l'Ebre, y a navegar antes
 
 - **El Garraf**, un mapa nuevo con trece salidas: Castelldefels, las 33 casetas de madera de Garraf, la cementera de Vallcarca, Sitges con su iglesia sobre el mar y Vilanova. [Entra directo](https://sailing.victorcordoba.com/?mapa=garraf).

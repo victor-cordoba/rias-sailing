@@ -15,7 +15,7 @@
 <p align="center">Con pantalla táctil, ratón o teclado. Sin instalar nada.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.49.0 del repositorio · 4 veleros · 206 salidas · 8 paseos"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.50.0 del repositorio · 4 veleros · 206 salidas · 8 paseos"></a>
 </p>
 
 <p align="center">
@@ -146,13 +146,15 @@ De popa hacia las Cíes, con el spinnaker arriba y el sol cayendo detrás.
 
 El relieve y las fotos aéreas de la costa son datos reales. También puedes navegar por Cangas, Aldán, Rande, San Simón, Bouzas, Alcabre, Samil, el río Lagares, Toralla, O Vao, Canido, Panxón y Monteferro.
 
-### Bajo Rande desde la rueda · En pruebas
+### Modo cine
 
-Mira por encima de la mayor de **El Kraken**. Al acercarte al puente verás pasar las vigas sobre la jarcia y oirás cruzar los camiones. Si prefieres escoger el encuadre, arrastra un dedo por el cielo. Tú sigues al timón.
+Abre la lista de cámaras y toca **Modo cine**, o pulsa **C**. Puedes seguir al barco, subir como un dron o meter la cámara bajo la quilla. Elige focal, formato y luz, guarda dos posiciones y el plano va solo de una a otra. **Foto** guarda un PNG sin mandos. [Cómo se usa](docs/JUGAR.md#modo-cine).
 
-[Ver la comparación desde el Oceanis](docs/pruebas/bajo-rande/) · [Cómo se hizo el paso](docs/COMO-SE-HIZO.md#bajo-rande)
+| ![El Oceanis bajo el puente de Rande, con los mandos del modo cine abiertos](docs/pruebas/0.50.0/cine.jpg) | ![La quilla del Oceanis vista desde debajo del agua](docs/pruebas/0.50.0/inmersion.jpg) |
+| :---: | :---: |
+| Un recorrido de cámara en Rande | **Inmersión**, bajo la quilla |
 
-Esta salida está en la rama de pruebas. El enlace de Rande de la tabla abre la vista de costa ya publicada.
+Y en el Oceanis, la cámara **Rueda** ya es la de los ojos del patrón: ves sus manos en el aro, el compás y la velocidad. [Antes y después](docs/COMO-SE-HIZO.md#rueda-oceanis).
 
 ## Hasta Arousa, Muros y Noia
 

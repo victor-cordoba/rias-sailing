@@ -15,7 +15,7 @@
 <p align="center">Touch screen, mouse or keyboard. Nothing to install. The game itself is in Spanish.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.49.0 · 4 boats · 206 starting points · 8 guided trips"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.50.0 · 4 boats · 206 starting points · 8 guided trips"></a>
 </p>
 
 <p align="center">
@@ -148,13 +148,15 @@ Downwind to the Cíes islands, spinnaker up and the sun dropping behind them.
 
 The terrain and aerial photos are real data. You can also sail around Cangas, Aldán, Rande, San Simón, Bouzas, Alcabre, Samil, the river Lagares, Toralla, O Vao, Canido, Panxón and Monteferro.
 
-### Under Rande Bridge at the wheel · In testing
+### Cinema mode
 
-Look up past the mainsail of **El Kraken**. As you approach the bridge, the girders pass above the rigging and you can hear trucks crossing the span. Drag a finger across the sky to frame your own shot. You stay at the helm.
+Open the camera list and tap **Modo cine**, or press **C**. Follow the boat, rise like a drone or drop the camera under the keel. Choose focal length, format and light, save two positions and the shot glides from one to the other. **Foto** saves a PNG with no controls on it. [How to use it](docs/JUGAR.md#modo-cine).
 
-[Compare views from the Oceanis](docs/pruebas/bajo-rande/) · [How we made the passage](docs/MAKING-OF.md#under-rande)
+| ![The Oceanis under Rande Bridge, with the cinema mode controls open](docs/pruebas/0.50.0/cine.jpg) | ![The keel of the Oceanis seen from under water](docs/pruebas/0.50.0/inmersion.jpg) |
+| :---: | :---: |
+| A camera move at Rande | **Inmersión**, under the keel |
 
-This start is on the test branch. The Rande link in the table opens the coastal view available on the live site.
+On the Oceanis, the **Rueda** camera now sees through the skipper's eyes, with both hands on the rim, the compass and the boat speed. [Before and after](docs/MAKING-OF.md#oceanis-wheel).
 
 ## On to Arousa, Muros and Noia
 

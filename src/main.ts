@@ -1158,11 +1158,12 @@ async function launch(){
     if(open)cinema?.check()
     cameraList.hidden=!open
     get('view').setAttribute('aria-expanded',String(open))
-    // En pausa hay tiempo para componer la foto y elegir la cámara.
-    if(open&&!paused)listTimer=window.setTimeout(()=>{
+    // En pausa dura más, para componer la foto. Al final se recoge: debajo
+    // quedan la carta y el botón de quitar los mandos.
+    if(open)listTimer=window.setTimeout(()=>{
       if(cameraList.contains(document.activeElement)&&cameraList.querySelector(':focus-visible'))listCameras(true)
       else listCameras(false)
-    },3600)
+    },paused?12000:3600)
   }
   for(const button of cameraList.querySelectorAll<HTMLButtonElement>('button[data-shot]'))button.onclick=()=>{
     look(button.dataset.shot as Shot)

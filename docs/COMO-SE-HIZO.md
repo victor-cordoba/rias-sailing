@@ -331,9 +331,22 @@ Víctor pidió seguir Cataluña hacia el sur. También ofrecimos acortar la espe
 | ![El faro de Salou](localizaciones/img/costa-delta/far-salou-juego.jpg) | ![Las muscleras del Fangar](localizaciones/img/costa-delta/muscleres-juego.jpg) |
 | El faro de Salou | Las muscleras del Fangar |
 
-[![1.382 commits, 33 pull requests, 65 versiones, 1.413 pruebas automáticas, 82.817 líneas de TypeScript y 206 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
+### 0.50.0 · Modo cine y la rueda del Oceanis
 
-*Cifras de la 0.49.0 hasta [f68ca63e](https://github.com/victor-cordoba/rias-sailing/commit/f68ca63e). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
+Codex tenía casi lista una rama grande cuando se quedó sin cuota: la mirada desde la rueda, una cámara de cine y el agua que golpea los bloques de Rande. Víctor dijo que la termináramos y la publicáramos.
+
+- **Una cámara que cruza la superficie.** Cuando la ola corta la lente, media imagen es aire y media es agua. Se calcula la altura de la ola en las cuatro esquinas del objetivo, y el oído baja con el ojo. [Las pruebas](revisiones/rande-inmersion/).
+- **Dedos que no atraviesan el aro.** Los radios de la rueda dejan hueco y las manos sueltan y vuelven a coger al girar. [Seis patrones comparados](revisiones/rande-manos/).
+- **El agua rebota en la piedra.** En los bloques de Rande la ola sube, vuelve y deja espuma, y el casco se mueve con esa misma ola.
+- **Al unirla**, la cámara del patrón de A Voadora y la de cine se pisaban: las dos querían mandar sobre la lente. Ahora manda la de cine mientras está suelta del barco.
+
+| ![El Oceanis bajo el puente, con los mandos del modo cine](pruebas/0.50.0/cine.jpg) | ![Las manos en la rueda de estribor, con el compás y la velocidad](pruebas/0.50.0/rueda.jpg) |
+| :---: | :---: |
+| El modo cine | La cámara Rueda |
+
+[![1.619 commits, 33 pull requests, 66 versiones, 1.491 pruebas automáticas, 84.760 líneas de TypeScript y 206 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
+
+*Cifras de la 0.50.0 hasta [647bab78](https://github.com/victor-cordoba/rias-sailing/commit/647bab78). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
 
 📒 **[Todos los commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 
@@ -409,9 +422,9 @@ La costa creció hacia el norte hasta Corrubedo y después saltó al Mediterrán
 
 <a name="flota"></a>
 
-<a id="bajo-rande"></a>
+<a name="rueda-oceanis"></a>
 
-## Bajo Rande · En pruebas
+## A la rueda, desde los ojos del patrón
 
 La primera vez que pusimos la cámara a la rueda solo vimos la espalda del capitán. La mano ya agarraba el aro. Para verla desde dentro había que seguir al patrón cuando cambiaba de banda y evitar que apareciera por dentro de su propia gorra.
 
