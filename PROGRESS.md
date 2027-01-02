@@ -823,3 +823,16 @@ Publicada a las 01:07 UTC del 2 de enero en `1e3acf17`. `/version.json` da 0.49.
 El navegador de pruebas recibe un 403 con una comprobación antirrobots del alojamiento, así que no se ha abierto el dominio con él. Con los archivos bajados de la web y servidos en local, Vigo, Ibiza y el Delta cargan con WebGPU por software sin errores.
 
 Para volver atrás: la 0.48.0, `5b698f2f`, huella `f12d13d2f417`.
+
+### 2 de enero de 2027 · 0.50.0 · La rueda en las manos y una cámara de cine
+
+Une sobre la 0.49.0 la rama `codex/bajo-rande` entera (`3e9842ee`, 230 commits), que su equipo dejó en revisión al quedarse sin turno. La cierra navegación por decisión del propietario, sin mejoras nuevas. Trae la postura y las manos en la rueda del Oceanis, el modo cine con su inmersión y el agua en las pilas de Rande.
+
+- **Cambios al unir**: la cámara Patrón de A Voadora espera mientras la de cine va suelta, la lancha ve la misma ola con rebote que usa el casco, y los botones con texto del modo cine ganan aire. En pausa, la lista de cámaras se quedaba abierta y tapaba la carta y «Ver paisaje»: ahora se recoge a los doce segundos.
+- **Node**: 1.491 pruebas, tipos y compilación, huella local `495218341272`.
+- **WebGL por software**: las once suites de [PUBLICAR](docs/PUBLICAR.md). Carta y flota, con la huella final. Las otras nueve, justo antes del ajuste de los doce segundos, que solo toca ese temporizador. La flota pasa entera con la entrada de Fariña pulsada desde el guion, como en las versiones anteriores, y su arrastre de la rueda se ha puesto al día con el aro nuevo.
+- **Modo cine**: los controles en nueve tamaños de pantalla y el uso completo en tableta, con foto vertical y horizontal. [Fichas de la versión](docs/pruebas/0.50.0/).
+- **WebGPU por software**: salida, pausa, cambio de cámara y A Voadora en Rande, las fotos y el recorrido del modo cine, la inmersión y volver a entrar, sin errores. `cinema-juego.mjs` no llega al final con WebGPU: cada toque tarda tanto aquí que la lista de cámaras ya se ha recogido cuando la busca. Ese último paso se ha comprobado aparte.
+- **Sin probar**: iPhone, iPad, fluidez, guardar la foto desde Safari y oír la inmersión con auriculares. La galería general sigue con las fotos de la 0.47.0.
+
+Para volver atrás: la 0.49.0, `1e3acf17`, huella `f1ec0f5c8466` en la web.
