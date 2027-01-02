@@ -7,7 +7,7 @@ import { bundle, bundleText, repack, repackStrip } from './relieve.mjs'
 /** La ría de Vigo: primero la base y después sus detalles, en este orden. */
 export const home = ['vigo', 'harbours', 'cies', 'alcabre', 'toralla', 'baiona', 'cabos']
 /** Mapas de fuera con una carpeta en geodata/. */
-export const maps = ['creus', 'eivissa', 'brava', 'bravasur', 'maresme', 'barcelona', 'garraf', 'daurada']
+export const maps = ['creus', 'eivissa', 'brava', 'bravasur', 'maresme', 'barcelona', 'garraf', 'daurada', 'dauradasur', 'delta']
 /** Las telas y maderas que `makeScene` espera en cualquier mapa. */
 const cloth = ['veneer', 'polyester', 'weave', 'satin'].map(n => 'j80/' + n + '.webp')
 

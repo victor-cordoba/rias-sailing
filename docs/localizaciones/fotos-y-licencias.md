@@ -73,6 +73,8 @@ Las de Baiona, las bateas, Vilagarcía, Vilaxoán, Carril, Cortegada, Cabo de Cr
 
 Las del Garraf y Tarragona (Sitges, Aiguadolç, Garraf, Tamarit, el anfiteatro y Torredembarra) son recortes de la ortofoto PNOA del Instituto Geográfico Nacional, CC BY 4.0 scne.es.
 
+Las de L'Ametlla de Mar, Cambrils y La Ràpita, también.
+
 ## Fotos que no están
 
 - Las que hizo Víctor en San Martiño. Son suyas y solo sirvieron de referencia.

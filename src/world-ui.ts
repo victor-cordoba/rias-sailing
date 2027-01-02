@@ -12,7 +12,9 @@ const notes:Record<WorldId,string>={
   maresme:'Calella, Sant Pol, Arenys y Mataró, con el tren en la orilla',
   barcelona:'La Barceloneta, el Port Vell, el Fòrum y Badalona',
   garraf:'Castelldefels, las casetas de Garraf, Sitges y Vilanova',
-  daurada:'Calafell, Torredembarra, Tamarit y la Tarragona romana'
+  daurada:'Calafell, Torredembarra, Tamarit y la Tarragona romana',
+  dauradasur:'Salou, Cambrils, Vandellòs y L’Ametlla de Mar',
+  delta:'L’Ampolla, las muscleras, la boca del Ebro y La Ràpita'
 }
 /** Races, tours and lessons are laid out on the Rías. */
 const only=['tours','open-tours','regatta','open-course','open-per','open-skies','open-drills','real-weather','real-now']

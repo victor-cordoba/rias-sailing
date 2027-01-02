@@ -37,7 +37,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   const {bounds}=world,loader=new PhotoLoader()
   // The whole coast from Begur to Barcelona is pale granite with pines.
   // From the Tordera on, its rivers leave coarse tawny sand.
-  const tawny=far.id==='maresme'||far.id==='barcelona'||far.id==='garraf'||far.id==='daurada'
+  const tawny=far.id==='maresme'||far.id==='barcelona'||far.id==='garraf'||far.id==='daurada'||far.id==='dauradasur'||far.id==='delta'
   const granite=far.id!=='creus'&&far.id!=='eivissa'
   const [strips,relief,fine,atlas,...rock]=await Promise.all([
     Promise.all((far.strips??[]).map(async name=>({name,bytes:new Uint8Array(await (await fetched(name)).arrayBuffer())}))),fetched('relieve.bin').then(r=>r.arrayBuffer()),finer(),loader.loadAsync(geodata+'mapa.webp'),
