@@ -788,3 +788,17 @@ La preparó Codex en `codex/publicar-0-47` (`62ff5d10`), sobre la 0.46.0. Su equ
 - **Sin probar**: iPhone, iPad y fluidez.
 
 Para volver atrás: la 0.46.0, `44e9ef29`, huella `1205c48b3769`.
+
+Publicada a las 23:12 UTC en `eb552655`. `/version.json` da 0.47.0 y `bdcd7e56197b`, y las 60 rutas de `scripts/qa/entrega-web.mjs` coinciden con `dist`.
+
+### 1 de enero de 2027 · 0.48.0 · A Voadora desde el volante
+
+Lo que Codex dejó a medias al quedarse sin turno, unido sobre la 0.47.0: `codex/rande-aleman` (`facd2e8c`), `codex/cabo-home` (`55c8c85d`), `codex/voadora-patron` (`41d6f85c`) y `codex/copas-en-picado` (`22e7ca97`), que solo tenía la nota de reserva. La corrección de las copas vistas desde el aire se escribió en esta entrega. `codex/bajo-rande` se queda fuera: su equipo la tiene en revisión.
+
+- **Node**: 1.352 pruebas, tipos y compilación, huella `f12d13d2f417`. Una prueba de la baliza de Cangas esperaba el halo antiguo en Cabo Home y Punta Subrido; se ha puesto al día con el tamaño nuevo.
+- **WebGL por software**: las once suites de [PUBLICAR](docs/PUBLICAR.md). Dos fallaron a la primera con el equipo cargado: la parte táctil de la travesía, con el timón averiado por tocar fondo, pasó repetida aparte; la de flota no llega a tocar la entrada de Fariña antes de que termine y pasa entera con esa entrada pulsada desde el guion, como en la 0.46.0.
+- **A Voadora**: giro y palanca con dos dedos en ocho tamaños de pantalla, el limitador, el teclado y el choque con el dedo puesto.
+- **WebGPU por software**: inicio, puesto de Patrón con el menú abierto, torre y luces de Cabo Home, y Rande desde el aire, sin errores. El selector de tripulación abre y cambia de personaje, pero `crew.mjs` no llega al final: cada toque tarda hasta minuto y medio en este equipo, igual que con la 0.47.0.
+- **Sin probar**: iPhone, iPad y fluidez. La galería general sigue con las fotos de la 0.47.0.
+
+Para volver atrás: la 0.47.0, `eb552655`, huella `bdcd7e56197b`.
