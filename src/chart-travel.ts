@@ -2,12 +2,15 @@ import {nearSpan} from './toralla-site.ts'
 import {keelDraft,shallow} from './samil-bank.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import {outlines,type WaterShape} from './hull-contact.ts'
+import type {WorldId} from './world.ts'
 import type {Obstacle,Sounding} from './navigation.ts'
 
 type Point={x:number,z:number}
 export type ChartTravel={check?:(p:Point)=>string,move:(p:Point)=>void,
   /** Leaves from one of the listed departures, by its place in the list. */
-  start:(site:number)=>void}
+  start:(site:number)=>void,
+  /** Opens the screen with every zone of the game, or the places of one. */
+  zones?:(id?:WorldId)=>void}
 
 type Footprint=Point & {radius:number,polygon?:Float64Array}
 type ShapeCache=Point & Pick<WaterShape,'dx'|'dz'|'heel'|'sections'|'halfSpacing'> & {parts:Footprint[]}

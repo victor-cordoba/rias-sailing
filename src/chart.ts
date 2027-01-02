@@ -1,7 +1,8 @@
 import {lens,powers} from './lens'
 import {fingers,fitView,pinchView,photoRect,roundLength,type Photo} from './chart-view'
 import {sightFrame,visualFix,lengthNM,chartMark} from './chart-sight'
-import {far,galicia,sources,world} from './world'
+import {far,galicia,sources,world,worlds,type WorldId} from './world'
+import {hereSaid} from './arrival'
 import {landmarks} from './landmarks'
 import {placeNames,type Box} from './chart-labels'
 import {locationCard} from './location'
@@ -142,6 +143,10 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     <dialog id="chart-panel" aria-label="Carta de juego" hidden>
       <div class="chart-row chart-head">
         <h2 id="chart-title">${world.sea}</h2>
+        <button type="button" id="chart-zones" aria-haspopup="dialog" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>
+          <span>Cambiar de zona</span><small>Estás en ${hereSaid}</small>
+        </button>
         ${layerTools}
         <button id="chart-center" title="Centrar en el barco" aria-label="Centrar en el barco">
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -200,6 +205,14 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
   const closest=()=>race?7:5
   const route=get('route') as HTMLSelectElement
   for(const [i,p] of starts.entries())route.add(new Option(p.name,String(i)))
+  if(travel?.zones){
+    get('zones').hidden=false
+    get('zones').onclick=()=>travel.zones!()
+    const others=document.createElement('optgroup')
+    others.label='Otras zonas'
+    for(const w of worlds)if(w!==world)others.append(new Option(w.name,'zona:'+w.id))
+    route.append(others)
+  }
   const locate=locationCard(height,openChart)
   const toggle=root.querySelector<HTMLButtonElement>('#location')!
   toggle.setAttribute('aria-expanded','false')
@@ -763,6 +776,14 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     get('close').focus({preventScroll:true})
   }
   route.onchange=()=>{
+    if(route.value.startsWith('zona:')){
+      const id=route.value.slice(5) as WorldId
+      // The course being followed stays on the list.
+      const [p]=plan.marks,i=p?starts.findIndex(o=>o.x===p.x&&o.z===p.z):-1
+      route.value=i<0?'':String(i)
+      travel!.zones!(id)
+      return
+    }
     if(route.value!=='')mark(starts[+route.value],route.value)
     else{clearPlan();draw()}
   }

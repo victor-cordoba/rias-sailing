@@ -183,8 +183,8 @@ label[for=wind] output{margin-left:auto}
 .port strong{font-size:17px;letter-spacing:-.02em}
 #settings #choose-place{width:100%;min-height:44px;font-weight:680;background:var(--ocean);color:var(--paper)}
 .settings-body #port-hint{margin:0 1px 9px}
-.zones{display:flex;gap:4px;margin-bottom:9px}
-#settings .zones button{flex:1 1 auto;padding:0 4px;min-height:44px;font-size:13.500px;font-weight:620;border-radius:22px;background:#eee0c9}
+.zones{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:9px}
+#settings .zones button{flex:1 1 auto;padding:0 10px;min-height:44px;font-size:13.500px;font-weight:620;border-radius:22px;background:#eee0c9}
 #settings .zones button[aria-pressed=true]{background:var(--ocean);color:var(--paper)}
 .photos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #settings .photos button{box-shadow:inset 0 0 0 1px var(--line)}
@@ -195,9 +195,11 @@ label[for=wind] output{margin-left:auto}
 #tours::after{content:'';flex:none;width:8px;height:8px;border:solid var(--sunset);border-width:2.500px 2.500px 0 0;transform:rotate(45deg)}
 #real-now{margin:8px 2px 14px;font-size:13.5px;line-height:1.4;color:var(--navy)}
 
-/* Los tres mapas, en una fila; lo que solo hay en las Rías no se ofrece fuera. */
-#maps{grid-template-columns:repeat(3,1fr);margin-bottom:16px}
-#maps small{display:none}
-#maps strong{font-size:13px}
-#settings #maps button>span{padding:6px 8px 8px}
+/* La zona en la que se navega y el paso a las demás; fuera no se ofrece lo que solo hay en las Rías. */
+#settings #change-zone{display:flex;align-items:stretch;width:100%;padding:0;margin-bottom:12px;overflow:hidden;text-align:left;border-radius:17px;background:var(--sand);color:var(--navy)}
+#change-zone img{flex:none;width:38%;height:auto;min-height:92px;object-fit:cover}
+#change-zone span{flex:1;align-self:center;padding:10px 12px}
+#change-zone small{display:block;font-size:12px;text-transform:none;letter-spacing:0;color:var(--dim)}
+#change-zone strong{display:block;font-size:17px;line-height:1.2;letter-spacing:-.02em}
+#change-zone em{display:inline-block;margin-top:7px;padding:5px 11px 6px;border-radius:14px;font-style:normal;font-size:13.500px;font-weight:700;background:var(--sunset);color:#fff}
 .far .rias-only{display:none!important}

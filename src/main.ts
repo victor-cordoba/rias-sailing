@@ -122,7 +122,8 @@ function drag(id:string,move:(x:number,y:number,height:number)=>void,end=()=>{})
   return release
 }
 import {far,galicia} from './world'
-import {worldMenu} from './world-ui'
+import {worldMenu,zonesScreen} from './world-ui'
+import {arriving} from './arrival'
 import {boardAgain,pack,unpack,voyageKey} from './saved'
 import {press} from './press'
 import {pace as keepPace,shares} from './pace'
@@ -182,7 +183,7 @@ async function launch(){
     try{localStorage.setItem('ria-averias',upsets.value)}catch{}
   })
   const journey=document.querySelector<HTMLProgressElement>('#tour-progress')!
-  const updateChart=installChart(land,obstacles,photos,{check:checkDeparture,move:moveTo,start:startFrom})
+  const updateChart=installChart(land,obstacles,photos,{check:checkDeparture,move:moveTo,start:startFrom,zones:id=>openZones(id)})
   const settings=document.querySelector<HTMLDetailsElement>('#settings')!
   const school=get('school'),skipper=get('skipper')
   const instruments=dashboard(windInView)
@@ -1263,6 +1264,16 @@ async function launch(){
     place.value=String(site)
     reset('ria')
   }
+  const openZones=zonesScreen({start(name){
+      const chart=get('chart-panel') as unknown as HTMLDialogElement
+      if(chart.open)get('chart-close').click()
+      startFrom(starts.findIndex(p=>p.name===name))
+    },boat:()=>({boat:s.launch?preferred:s.boat,launch:s.launch?.gear})})
+  for(const id of ['open-zones','change-zone'])get(id).onclick=()=>{
+    settings.open=false
+    schoolMenu(false)
+    openZones()
+  }
   get('choose-place').onclick=()=>{
     settings.open=false
     updateChart.openTravel()
@@ -2048,14 +2059,24 @@ async function launch(){
     frames++
     return true
   }
-  if(keeps){
+  let landfall=''
+  const arrival=arriving(),port=arrival?.place===undefined?-1:starts.findIndex(p=>p.name===arrival.place)
+  if(arrival&&port>=0){
+    // Straight to the place that was chosen, with the same boat.
+    preferred=boatId(arrival.boat??null)
+    motoring=arrival.launch
+    place.selectedIndex=port
+    reset('ria')
+    landfall=starts[port].name
+    welcome.greet()
+  }else if(keeps){
     if(!resume()){
       place.selectedIndex=firstStart
       get('light').value='sunset'
       get('light').dispatchEvent(new Event('change'))
       reset('ria')
     }
-    openTitle()
+    if(!arrival)openTitle()
   }
   window.addEventListener('pagehide',keep)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)keep()})
@@ -2453,9 +2474,9 @@ async function launch(){
         alert='¡Una hinchable a la deriva!'
         hint='Reman las tres y no van a ninguna parte'
       }
-      if(!alert&&welcome.shown(now,paused,!!title)){
-        alert='Sigues donde lo dejaste'
-        hint=paused?'Pulsa ▶ para seguir':'«Reiniciar salida», en el menú del logo, vuelve al inicio'
+      if(!alert&&welcome.shown(now,paused,!!title||!get('splash').hidden)){
+        alert=landfall?'Has llegado a '+landfall:'Sigues donde lo dejaste'
+        hint=landfall?far?far.name+' · Para volver, «Cambiar de zona» en el menú del logo':'De vuelta en las Rías de Galicia':paused?'Pulsa ▶ para seguir':'«Reiniciar salida», en el menú del logo, vuelve al inicio'
       }
       const rested=vigil?watchWords(vigil):dawn&&s.anchor&&s.time<dawn.until?dawn:undefined
       const passage=cruise&&!guide&&!arrived&&!practising&&!alert?rested??anchorWords(s,c)??stay.words(s)??updateChart.passage(s)??(s.launch?undefined:leeNote()):undefined

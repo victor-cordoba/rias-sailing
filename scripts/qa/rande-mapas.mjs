@@ -44,14 +44,14 @@ async function checkVoyages(){
 }
 async function play(world,name=world){
   await page.locator('#splash').waitFor({state:'hidden'})
-  await page.locator('#title .zarpar').waitFor()
   const chosen=await page.locator('#maps [aria-pressed=true]').getAttribute('data-map')
   assert.equal(chosen,world,'Se abrió otro mapa')
   // Tras el cambio ya se ha guardado la salida anterior y aún no
   // corre el reloj de la nueva. Comparar también las cartas intermedias.
   await checkVoyages()
   assert.deepEqual(await page.locator('#maps [data-map]').evaluateAll(cards=>cards.map(c=>c.dataset.map)),maps)
-  await tap('#title')
+  // Quien llega a un sitio elegido no pasa por la portada.
+  if(await page.locator('#title').count())await tap('#title')
   await page.locator('#title').waitFor({state:'detached'})
   const key=keyFor(world)
   await page.waitForFunction(k=>!!JSON.parse(localStorage.getItem(k))?.pose,key)
@@ -74,7 +74,9 @@ async function to(next){
   else{
     await tap('#settings summary')
     await tap('#departure')
+    await tap('#change-zone')
     await tap('#maps [data-map="'+next+'"]')
+    await tap('#zones-one [data-place] >> nth=0')
   }
   await page.locator('#maps [data-map="'+next+'"][aria-pressed=true]').waitFor({state:'attached'})
 }

@@ -111,3 +111,13 @@
 @media(max-height:440px){
   #chart-jump:not([hidden]){position:absolute;right:14px;bottom:70px;padding:4px 4px 4px 14px;box-shadow:0 3px 12px #021d3440}
 }
+/* The way to the other zones: beside the tools, or a line of its own on a narrow phone. */
+#chart-panel #chart-zones{display:flex;align-items:center;gap:8px;margin-right:auto;padding:0 14px;min-height:44px;white-space:nowrap;background:var(--sand);color:var(--navy);border:0}
+#chart-zones svg{color:var(--sunset)}
+#chart-zones small{display:none}
+@media(max-width:900px){#chart-panel .chart-head h2{display:none}}
+@media(max-width:620px){
+  #chart-panel .chart-head{flex-wrap:wrap}
+  #chart-panel #chart-zones{order:1;flex:1 0 100%;margin:0}
+  #chart-zones small{display:block;margin-left:auto;font-size:12.500px;font-weight:500;text-transform:none;letter-spacing:0;color:#4b5d6b}
+}

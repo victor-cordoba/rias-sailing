@@ -1,0 +1,65 @@
+/* Todas las zonas del juego en una pantalla, y los sitios de cada una. */
+#zones-screen{
+  width:min(980px,calc(100vw - 20px));height:min(800px,calc(100dvh - 2 * max(10px,env(safe-area-inset-top),env(safe-area-inset-bottom))));
+  max-width:none;max-height:none;margin:auto;padding:0;border:1px solid #fffa;border-radius:24px;
+  color:var(--navy);background:#fffaf2;box-shadow:0 20px 65px #031a2b59;overflow:hidden
+}
+#zones-screen[open]{display:flex;flex-direction:column}
+#zones-screen::backdrop{background:#0d263e99;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#zones-screen [hidden]{display:none!important}
+#zones-screen button{backdrop-filter:none;-webkit-backdrop-filter:none;touch-action:manipulation;border:0;box-shadow:none;color:var(--navy)}
+#zones-screen button:focus-visible{outline:3px solid var(--sunset);outline-offset:-3px}
+.zones-head{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 20px}
+.zones-head>div{flex:1;min-width:0}
+.zones-head h2{margin:0;font-size:24px;line-height:1.15;letter-spacing:-.04em}
+.zones-head p{margin:2px 0 0;font-size:14px;line-height:1.3;color:#3c4e5e}
+#zones-screen :is(#zones-back,#zones-close){display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border-radius:50%;background:#eee0c9}
+#zones-screen #zones-back{margin-left:-8px}
+#zones-screen svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.zones-body{position:relative;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 20px}
+#zones-map{position:relative;width:min(100%,600px);margin:0 auto 4px;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#2b7f92,#0f5066)}
+#zones-map img{display:block;width:100%;height:auto;aspect-ratio:720/384}
+#zones-map i{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:2px solid #fff;background:var(--ocean);pointer-events:none}
+#zones-map i.here{z-index:1;width:16px;height:16px;margin:-8px 0 0 -8px;border-width:3px;background:var(--sunset)}
+#zones-map button{position:absolute;min-height:44px;padding:0 15px;border-radius:22px;font-size:15px;font-weight:700;background:#fffaf2;box-shadow:0 2px 8px #0d263e40}
+#zones-map button.here{background:var(--sunset);color:#fff}
+#zones-map [data-group=rias]{left:13%;top:30%}
+#zones-map [data-group=creus]{right:20%;top:31%}
+#zones-map [data-group=eivissa]{right:25%;bottom:4%}
+#maps{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+#maps .zone-part:last-child{grid-column:1/-1}
+#zones-screen .zone-part{scroll-margin-top:4px}
+#zones-screen nav~.zone-part{scroll-margin-top:58px}
+#zones-screen h3{margin:16px 2px 8px;font-size:17px;font-weight:720;letter-spacing:-.02em}
+.zone-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+#maps .zone-part:not(:last-child) .zone-cards{grid-template-columns:1fr}
+#maps .zone-part:not(:last-child) img{aspect-ratio:320/130}
+#zones-screen .zone-cards button{position:relative;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:0;overflow:hidden;text-align:left;border-radius:16px;background:#fff;box-shadow:0 0 0 1px #122d3b20,0 3px 10px #0d263e14}
+.zone-cards img{display:block;width:100%;height:auto;aspect-ratio:320/170;object-fit:cover;background:#bfe0e2}
+.zone-cards button>span{display:block;padding:9px 12px 12px}
+.zone-cards strong,#zones-resume strong{display:block;font-size:16px;line-height:1.2;letter-spacing:-.02em}
+.zone-cards small,#zones-resume small{display:block;margin-top:3px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:450;line-height:1.3;color:#4b5d6b}
+#zones-screen .zone-cards button[aria-pressed=true]{background:#fff3d8;box-shadow:0 0 0 3px var(--sunset)}
+.zone-cards button[aria-pressed=true]::after{content:'Estás aquí';position:absolute;top:8px;left:8px;padding:3px 10px 4px;border-radius:12px;font-size:12.500px;font-weight:700;background:var(--sunset);color:#fff}
+#zones-screen #zones-resume{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:60px;padding:10px 18px;text-align:left;border-radius:16px;background:var(--sand)}
+#zones-resume::after{content:'';flex:none;width:9px;height:9px;border:solid var(--sunset);border-width:3px 3px 0 0;transform:rotate(45deg)}
+#zones-one nav{position:sticky;top:0;z-index:2;display:flex;gap:6px;margin:0 -20px;padding:6px 20px;overflow-x:auto;scrollbar-width:none;background:#fffaf2}
+#zones-screen nav button{flex:none;min-height:44px;padding:0 15px;border-radius:22px;font-size:14px;font-weight:620;background:#eee0c9}
+#zones-screen button.leaving{background:var(--sunset);color:#fff}
+#zones-screen button.leaving small{color:#fff}
+@media(max-width:620px){
+  .zones-head{padding-left:16px}
+  .zones-body{padding:0 14px 16px}
+  .zone-cards,#maps{gap:0 10px}
+  .zone-cards{gap:10px;grid-template-columns:1fr 1fr}
+  .zone-cards strong{font-size:14.500px}
+  .zone-cards small{font-size:12px}
+  .zone-cards button>span{padding:7px 10px 10px}
+  #zones-one nav{margin:0 -14px;padding:6px 14px}
+}
+@media(max-height:500px){
+  .zones-head{padding-block:5px}
+  .zones-head h2{font-size:20px}
+  .zones-head p{margin:0;font-size:13px}
+  #zones-map{width:min(100%,430px)}
+}

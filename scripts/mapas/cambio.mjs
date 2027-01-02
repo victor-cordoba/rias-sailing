@@ -15,11 +15,12 @@ page.on('pageerror',e=>errors.push(e.message))
 page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
 page.on('console',m=>{if(m.type()==='error'||/GL_INVALID|Invalid|validation/i.test(m.text()))errors.push(m.text().slice(0,300))})
 const click=s=>page.$eval(s,e=>e.click())
-const ready=()=>page.waitForFunction(()=>document.querySelector('#splash')?.hidden&&document.querySelector('#title .zarpar'))
+const ready=()=>page.waitForFunction(()=>document.querySelector('#splash')?.hidden)
 async function sail(name){
   await ready()
   const t=Date.now()
-  await click('#title .zarpar')
+  // Quien llega a un sitio elegido no pasa por la portada.
+  if(await page.locator('#title').count())await click('#title .zarpar')
   await page.locator('#title').waitFor({state:'detached'})
   await page.waitForTimeout(gpu?20000:12000)
   const data=await page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>ok(document.querySelector('body>canvas').toDataURL('image/jpeg',.9)))))
@@ -28,7 +29,7 @@ async function sail(name){
   console.log(name,await page.locator('#goal').textContent(),'|',await page.locator('#device').textContent(),Math.round((Date.now()-t)/1000)+' s')
 }
 const kept=()=>page.evaluate(()=>localStorage.getItem('ria-travesia'))
-const go=id=>Promise.all([page.waitForEvent('load'),page.evaluate(i=>document.querySelector('#maps [data-map='+i+']').click(),id)])
+const go=id=>Promise.all([page.waitForEvent('load'),page.evaluate(i=>{document.querySelector('#open-zones').click();document.querySelector('#maps [data-map='+i+']').click();document.querySelector('#zones-one [data-place]').click()},id)])
 await page.goto(process.env.SALIDA||'http://127.0.0.1:4173/')
 await sail('rias')
 await go('creus');await sail('creus')

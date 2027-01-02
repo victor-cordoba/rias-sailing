@@ -140,13 +140,12 @@
   </div>
 </div>
 <div id="departure-panel" hidden>
+  <button id="change-zone" type="button" aria-haspopup="dialog"><img alt="" width="320" height="170"><span><small>Estás en</small><strong id="zone-name"></strong><em>Cambiar de zona</em></span></button>
   <div class="port">
     <canvas id="port-map" width="660" height="192" aria-hidden="true"></canvas>
     <p><small>Tu salida</small><strong id="place-name"></strong></p>
     <button id="choose-place" type="button">Ir a otro punto en la carta</button>
   </div>
-  <h3 id="maps-label">Mapa</h3>
-  <div id="maps" class="photos" role="group" aria-labelledby="maps-label"></div>
   <label for="place">Empieza desde aquí</label>
   <select id="place" class="native" aria-describedby="port-hint"></select>
   <p id="port-hint">Toca un sitio y sales navegando desde él.</p>
@@ -259,6 +258,7 @@
 <nav id="school" aria-label="Qué hacer" hidden>
 <h2>¿Qué quieres hacer?</h2>
 <button id="ria" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3v13H3L13 3ZM16 7v9h5L16 7ZM3 19l3 2h12l3-2H3Z"/></svg><span><strong>Navegar libre</strong><small>A tu aire, por toda la ría</small></span></button>
+<button id="open-zones" type="button" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span><strong>Cambiar de zona</strong><small></small></span></button>
 <button id="open-tours" type="button" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="17" r="2.500"/><circle cx="19" cy="6" r="2.500"/><path d="M7.500 17h9a2.750 2.750 0 1 0 0-5.500H8A2.750 2.750 0 1 1 8 6h8.500"/></svg><span><strong>Paseos con piloto</strong><small>El barco te lleva por ocho rutas</small></span></button>
 <button id="regatta" type="button" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4q4-2 7 0t8 0v10q-4 2-8 0t-7 0M5 9q4-2 7 0t8 0M12 4v10"/></svg><span><strong>Regata</strong><small>Contra tres J/80, con salida y boyas</small></span></button>
 <button id="play-express" type="button" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h12l7-6h-6l-5 2H3l1 4ZM6 20h7M1 8h6M5 5h6M14 11l-4-3H9"/></svg><span><strong>Fariña Express</strong><small>Arcade nocturno de contrabando</small></span></button>
@@ -300,6 +300,17 @@
 </div>
 <p id="replay-short" role="status" hidden>Navega unos segundos y podrás volver a verlo.</p>
 </nav>
+<dialog id="zones-screen" aria-labelledby="zones-title">
+  <div class="zones-head">
+    <button type="button" id="zones-back" aria-label="Volver a todas las zonas" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <div><h2 id="zones-title"></h2><p id="zones-lead" role="status"></p></div>
+    <button type="button" id="zones-close" aria-label="Cerrar zonas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="zones-body">
+    <div id="zones-all"><div id="zones-map"></div><div id="maps"></div></div>
+    <div id="zones-one" hidden></div>
+  </div>
+</dialog>
 <dialog id="tours-screen" aria-labelledby="tours-title">
   <div class="tours-head"><h2 id="tours-title">Paseos con piloto</h2><button type="button" id="tours-close" aria-label="Cerrar paseos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <div class="tours-body">

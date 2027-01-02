@@ -1,7 +1,7 @@
 // Las salidas, repartidas por zonas y con una pista de lo que hay en cada una.
 import {stamped} from './assets.ts'
 import {zones as north} from './norte/zones.ts'
-import {far} from './world.ts'
+import {far,fars,type WorldId} from './world.ts'
 
 export const slug=(name:string)=>name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
 export const photo=(name:string)=>stamped('./ajustes/'+slug(name)+'.webp')
@@ -55,6 +55,9 @@ export const riaZones:Zone[]=[
 
 /** Los nombres son los de `starts` en navigation.ts. */
 export const zones:Zone[]=far?.zones??riaZones
+
+/** Las salidas de cualquier mapa, también de los que no están abiertos. */
+export const zonesOf=(id:WorldId):Zone[]=>fars.find(w=>w.id===id)?.zones??riaZones
 
 /** Fotos en lugar de la lista: una zona cada vez. Elegir una pulsa en la lista. */
 export function placePicker(list:HTMLSelectElement,root:HTMLElement,pick:(value:string)=>void){
