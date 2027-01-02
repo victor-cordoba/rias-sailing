@@ -802,3 +802,16 @@ Lo que Codex dejó a medias al quedarse sin turno, unido sobre la 0.47.0: `codex
 - **Sin probar**: iPhone, iPad y fluidez. La galería general sigue con las fotos de la 0.47.0.
 
 Para volver atrás: la 0.47.0, `eb552655`, huella `bdcd7e56197b`.
+
+### 2 de enero de 2027 · 0.49.0 · Hasta el Delta de l'Ebre, y a navegar antes
+
+Une sobre la 0.48.0 las ramas `garraf-tarragona` (`0e937992`), `costa-delta` (`fb1010d1`), `project-thread-4ct6vn` (`1c33eaf1`, agua de los puertos y muelles) y `project-thread-p74j2p` (`b4f73971`, arranque). Once mapas y 206 salidas. Los cuatro mapas nuevos entran en la lista del arranque rápido, con su agua de puerto.
+
+- **Node**: 1.413 pruebas, tipos y compilación, huella `eef5dc84d91d`.
+- **WebGL por software**: las once suites de [PUBLICAR](docs/PUBLICAR.md), pasadas con la 0.48.0, el arranque, el Garraf y la Costa Daurada ya unidos (huella `576ae98d84e5`). Lo que entró después solo cambia los mapas catalanes. La de flota falla al tocar la entrada de Fariña y pasa entera pulsándola desde el guion, como en las versiones anteriores. Con la huella final, el viaje por los once mapas en una misma pestaña con `scripts/qa/rande-mapas.mjs`: ninguna partida guardada cambia.
+- **WebGPU por software**: una salida de cada uno de los seis mapas con agua de puerto nueva, sin errores. Vigo se miró antes de unir ese cambio, que no toca las Rías.
+- **Arranque**: hasta la pantalla de inicio, con 10 Mbps simulados y dibujo por software, el Garraf pasa de 9,6 a 8,6 segundos. La Costa Daurada, de 9,2 a 8,3, antes de añadir su agua de puerto. La Costa Daurada Sur tarda 9,0 y el Delta, 9,9. Una pasada de cada uno.
+- **Memoria** en siete salidas de la Costa Daurada Sur y el Delta, antes de unir el agua: programa de 185 a 207 MB y texturas de 224 a 261 MB. Barcelona, con la misma medida, 228 a 245 y 226 a 235. El máximo de triángulos, 853.000 en La Ràpita. Con el agua y las fachadas lejanas, La Ràpita queda en 866.000 triángulos, 172 MB de programa y 240 de texturas.
+- **Sin probar**: iPhone, iPad y fluidez. La galería general sigue con las fotos de la 0.47.0.
+
+Para volver atrás: la 0.48.0, `5b698f2f`, huella `f12d13d2f417`.

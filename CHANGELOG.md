@@ -9,7 +9,7 @@
 - **Unas 28.000 casas sobre su planta real**, 184 playas con gente y el tren junto al mar.
 - **Puertos más creíbles de Blanes a Alcanar.** El agua de dentro ya no es turquesa, los muelles son de hormigón y asfalto en vez de parecer arena, y La Ràpita se distingue desde la bahía.
 - **Se elige entre 206 salidas** en los once mapas.
-- **El juego abre antes en el móvil.** Con una conexión de 10 Mbps simulada, la pantalla de inicio de Vigo pasa de 11,4 a 8,2 segundos, y la de Ibiza, de 33,9 a 22,8. El Garraf y la Costa Daurada tardan unos 8,4.
+- **El juego abre antes en el móvil.** Con una conexión de 10 Mbps simulada, la pantalla de inicio de Vigo pasa de 11,4 a 8,2 segundos, y la de Ibiza, de 33,9 a 22,8. Los cuatro mapas nuevos tardan entre 8 y 10.
 - **Los créditos del relieve** nombran ya al Institut Cartogràfic i Geològic de Catalunya en los mapas que usan sus datos.
 - Los alzados de los monumentos, las ventanas, casi todos los colores y el reparto de la gente son inventados. Falta probarlo en un teléfono real.
 
