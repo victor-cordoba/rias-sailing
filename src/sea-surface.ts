@@ -8,7 +8,7 @@ import {coastAt,seabed} from './seabed.ts'
 import {shipWaves} from './ship-waves.ts'
 import {glintFacets} from './sea-glint.ts'
 import {seaShade} from './sea-shade.ts'
-import {Fn,If,attribute,cameraPosition,cameraViewMatrix,dFdx,dFdy,float,int,mix,positionLocal,positionWorld,screenSize,
+import {Fn,If,attribute,cameraPosition,cameraViewMatrix,cameraWorldMatrix,dFdx,dFdy,float,int,mix,positionLocal,positionView,positionWorld,screenSize,
   cameraProjectionMatrix,smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
 
 // Four scales of the same baked spectrum, turned against each other so
@@ -68,14 +68,14 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
   const waves=waveLight(exposure),shade=seaShade(),ships=shipWaves(),tile=rippleTile()
   // lean: the sea of the saving quality, for devices that cannot keep up.
   // Same waves and colours, without the finest ripples and sparkles.
-  function material(look:'lean'|'balanced'|'cinematic'='balanced'){
+  function material(look:'lean'|'balanced'|'cinematic'='balanced',fromWater?:(normal:Flow)=>Flow){
     const cinematic=look==='cinematic',plain=look==='lean'
     const mat=new T.MeshPhysicalNodeMaterial({side:T.DoubleSide,ior:1.333,roughness:.2})
     const metres=positionWorld.xz
-    const eye=positionWorld.sub(cameraPosition)
+    const eye=fromWater?cameraWorldMatrix.mul(vec4(positionView,0)).xyz.toVar():positionWorld.sub(cameraPosition)
     const range=eye.length().toVar()
     const view=eye.div(range).toVar()
-    const rise=view.y.negate().max(.004)
+    const rise=(fromWater?view.y.abs():view.y.negate()).max(.004)
     const toward=view.xz.div(view.xz.length().max(.001))
     const reach=range.mul(2).div(cameraProjectionMatrix.element(int(1)).y.mul(screenSize.y))
     // Texel size for the reads that sit behind a branch.
@@ -131,6 +131,13 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
     const lost=glint?.lost??blurred,visible=glint?slope.add(glint.slope).toVar():slope
     // A facet turned away from the eye hides behind its neighbour.
     const mean=vec3(visible.x.negate(),1,visible.y.negate()).normalize()
+    // The lower face sees the same sea mesh, ship wakes, spectrum, ripples
+    // and clock. Only its optical boundary conditions differ.
+    if(fromWater){
+      mat.fog=false
+      mat.fragmentNode=vec4(fromWater(mean),1)
+      return mat
+    }
     // Far off, the slopes that lean to the eye are the ones that show. They
     // mirror higher, darker sky and let more of the deep blue through.
     const tipped=blurred.sqrt().mul(smoothstep(.04,.42,rise).oneMinus()).mul(calm.mul(.5).add(.5))
@@ -160,8 +167,12 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
     // Solid against the stones, and only strands further out.
     const near=smoothstep(0,width,coast.shore.add(torn.sub(.5).mul(width).mul(1.1))).oneMinus()
     const wash=near.mul(near).mul(surge.mul(.55).add(.45)).mul(coast.own.oneMinus()).mul(swell.open.mul(1.2).add(coast.sand.mul(.4)).add(.12).min(1))
+    // La película del casco y el mar comparten el material. En los dos
+    // la atenuación es gris salvo por la cresta que toca el hormigón.
+    const shadeAndWash=attribute('color','vec3'),dim=shadeAndWash.x
+    const wall=shadeAndWash.y.sub(dim)
     const froth=Fn(()=>{
-      const cap=float(crest).toVar(),web=float(lace).toVar(),shore=float(wash).toVar(),white=float(0).toVar()
+      const cap=float(crest).toVar(),web=float(lace).toVar(),shore=float(wash.max(wall)).toVar(),white=float(0).toVar()
       const at=vec2(metres).toVar(),blur=float(smear).toVar(),haze=smoothstep(30,160,range).toVar()
       If(cap.max(web).max(shore).greaterThan(.02),()=>{
         const read=(span:number)=>texture(bubbles(),at.div(span)).level(blur.mul(256/span).max(1).log2()).r
@@ -174,7 +185,6 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
 
     const cosine=normal.dot(view).negate().clamp(0,1)
     const fresnel=cosine.oneMinus().pow(5).mul(.98).add(.02)
-    const dim=attribute('color','vec3').x
     const water=shade.apply(colour.mul(dim),view.reflect(normal),fresnel,cinematic,!plain)
     mat.colorNode=vec4(mix(water,vec3(.80,.85,.85).mul(dim),froth),1)
     // GGX width of the slopes below one pixel. Its long tails would burn half

@@ -64,7 +64,7 @@ Las copias de [esta carpeta](pruebas/bajo-rande/fotos/) son versiones a escala d
 | [Cangas y su ladera](pruebas/bajo-rande/fotos/cangas-panorama.jpg) | [Cangas do Morrazo (24-10-2008)](https://commons.wikimedia.org/?curid=9896127) · Iago Pillado, 2008 | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | [Oceanis 35.1](pruebas/bajo-rande/fotos/oceanis-35.jpg) | [Beneteau Oceanis 35.1 sailboat 5774](https://commons.wikimedia.org/?curid=110464670) · Ahunt, 2021 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
-Para la bañera y las ruedas del **Oceanis 34.1**, consultar las [fotos de Beneteau y las medidas del puesto](https://github.com/victor-cordoba/rias-sailing/tree/7b4436ec26f20eaf51b3dd2da6e43c42c3bb7eb9/docs/revisiones/rande-consola). El 35.1 sirve de referencia de la familia en navegación. Sus dimensiones y herrajes son distintos.
+Para la bañera y las ruedas del **Oceanis 34.1**, consultar las [fotos de Beneteau y las medidas del puesto](revisiones/rande-consola/). El 35.1 sirve de referencia de la familia en navegación. Sus dimensiones y herrajes son distintos.
 
 [sa4]: https://creativecommons.org/licenses/by-sa/4.0/
 [sa3]: https://creativecommons.org/licenses/by-sa/3.0/

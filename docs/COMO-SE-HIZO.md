@@ -409,6 +409,26 @@ La costa creció hacia el norte hasta Corrubedo y después saltó al Mediterrán
 
 <a name="flota"></a>
 
+<a id="bajo-rande"></a>
+
+## Bajo Rande · En pruebas
+
+La primera vez que pusimos la cámara a la rueda solo vimos la espalda del capitán. La mano ya agarraba el aro. Para verla desde dentro había que seguir al patrón cuando cambiaba de banda y evitar que apareciera por dentro de su propia gorra.
+
+| Antes, detrás del patrón | Ahora, en el puesto de estribor |
+| --- | --- |
+| ![Dos ruedas y el capitán de espaldas](pruebas/bajo-rande/rueda-antes.webp) | ![Las dos manos, el compás y la rueda de estribor](pruebas/bajo-rande/rueda-ahora.webp) |
+
+Acercar el plano de corte también se llevaba un trozo de las mangas. Al final usamos dos listas de triángulos de una misma persona. El ojo ve sus brazos y su cuerpo. El sol sigue viendo la silueta entera y proyecta la sombra de la gorra. Las palmas siguen el aro incluso al soltar una mano para volver a agarrarlo.
+
+![El Oceanis frente a las vigas y los tirantes al ponerse el sol](pruebas/bajo-rande/ocaso-ahora.webp)
+
+Desde el agua se distingue un detalle que la foto aérea oculta. Entre los tableros entra luz. Montamos [la estructura en gris](revisiones/rande-estructura/) y comparamos los apoyos con fotos desde la ría. En la ladera aparecieron [ochenta tejados en el aire](revisiones/rande-tejados/). Eran restos de las antiguas casas de referencia que seguían ahí después de incorporar las viviendas de la cartografía.
+
+Al pasar por debajo cambian tres cosas a distinto ritmo. Primero se oye cómo se acercan los vehículos. Al cruzar el vano, las vigas tapan parte del cielo. Con el sol bajo a popa, la sombra de la carretera llega a la vela mucho después. Cada vehículo usa el mismo reloj para el dibujo y [el sonido que llega desde arriba](revisiones/rande-audio/).
+
+[Comparar las tres fases de la sombra](pruebas/bajo-rande/) · [Fotos de referencia y método](VISUAL_REFERENCES.md) · [Seis escenas para navegar](CINEMATIC_DIRECTION.md)
+
 ## Los barcos
 
 **Los barcos del juego son propios.** No se compró ninguno. Sí descargamos un modelo libre, el [ILCA 7 de olli tuunanen](../assets/ilca7/), con licencia MIT. Sirve para comparar proporciones y no aparece en el juego. Los cuatro cascos se construyen con código TypeScript propio, a partir de medidas públicas y fotos que solo sirvieron para mirar.

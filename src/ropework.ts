@@ -117,6 +117,29 @@ export function running(mesh:T.Mesh,reach:Reach){
     uv.needsUpdate=true
   }
 }
+// The two primary winches strip on the same side of their drum. The
+// starboard fall therefore has farther to travel to reach the cockpit.
+// Drape the loose end over the moulding, then the padded backrest. It
+// lands outside the later turns so they never cut through the fall.
+function cruiserTail(feed:Point[],side:number){
+  const outer=1.276+.014*side
+  function to(b:Point,c:Point,d:Point,n:number){
+    const curve=new T.CubicBezierCurve3(...[feed[feed.length-1],b,c,d].map(p=>new T.Vector3(...p)))
+    for(let i=1;i<=n;i++)feed.push(curve.getPoint(i/n).toArray())
+  }
+  const x=feed[feed.length-1][0]
+  to([x,1.933,3.161],[side*(outer+.016),1.743,3.223],[side*outer,1.743,3.224],12)
+  feed.push([side*1.252,1.743,3.224])
+  to([side*1.229,1.743,3.223],[side*1.228,1.728,3.216],[side*1.217,1.714,3.208],6)
+  to([side*1.198,1.701,3.199],[side*1.175,1.71,3.19],[side*1.165,1.689,3.173],6)
+  to([side*1.159,1.655,3.158],[side*1.162,1.514,3.143],[side*1.162,1.514,3.19],10)
+  for(let i=1;i<=55;i++){
+    const a=i*Math.PI/12,lead=.014*(1-T.MathUtils.smoothstep(i,0,5))
+    const hinge=Math.cos(a)>0?.007*(1-T.MathUtils.smoothstep(Math.abs(Math.sin(a)),.46,.60)):0
+    feed.push([side*(1.07+(.078+lead)*Math.cos(a)),1.507+i*(.02925/55)+hinge,3.19+.143*Math.sin(a)])
+  }
+}
+
 // Bottom of the drum at y. Feed tangentially, follow the barrel upwards,
 // then strip the tail through the jaws. Keep the socket open for a handle.
 // `spin` takes the parts that turn with the drum: both cheeks of the
@@ -139,18 +162,18 @@ export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],c
     feed.push([x+w*Math.cos(a),h+(level-.009-h)*lift,z+w*Math.sin(a)])
   }
   const side=Math.sign(x)
-  feed.push([x+radius+.009,level-.009,z+.081],[x+radius+.009,level-.022,z+.145],
+  feed.push([x+radius+.009,level-.009,z+.081])
+  const primary=turns===4&&Math.abs(x)>1
+  if(!primary)feed.push([x+radius+.009,level-.022,z+.145],
     [x+radius,level-.089,z+.217],[x+radius-.047*side,level-.149,z+.32])
   if(turns===4&&Math.abs(x)<1){
     // Fall into the halyard bag on the aft face of the coachroof.
     feed.push([x-.01*side,1.668,1.13],[side*.55,1.575,1.15],[side*.53,1.5,1.12],[side*.525,1.42,1.115])
-  }else{
+  }else if(primary)cruiserTail(feed,side)
+  else{
     const deck=turns===3?.772:1.506
     const centreX=side*(turns===3?.785:1.07)
     const edge=turns===3?z+.29:3.036
-    if(turns===4&&Math.abs(x)>1){
-      feed.push([x+radius-side*.074,1.8,3.35],[side*1.228,1.789,3.38],[side*1.17,1.69,3.39])
-    }
     const radiusX=turns===3?.067:.078
     for(let i=0;i<=55;i++){
       const a=i*Math.PI/12

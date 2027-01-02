@@ -1,3 +1,4 @@
+import {fromCollar,crewShadowLayer} from './crew-visor.ts'
 import {stamped} from './assets.ts'
 import * as T from 'three/webgpu'
 import {dress,type Body} from './crew-body.ts'
@@ -115,7 +116,7 @@ export function atEase(body:Body,{index,ease,easeNormal}:Hands,bone='hand.L'):Bo
   return {...body,geo}
 }
 
-// At the wheel the fists stay closed and only the hem changes.
+// At the wheel the skipper articulates the fingers independently of the hem.
 export function onFeet(id:Role,body:Body,given:Hands,steering=false){
   // Hands of another version of the model would tear this one.
   const reach=given.index.length?given.index[given.index.length-1]:-1
@@ -169,6 +170,18 @@ export function onFeet(id:Role,body:Body,given:Hands,steering=false){
   const group=new T.Group()
   group.add(mesh)
   const parts:{dispose():void}[]=[geo]
+  let aboard:T.SkinnedMesh|undefined
+  function firstPerson(on:boolean){
+    if(on&&!aboard){
+      aboard=fromCollar(mesh,header)
+      group.add(aboard)
+      parts.push(aboard.geometry)
+    }
+    if(aboard){
+      aboard.visible=on
+      mesh.layers.set(on?crewShadowLayer:0)
+    }
+  }
   function apply(pose:Pose){
     solve(pose.frames,pose.shafts,true)
     finger(pose.open)
@@ -276,7 +289,7 @@ export function onFeet(id:Role,body:Body,given:Hands,steering=false){
     g.computeVertexNormals()
     return g
   }
-  return {group,pose,solve,geo,height:frame.hip+frame.head+.24,dispose(){
+  return {group,mesh,pose,solve,geo,firstPerson,height:frame.hip+frame.head+.24,dispose(){
     group.removeFromParent()
     for(const part of parts)part.dispose()
   }}

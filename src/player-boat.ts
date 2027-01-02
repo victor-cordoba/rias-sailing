@@ -185,7 +185,7 @@ export function boatLocker(root:T.Group){
     boom.position.set(0,cut.main[0],cut.main[1])
     const stow=reefs(id)&&front?stowage(boom,group,cut.main,front):undefined
     let hiker:ReturnType<typeof dinghyPose>|undefined
-    const update:(helm:number,load:number,board:number,lift:number,hand?:[number,number,number])=>void=({j80:sport,cat16:buildCat,ilca:buildDinghy,oceanis:buildCruiser})[id](group,tiller,boom)
+    const update:(helm:number,load:number,board:number,lift:number,hand?:[number,number,number],state?:State)=>void=({j80:sport,cat16:buildCat,ilca:buildDinghy,oceanis:buildCruiser})[id](group,tiller,boom)
     const cat=id==='cat16'
     const locker=isRigged(id)?lockers[id]:undefined
     let worn=locker?.livery
@@ -260,7 +260,7 @@ export function boatLocker(root:T.Group){
       if(id==='ilca')hiker=inWater(s)?undefined:dinghyPose(s,helm)
       // In the crewless inspection and studio poses the tail rests on the
       // sole. The onboard camera still shares the helmsman's hand position.
-      update(helm,load,s.board,s.capsize?0:rudderLift(s,level),showHelm||showCrew?hiker?.sheet:undefined)
+      update(helm,load,s.board,s.capsize?0:rudderLift(s,level),showHelm||showCrew?hiker?.sheet:undefined,s)
       if(crew&&foresail)return crew(s,idCrew,helm,boom,jib,foresail,showHelm,showCrew)
     }
     return {id,group,tiller,mainsail,foresail,set,get hiker(){return hiker},face:undefined as ReturnType<typeof set>}

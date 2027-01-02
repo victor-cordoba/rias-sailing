@@ -2,6 +2,8 @@
 
 [Dirección de seis escenas](CINEMATIC_DIRECTION.md) · [Fotos, encuadres y estudio del movimiento](VISUAL_REFERENCES.md) · [Créditos](ASSETS.md) · [Calidad visual](VISUAL_QA.md) · [Cómo se hizo](COMO-SE-HIZO.md)
 
+El agarre, la postura y la cámara de cine que se documentan aquí pertenecen al estudio de `codex/bajo-rande`. La salida jugable de la 0.45 conserva la vista de rueda de la 0.44.
+
 | Rande desde San Simón, 24 de julio de 2026 | El simulador desde una posición estimada en la ensenada |
 | --- | --- |
 | [![Dos torres detrás de los reflejos del sol sobre la ría](pruebas/bajo-rande/fotos/rande-san-simon.jpg)](https://commons.wikimedia.org/?curid=201448171) | [![El brillo en la nueva superficie y las dos orillas](revisiones/rande-reflejos/ahora.jpg)](revisiones/rande-reflejos/) |
@@ -16,7 +18,7 @@ Para juzgar esta vista conviene tapar un instante la mitad superior. La foto con
 2. **Separar escala y acabado.** Usar metros y coordenadas de la carta. Proyectar al menos dos puntos reconocibles de la fotografía. Comprobar apoyos, silueta y huecos con un material gris. En [Coto Wagner](revisiones/rande-cargadero/) se exportan las mismas 846 piezas que se dibujan en la vista próxima, con cinco cámaras y una figura de 1,75 m en Blender. La guía de escala queda fuera del juego.
 3. **Iluminar la geometría.** Mirar al mediodía y a contraluz, de pie y a ras de agua. Comprobar por separado el disco solar, la dirección de la luz sobre cubierta, la porción de cielo tapada por el puente y el reflejo del agua. La [altura de los pilonos](revisiones/rande-cotas/) afecta tanto al perfil como al recorrido de la sombra.
 4. **Asignar el material a escala.** Medir una repetición en metros. Conservar el color en sRGB y los datos de rugosidad, relieve y oclusión en lineal. La chapa se pule en los bordes de uso y pierde respuesta metálica donde se oxida. Las marcas de sal se quedan en la pared. La franja de humedad cambia con el nivel de agua.
-5. **Dar una causa a cada movimiento.** Registrar el mismo instante de física para casco, aparejo, reflejo, cámara y sonido. Separar el movimiento del barco de la compensación del cuello. En la [rueda](https://github.com/victor-cordoba/rias-sailing/tree/7b4436ec26f20eaf51b3dd2da6e43c42c3bb7eb9/docs/revisiones/rande-manos), el eje y la tangente del aro guían los huesos de los dedos. Comparar la mano apoyada y el cambio de agarre, con giro en los dos sentidos.
+5. **Dar una causa a cada movimiento.** Registrar el mismo instante de física para casco, aparejo, reflejo, cámara y sonido. Separar el movimiento del barco de la compensación del cuello. En la [rueda](revisiones/rande-manos/), el eje y la tangente del aro guían los huesos de los dedos. Comparar la mano apoyada y el cambio de agarre, con giro en los dos sentidos.
 6. **Volver a navegar.** Repetir el encuadre, girar la cabeza, cruzar los cambios de detalle y salir del plano por otra ruta. Revisar movimiento, entorno y sonido por separado. Guardar el instante del fallo, una imagen anterior, la corrección y los límites que queden.
 
 ## De la ortofoto al hierro
@@ -35,13 +37,11 @@ Los [cinco mapas de superficie](ASSETS.md#coto-wagner--superficies-y-señales-de
 
 ## El puesto del patrón
 
-El agarre, la postura y la cámara de cine que se documentan aquí pertenecen al estudio de `codex/bajo-rande`. La salida jugable de la 0.45 conserva la vista de rueda de la 0.44.
-
 | Referencia de agarre | Juego, antes a la izquierda y después a la derecha |
 | --- | --- |
-| [![Mano y puño de la chaqueta bajo la lluvia](pruebas/bajo-rande/fotos/patron-rueda.jpg)](https://commons.wikimedia.org/?curid=105000140) | [![Tres parejas de agarres sobre el cuero](pruebas/bajo-rande/ensayo-agarre.webp)](https://github.com/victor-cordoba/rias-sailing/tree/7b4436ec26f20eaf51b3dd2da6e43c42c3bb7eb9/docs/revisiones/rande-manos) |
+| [![Mano y puño de la chaqueta bajo la lluvia](pruebas/bajo-rande/fotos/patron-rueda.jpg)](https://commons.wikimedia.org/?curid=105000140) | [![Tres parejas de agarres sobre el cuero](revisiones/rande-manos/contacto.webp)](revisiones/rande-manos/) |
 
-*[Sadarama](https://commons.wikimedia.org/?curid=105000140), Skagerrak, 2021, [CC BY-SA 4.0][sa4]. La foto ilustra la flexión de la mano y el apoyo del puño. Las [medidas y referencias del Oceanis 34.1](https://github.com/victor-cordoba/rias-sailing/tree/7b4436ec26f20eaf51b3dd2da6e43c42c3bb7eb9/docs/revisiones/rande-consola) se comprueban aparte.*
+*[Sadarama](https://commons.wikimedia.org/?curid=105000140), Skagerrak, 2021, [CC BY-SA 4.0][sa4]. La foto ilustra la flexión de la mano y el apoyo del puño. Las [medidas y referencias del Oceanis 34.1](revisiones/rande-consola/) se comprueban aparte.*
 
 La prueba decisiva está en los centímetros entre la camisa, la muñeca y el aro de 28 mm. Una pinza sin penetración aún puede parecer rígida. Se mira también la continuidad de la manga, la trayectoria del codo y el contacto al soltar la rueda. Queda mejorar la piel, la costura de los puños y la transición a otras tareas de cubierta.
 
@@ -60,11 +60,11 @@ Inventario de la rama `codex/bajo-rande` al 1 de enero de 2027. Estas decisiones
 | glTF, GLB, Meshopt y WebAssembly | [GLTFLoader con MeshoptDecoder](../src/models.ts). Se conservan los GLB instalados. Antes de introducir Draco, medir bytes, tiempo hasta que se ve el primer modelo y memoria frente a Meshopt con el mismo casco. |
 | WebP, Web Workers, ASTC, KTX2 y Basis Universal | [Empaquetado de fotos](../src/photo-pack.ts) en workers para tarjetas compatibles. El resto conserva la imagen. Probar el cambio entre foto normal y comprimida al cruzar teselas. KTX2 con Basis requiere comparar la descarga, la transcodificación y la calidad del color y las normales en Safari. |
 | Instancias, visibilidad y carga progresiva | Se agrupan perfiles repetidos, edificios por celdas y árboles por zonas. El tamaño de los lotes determina cuánto excluye el frustum. Se comprueba desde el mar si ocultar lo que queda tras el terreno elimina una silueta visible. Una foto de los primeros cuadros puede adelantarse a la carga de las casas. |
-| Blender, Python, Playwright y FFmpeg | Blender 4.3.2 sin ventana con Cycles y [Python](../scripts/blender/rande-cargadero.py). La escena de juego se inspecciona en Chromium mediante Playwright Core 1.56.1 con Node 24.22.3. FFmpeg 7.1.5 monta los fotogramas y el audio estéreo. [Vídeo, contactos e impulsos](https://github.com/victor-cordoba/rias-sailing/tree/7b4436ec26f20eaf51b3dd2da6e43c42c3bb7eb9/docs/revisiones/rande-video). |
+| Blender, Python, Playwright y FFmpeg | Blender 4.3.2 sin ventana con Cycles y [Python](../scripts/blender/rande-cargadero.py). La escena de juego se inspecciona en Chromium mediante Playwright Core 1.56.1 con Node 24.22.3. FFmpeg 7.1.5 monta los fotogramas y el audio estéreo. [Vídeo, contactos e impulsos](revisiones/rande-video/). |
 
 ## Calidad de juego y calidad de salida
 
-La navegación exige respuesta inmediata al timón. La [cámara de cine](https://github.com/victor-cordoba/rias-sailing/tree/7b4436ec26f20eaf51b3dd2da6e43c42c3bb7eb9/docs/revisiones/rande-cine) permite detener la acción y cambiar formato y óptica. El rodaje de control genera una imagen por instante de física antes de montar el vídeo. Un fichero de 30 fotogramas por segundo solo describe la reproducción. La velocidad de navegación requiere medir tiempos de cuadro en el propio dispositivo.
+La navegación exige respuesta inmediata al timón. La [cámara de cine](revisiones/rande-cine/) permite detener la acción y cambiar formato y óptica. El rodaje de control genera una imagen por instante de física antes de montar el vídeo. Un fichero de 30 fotogramas por segundo solo describe la reproducción. La velocidad de navegación requiere medir tiempos de cuadro en el propio dispositivo.
 
 Las metas siguen siendo 16,7 ms por cuadro a 60 Hz y 33,3 ms a 30 Hz. Los ensayos de Cloud usan una GPU por software y permiten comprobar superficies, continuidad y errores de compilación. Quedan pendientes las medidas de MacBook Pro M3, iPad Pro 11 y iPhone 16 Pro en Safari, incluidas memoria, rotación de pantalla, pérdida de contexto y recuperación.
 

@@ -1,4 +1,7 @@
 import {cruiserRig} from './cruiser-shrouds.ts'
+import {binnacle,instruments} from './cruiser-instruments.ts'
+import {leatherRim} from './cruiser-rim.ts'
+import type {State} from './sim.ts'
 import {extrusion} from './extrusion.ts'
 import {lifebuoy} from './lifebuoy.ts'
 import {guards} from './guards.ts'
@@ -280,12 +283,7 @@ function joinery(boat:T.Group,deck:Parts,metal:Parts,rig:ReturnType<typeof lines
     metal.panel(hx,1.701,3.67,.203,.026,.162,.035,alloy,'aft')
     metal.rod([hx,1.7,3.68],[hx,1.7,3.825],.042,steel)
     deck.panel(hx,1.745,3.55,.288,.127,.144,.036,ivory)
-    deck.panel(hx,1.815,3.614,.253,.022,.145,.021,carbon,'aft')
-    deck.panel(hx,1.824,3.634,.219,.006,.095,.01,0x274551,'aft',true)
-    deck.panel(hx,1.883,3.645,.243,.012,.053,.006,graphite)
-    for(const offset of [-.11,-.07,-.03,.01,.05,.09]){
-      deck.box(hx+offset,1.761,3.638,.019,.01,.007,steel)
-    }
+    binnacle(deck,metal,hx)
     // The fixed stainless binnacle arch sits clear of the rotating rim.
     for(const k of [-1,1])metal.disc(hx+k*.102,1.864,3.531,.012,.107,steel)
     metal.loft(Array.from({length:15},(_,i)=>{
@@ -295,8 +293,6 @@ function joinery(boat:T.Group,deck:Parts,metal:Parts,rig:ReturnType<typeof lines
         return [hx+r*Math.cos(a),1.971+r*Math.sin(a),3.531+.012*Math.sin(t)]
       })
     }),steel)
-    metal.disc(hx,1.869,3.54,.065,.019,alloy)
-    deck.disc(hx,1.888,3.54,.056,.026,glass)
     // Aft lockers and stainless mooring cleats.
     deck.panel(side*1.446,1.03,4.402,.236,.409,.698,.042,ivory)
     // The seat starts behind the calves of whoever stands at the wheel.
@@ -412,9 +408,10 @@ function standingRig(deck:Parts,metal:Parts,boom:T.Group,rig:ReturnType<typeof l
   }
 }
 
-function steering(parent:T.Group,side:number){
+function steering(parent:T.Group,side:number,grip:T.Mesh){
   const wheel=new T.Group(),blade=new T.Group()
   parent.add(wheel,blade)
+  wheel.add(grip)
   wheel.position.set(side*.99,1.70,3.82)
   blade.position.set(side*.908,0,4.133)
   const helm=deckBatch(wheel,.16,.31),rudder=deckBatch(blade,.08,.42)
@@ -424,14 +421,20 @@ function steering(parent:T.Group,side:number){
     const t=j*Math.PI/5,rho=.435+r*Math.cos(t)
     return [rho*Math.cos(a),rho*Math.sin(a),r*Math.sin(t)]
   })
-  helm.loft(Array.from({length:73},(_,i)=>rim(i*Math.PI/36,.014)),carbon)
-  helm.loft([rim(Math.PI/2-.037,.015),rim(Math.PI/2+.037,.015)],0xc6b396)
+  helm.loft(Array.from({length:5},(_,i)=>rim(Math.PI/2+(i-2)*.0185,.015)),0xc6b396)
+  for(const k of [-1,1])
+    helm.loft([rim(Math.PI/2+.04*k-.002,.0151),rim(Math.PI/2+.04*k+.002,.0151)],0x693b24)
   function spoke(a:number,b:number,r0:number,r1:number,w0:number,w1:number){
     const x=r0*Math.cos(a),y=r0*Math.sin(a)
     const dx=r1*Math.cos(b)-x,dy=r1*Math.sin(b)-y,length=Math.hypot(dx,dy)
-    helm.loft([0,.14,.8,1].map(t=>Array.from({length:8},(_,j):Point=>{
+    // The outer fork flattens into a 2.7 mm tongue. Bring it into the
+    // aft side of the leather, between the thumb and curled fingertips.
+    const fork=r1>.4,stations=fork?[0,.32,.73,1]:[0,.14,.8,1]
+    helm.loft(stations.map(t=>Array.from({length:8},(_,j):Point=>{
       const angle=j*Math.PI/4,d=(w0+t*(w1-w0))*Math.cos(angle)/length
-      return [x+dx*t-d*dy,y+dy*t+d*dx,-.01*Math.sin(angle)-.018*(1-(r0+(r1-r0)*t)/.435)]
+      const tip=fork&&t>=.73
+      const z=tip?.00775:-.018*(1-(r0+(r1-r0)*t)/.435)
+      return [x+dx*t-d*dy,y+dy*t+d*dx,z-(tip?.00135:.01)*Math.sin(angle)]
     })),carbon)
   }
   for(let i=0;i<3;i++){
@@ -558,10 +561,13 @@ export function buildCruiser(boat:T.Group,tiller:T.Group,boom:T.Group){
   dryWell(boat,[deck.finish(),metal.finish()],{door,sill,top:lintel+.02,face:bulk-.02,roof:roof-.02})
   tiller.position.set(0,0,0)
   tiller.rotation.set(0,0,0)
-  const port=steering(tiller,-1),starboard=steering(tiller,1),trim=sheet(boat,boom)
-  return (helm:number,load:number)=>{
+  const rim=leatherRim()
+  const port=steering(tiller,-1,rim),starboard=steering(tiller,1,rim.clone()),trim=sheet(boat,boom)
+  const read=instruments(boat)
+  return (helm:number,load:number,_board?:number,_lift?:number,_hand?:Point,state?:Pick<State,'heading'|'speed'>)=>{
     port(helm)
     starboard(helm)
     trim(load)
+    if(state)read(state)
   }
 }

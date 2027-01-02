@@ -68,6 +68,7 @@ function makeRibbon(scene:T.Scene|T.Group,waterGrid:T.PlaneGeometry|undefined,ri
   const material=foamMaterial(settings,'soft')
   seal?.(material)
   const ribbon=new T.Mesh(projected?.geometry??foamSheet(geometry),material)
+  material.visible=!projected
   ribbon.frustumCulled=false
   scene.add(ribbon)
   const spray=rival?undefined:shoulder(ribbon,map)
@@ -199,8 +200,11 @@ function makeRibbon(scene:T.Scene|T.Group,waterGrid:T.PlaneGeometry|undefined,ri
         color.setXYZW(k,.36+.42*boil,.75+.17*boil,.79+.14*boil,Math.min(1,fade*(p.power*green+boil*(.42+.3*Math.min(1.6,p.hit)))))
       }
     }
-    if(projected)projected.update(cx,cz)
-    else uv.needsUpdate=pos.needsUpdate=color.needsUpdate=true
+    if(projected){
+      projected.update(cx,cz)
+      // Spray and bow impacts can still be visible without a foam triangle.
+      material.visible=projected.geometry.drawRange.count>0
+    }else uv.needsUpdate=pos.needsUpdate=color.needsUpdate=true
   }
   return {draw,clear}
 }

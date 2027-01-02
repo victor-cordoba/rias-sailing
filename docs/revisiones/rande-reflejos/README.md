@@ -35,7 +35,7 @@ En los 240 píxeles inferiores de cada imagen se compara la diferencia absoluta 
 
 [Seis instantes con WebGPU](movimiento.json) entre 0 y 1 s. El cambio medio desde el primer fotograma aumenta al separar las muestras. En gris con FFmpeg pasa de 6,59 a 1/60 s a 26,41 al segundo. Esto comprueba que el agua se mueve y permite comparar instantes. Falta juzgar la continuidad con oleaje fuerte en un dispositivo real.
 
-Se añaden dos lecturas de la misma textura en calidad normal y Cine. [La prueba de los materiales](../../../tests/sea-glint.test.mjs) comprueba que Ahorro conserva sus cuatro lecturas principales y ninguna de las dos adicionales. La [cámara real de la rueda](https://github.com/victor-cordoba/rias-sailing/tree/7b4436ec26f20eaf51b3dd2da6e43c42c3bb7eb9/docs/revisiones/rande-mirada) se comprueba aparte.
+Se añaden dos lecturas de la misma textura en calidad normal y Cine. [La prueba de los materiales](../../../tests/sea-glint.test.mjs) comprueba que Ahorro conserva sus cuatro lecturas principales y ninguna de las dos adicionales. La [cámara real de la rueda](../rande-mirada/) se comprueba aparte.
 
 **Queda por resolver** la línea aún demasiado lisa al pie de la costa y la falta de contraste en la estructura del puente. La foto conserva muchos más destellos y negros más profundos.
 

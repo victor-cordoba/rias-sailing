@@ -1,4 +1,4 @@
-import {plus,minus,unit,length,smooth,type V} from './crew-frames.ts'
+import {at,plus,minus,unit,length,smooth,type Frame,type V} from './crew-frames.ts'
 
 const {tanh}=Math
 
@@ -31,8 +31,28 @@ export function steerHand(rest:V,base:V,centre:V,shoulder:V,torso:V,reach=.62,le
  * for a new grip while the other one is still holding.
  */
 const hold=.64,back=.3,period=hold+back
-export function rimHand(wheel:number,k:number){
+function rimPhase(wheel:number,k:number){
   const start=.32*k-.5*back
-  const u=wheel-start-period*Math.floor((wheel-start)/period)
+  return wheel-start-period*Math.floor((wheel-start)/period)
+}
+export function rimHand(wheel:number,k:number){
+  const u=rimPhase(wheel,k)
   return u<back?hold*(.5-smooth(0,back,u)):u-back-.5*hold
+}
+
+// Lift the pads of this hand on its return stroke, keeping the other one
+// closed. Zero slope at either end also lets a held shot reverse cleanly.
+export function rimEase(wheel:number,k:number){
+  const t=rimPhase(wheel,k)/back
+  return t<1?16*t*t*(1-t)*(1-t):0
+}
+
+// The same stagger puts the outside hand back first after a tack.
+export function rimHold(k:number,side:number){
+  return smooth(.49+.11*k*Math.sign(side),.93,Math.abs(side))
+}
+
+export function restingHand(body:Frame,side:number,k:number){
+  const pace=Math.max(0,1-side*side)**.25
+  return at(body,k*.27,.03,-.09-.08*pace*Math.sin(2*Math.PI*side+(k<0?0:Math.PI)))
 }

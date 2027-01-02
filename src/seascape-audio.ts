@@ -4,6 +4,8 @@ import type {GameSound} from './audio-output.ts'
 import type {Visit} from './arroaces.ts'
 import {sound as speedOfSound,squall,strike} from './storm.ts'
 import {randeAudio,type RandeListener} from './rande-audio.ts'
+import {waterHearing} from './submarina-audio.ts'
+import {waveGain,type WaveContact} from './ola-sonido.ts'
 
 // Paisaje sonoro sintético. El reloj de audio evita agudos al acelerar el paseo.
 export function mix(ctx:AudioContext,out:AudioNode){
@@ -16,14 +18,15 @@ export function mix(ctx:AudioContext,out:AudioNode){
     node.connect(master)
     node.connect(hull)
   }
-  let connected=false
+  const hearing=waterHearing(ctx,master,out)
   const guest=gasparPlayer(ctx,master),song=gasparTrack(ctx,out,.62)
   const noise=ctx.createBuffer(2,ctx.sampleRate*5,ctx.sampleRate)
   for(let channel=0;channel<2;channel++){
     const a=noise.getChannelData(channel)
     for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
   }
-  function layer(hz:number,rate:number,local=false){
+  const waves=waveGain(ctx)
+  function layer(hz:number,rate:number,local=false,pulse?:GainNode){
     const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain()
     source.buffer=noise
     source.loop=true
@@ -33,12 +36,12 @@ export function mix(ctx:AudioContext,out:AudioNode){
     filter.Q.value=.75
     gain.gain.value=0
     source.connect(filter).connect(gain)
-    if(local)aboard(gain)
+    if(local)aboard(pulse?gain.connect(pulse):gain)
     else gain.connect(master)
     source.start()
     return gain.gain
   }
-  const sea=layer(220,.79,true),wake=layer(1700,1,true),air=layer(510,1.09)
+  const sea=layer(220,.79,true,waves.body),wake=layer(1700,1,true,waves.spray),air=layer(510,1.09)
   // Rain: the hiss of the drops on the sea and their patter on deck. The
   // squall also howls in the rigging, a narrow band that rises with it.
   const hiss=layer(5200,1.31),patter=layer(1350,.93,true)
@@ -182,15 +185,13 @@ export function mix(ctx:AudioContext,out:AudioNode){
     diesel.level.gain.setTargetAtTime(.1+.13*Math.abs(power),t,.2)
   }
   let next=ctx.currentTime+2.3,last=-1
-  function play(volume:number,speed:number,wind:number,time:number,gust?:number,sight=0,ear?:RandeListener){
+  function play(volume:number,speed:number,wind:number,time:number,gust?:number,sight=0,ear?:RandeListener,contact?:WaveContact){
     const t=ctx.currentTime
-    if(!connected){
-      master.connect(out)
-      connected=true
-    }
     if(!ear)passage.stop()
+    waves.update(time,last>=0,contact)
     if(t-last<.05)return
     last=t
+    hearing.update(ear?.depthBelowWave)
     if(ear)passage.update(time,sight,ear)
     const surge=.5+.3*Math.sin(time*2*Math.PI/7.6)+.2*Math.sin(time*2*Math.PI/5.3)
     const breeze=Math.min(1,wind/25),run=Math.min(1,Math.abs(speed)/9)
@@ -292,8 +293,8 @@ export function mix(ctx:AudioContext,out:AudioNode){
     strike=undefined
     master.gain.cancelScheduledValues(ctx.currentTime)
     master.gain.setValueAtTime(0,ctx.currentTime)
-    if(connected)master.disconnect()
-    connected=false
+    hearing.clear()
+    waves.clear()
     last=-1
   }
   return {play,engine,mute,knock,splash,guest,song,horn,thunder}
@@ -324,7 +325,7 @@ export class SeascapeAudio{
   horn(){
     if(this.active&&this.output.running&&this.ctx?.state==='running'&&!document.hidden)this.sound?.horn()
   }
-  update(paused:boolean,speedKnots:number,windKnots:number,time:number,visit?:Visit,gasparAboard=false,portrait=false,engine?:number,stormy=false,sight=0,ear?:RandeListener){
+  update(paused:boolean,speedKnots:number,windKnots:number,time:number,visit?:Visit,gasparAboard=false,portrait=false,engine?:number,stormy=false,sight=0,ear?:RandeListener,contact?:WaveContact){
     const graph=this.output.graph,starring=this.star||portrait&&gasparAboard
     const silent=document.hidden||!this.output.running||!this.output.level||!graph
     if(silent||paused&&!starring){
@@ -350,7 +351,7 @@ export class SeascapeAudio{
       return
     }
     this.active=true
-    this.sound.play(1,speedKnots,windKnots,time,stormy?squall(time):undefined,sight,ear)
+    this.sound.play(1,speedKnots,windKnots,time,stormy?squall(time):undefined,sight,ear,contact)
     // Thunder leaves with the flash and arrives when sound has crossed the
     // distance: count the seconds to know how far the bolt fell.
     const hit=stormy?strike(time):undefined

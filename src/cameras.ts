@@ -130,6 +130,33 @@ export function helmMount(boat:BoatId,boom:number):{eye:[number,number,number],p
   return {eye:[.2*windward(boom),2.3,4.1],pitch:-.33}
 }
 
+// Aboard the 34.1 the post stays manned when the sails come down. Use
+// the actual collar, not the boom or a second estimate of the crossing.
+// Keep the operator's gaze independent of the character's idle glances.
+export function wheelEyes(collar:readonly number[],aspect:number,yaw=0,tilt=0,height=1.61){
+  const tall=Math.max(0,Math.min(1,(1.6-aspect)/1.1))
+  const pitch=-(28+2*tall)*rad
+  // A glance aft turns about the neck. Bending to look down brings the
+  // eyes forward of the chest, never through it or the wheel.
+  const dip=Math.max(0,Math.min(1,-tilt/.83)),bend=dip*dip*(3-2*dip)
+  // A low eye must clear the shoulders even on a glance abeam. A high
+  // eye needs a little more reach to look past the collar towards the feet.
+  const low=Math.max(0,(1.61-height)/.10),high=Math.max(0,height-1.61)
+  const down=.33+.60*high+.043*tall
+  // Looking straight down along a shoulder takes up to another 37.5 mm
+  // to see past the raised sleeve of the hand on the low side of the rim.
+  // When the collar leans outboard of the hub, look past the raised
+  // shoulder. The extra reach follows the gaze and fades at the centre.
+  const over=Math.min(1,Math.max(0,(Math.abs(collar[0])-.99)/.06))
+  const lean=over*over*(3-2*over)
+  const clear=(1-low)*((.017+.010*tall)*lean+bend*(.026*lean+.46*high))
+  const abeam=(.185+.125*low)*(1-bend)+(down+.25*high)*bend+clear+.009*tall*(1-low)
+  const ahead=(.15+.078*low)*(1-bend)+down*bend+clear
+  const eye:[number,number,number]=[collar[0]+abeam*Math.sin(yaw),
+    collar[1]+.085+(height-1.61),collar[2]-.015-ahead*Math.cos(yaw)]
+  return {eye,near:.07,pitch,fov:98+8*tall}
+}
+
 export type Sway={pitch:number,roll:number,yaw:number}
 /** Share of the quick rocking that the eye takes out: none up to 13 knots, half from 22. */
 export const steadied=(chop:number)=>.5*Math.min(1,Math.max(0,(chop-1.1)/.7))

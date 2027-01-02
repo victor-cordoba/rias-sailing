@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import type {Flow} from './shader-node.ts'
-import {Fn,If,float,mix,positionWorld,uniform,vec3} from 'three/tsl'
+import {Fn,If,float,mix,positionWorld,smoothstep,uniform,vec3} from 'three/tsl'
 import type {sailLight} from './sail-light.ts'
 
 export type Panel=ReturnType<typeof sailLight>
@@ -48,6 +48,20 @@ export function seaShade(){
       return rgb
     })()
   }
+  // Ray from the seabed to the refracted point at the surface. The
+  // shadow uses the same hull dimensions and heading as its waterline.
+  function fromBelow(at:Flow,depth:Flow){
+    const delta=at.sub(place.xz)
+    const along=delta.dot(course)
+    const side=delta.y.mul(course.x).sub(delta.x.mul(course.y))
+    const beam=gap.greaterThan(0).select(side.abs().sub(gap),side)
+    const l=along.div(half.x),w=beam.div(half.y)
+    const r=l.mul(l).add(w.mul(w))
+    const blur=depth.mul(.085).add(.13).min(.94)
+    const shade=smoothstep(blur.oneMinus(),blur.add(1),r).oneMinus()
+    const clear=gap.greaterThan(0).select(lift.x.add(side.sign().mul(lift.y)).max(0).mul(5).add(1),float(1))
+    return shade.mul(hull).mul(mirror).mul(direct).div(clear).mul(depth.mul(-.055).exp())
+  }
   function panel(i:number,p?:Panel){
     const s=sails[i]
     s.on.value=p?1:0
@@ -69,5 +83,5 @@ export function seaShade(){
     gap.value=shape.twin?Math.cos(shape.roll):0
     lift.value.set(shape.rise,Math.sin(shape.roll))
   }
-  return {apply,panel,update}
+  return {apply,panel,update,fromBelow}
 }

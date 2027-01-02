@@ -148,6 +148,14 @@ Downwind to the Cíes islands, spinnaker up and the sun dropping behind them.
 
 The terrain and aerial photos are real data. You can also sail around Cangas, Aldán, Rande, San Simón, Bouzas, Alcabre, Samil, the river Lagares, Toralla, O Vao, Canido, Panxón and Monteferro.
 
+### Under Rande Bridge at the wheel · In testing
+
+Look up past the mainsail of **El Kraken**. As you approach the bridge, the girders pass above the rigging and you can hear trucks crossing the span. Drag a finger across the sky to frame your own shot. You stay at the helm.
+
+[Compare views from the Oceanis](docs/pruebas/bajo-rande/) · [How we made the passage](docs/MAKING-OF.md#under-rande)
+
+This start is on the test branch. The Rande link in the table opens the coastal view available on the live site.
+
 ## On to Arousa, Muros and Noia
 
 [![A J/80 sails against the light among the mussel rafts of the Ría de Arousa](docs/localizaciones/img/arousa/portada.jpg)](docs/localizaciones/arousa.md)

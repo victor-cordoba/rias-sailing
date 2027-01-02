@@ -156,7 +156,15 @@ Se midió el perfil del terreno sobre el eje recto del puente. El centro y las d
 
 En el recorte PNOA la mediana pasa aproximadamente por (431,351), (437,321), (446,295), (460,269) y (477,243) hacia el norte, y por (414,524), (411,565), (407,606) y (403,633) hacia el sur. [approach.ts](src/approach.ts) mantiene el eje recto en los 694 m centrales y curva los accesos usando radios ilustrativos de 680 m a partir de −347 m y 900 m desde +650 m. La rasante simulada sube un 3,3 % hacia el norte y baja un 2,75 % hacia el sur a partir de los 347 m. Las pruebas muestrean la mediana y seis posiciones laterales cada metro. El tablero, los apoyos y el tráfico siguen el mismo eje. Se mantienen la cota y el vano centrales. La sombra sobre el agua sigue la curva en planta a una altura simplificada. Faltan datos de obra y el enlace fuera de los extremos del puente.
 
-El primer barrido encontró un resalte del MDT05 en el entorno de la base norte. En coordenadas del puente (−175, −30) la altura interpolada es 3,34 m. No se ha borrado la anomalía ni se atribuye su origen a una roca real. Se ensayan el encallamiento en ese punto, la colisión con ambas bases y el paso transversal, de −150 a +175 m en el eje longitudinal del tablero, entre −30 y +30 m en el eje transversal, a intervalos de 2,5 m con proa a 095°. Estos ensayos son del juego y no acreditan gálibo ni profundidades.
+El primer barrido encontró un resalte del MDT05 en el entorno de la base norte. En coordenadas del puente (−175, −30) la altura original interpolada es 3,34 m. La [comparación de cuatro vuelos](docs/revisiones/rande-cimentacion/) muestra agua entre la pila y su defensa. Desde `f89d5de6`, la [máscara de Domaio](src/rande-relieve.ts) guarda los datos de origen y corrige solo la superficie que se ve y contra la que choca el casco. Se ensayan el paso por ese punto, la colisión con las defensas y ambas bases y el paso transversal, de −150 a +175 m en el eje longitudinal del tablero, entre −30 y +30 m en el eje transversal, a intervalos de 2,5 m con proa a 095°. Estos ensayos son del juego y no acreditan gálibo ni profundidades.
+
+### Las señales que marcan el vano de Rande
+
+[![Vuelo de 2024 sobre la pila de Domaio, con la cara al este del tablero iluminada](docs/revisiones/rande-cimentacion/balizas/fotos/domaio-2024.jpg)](docs/revisiones/rande-cimentacion/balizas/fuentes.md)
+
+*PNOA LiDAR, ortoimagen expedita 2024. © Instituto Geográfico Nacional y Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [SCNE](https://www.scne.es/).*
+
+La sombra del tablero ocultaba el emplazamiento de dos luces en 2023. Se han comparado cinco años de vuelo para distinguir las señales de sus sombras. El [modelo local de las cuatro defensas](src/rande-balizas-site.ts) aplica el desplazamiento medido desde el centro de cada una antes de pasar el resultado a la carta. [Lecturas de píxel y tres fotos de los postes](docs/revisiones/rande-cimentacion/balizas/fuentes.md). El error estimado de lectura va de 0,8 a 1,2 m. Este material sirve para el simulador.
 
 ## Cíes · 0.5.2
 
@@ -361,13 +369,13 @@ En cada cambio del selector se recalculan 281 cortes de la malla por bisección.
 
 ## Illa de Toralla
 
-Los originales de cobertura amplia son `ria.tif`, `ria.jpg` y su JGW. El comando de [Alcabre](#alcabre-y-el-borde-norte-de-samil) también genera [toralla.b64](src/toralla.b64) y [3-4.bin](public/geodata/3-4.bin). La longitud de las franjas TIFF se lee como SHORT y su posición como LONG en estos ficheros. Conservar la comprobación de huellas previa a la lectura. La prueba de regeneración en memoria dio las mismas huellas de malla sin comprimir y foto de Alcabre.
+Los originales de cobertura amplia son `ria.tif`, `ria.jpg` y su JGW. El comando de [Alcabre](#alcabre-y-el-borde-norte-de-samil) también genera [toralla.b64](src/toralla.b64) y [la tesela histórica 3-4.bin](https://github.com/victor-cordoba/rias-sailing/blob/75a49008/public/geodata/3-4.bin). La longitud de las franjas TIFF se lee como SHORT y su posición como LONG en estos ficheros. Conservar la comprobación de huellas previa a la lectura. La prueba de regeneración en memoria dio las mismas huellas de malla sin comprimir y foto de Alcabre.
 
 - El recorte local de (−6528, 4256) a (−5664, 5504) contiene 109 × 157 nodos cada 8 m. Se interpola el MDT25 y se empalma el perímetro con la malla de 32 m. La punta rocosa norte se une con [una corrección escénica](src/toralla-site.ts). La interpolación mantiene las limitaciones del original de 25 m.
-- La tesela 3-4 comienza en (−9728, 1536). Ocupa 9587 bytes con 512 × 512 píxeles y 8 m por píxel interpolados desde la ortofoto de 10 m. Se neutralizan los píxeles sobre el agua. La imagen se carga al acercarse. Se conserva el atlas en caso de error.
+- La tesela 3-4 comienza en (−9728, 1536). La original ocupa 9587 bytes con 512 × 512 píxeles y 8 m por píxel interpolados desde la ortofoto de 10 m. Se neutralizan los píxeles sobre el agua. En el juego actual se carga [3-4.webp](public/geodata/3-4.webp), de 1536 × 1536, al acercarse. Se conserva el atlas en caso de error.
 - [Contraste de planta](docs/pruebas/toralla/). El eje estimado en 19 cortes de la franja clara de la ortofoto se sitúa en (−5805,4, 4984), con pendiente Δx/Δz de 0,90158. Se han recreado 408 m de tablero, con accesos de 24 y 66 m. El tablero y los dos accesos forman un rectángulo cerrado de 498 × 9,1 m. Las alturas, el número de vanos y los apoyos son ilustrativos. No se ha medido un gálibo ni una profundidad.
 
-Para reproducir tras el generador, comparar `cmp "$TRABAJO/salida/3-4.bin" public/geodata/3-4.bin` y ejecutar `node --experimental-strip-types --test tests/toralla.test.mjs`. La [prueba](tests/toralla.test.mjs) fija la huella de los 34 246 bytes de malla antes de comprimir, comprueba el lector de franjas y recorre todo el borde.
+Para reproducir tras el generador, comparar `git show 75a49008:public/geodata/3-4.bin | cmp "$TRABAJO/salida/3-4.bin" -` y ejecutar `node --experimental-strip-types --test tests/toralla.test.mjs`. La [prueba](tests/toralla.test.mjs) fija la huella de los 34 246 bytes de malla antes de comprimir, comprueba el lector de franjas y recorre todo el borde.
 
 ## Praia do Vao en Coruxo
 
