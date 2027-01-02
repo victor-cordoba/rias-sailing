@@ -313,6 +313,7 @@ Víctor asked to carry on south along Catalonia. We also offered to cut the wait
 
 - **[The Garraf and the Costa Daurada](localizaciones/garraf-tarragona.md), on two maps.** Around 15,000 houses come from their real footprints. What you recognise from the sea was drawn separately: the church in Sitges, the 33 huts in Garraf, Tamarit and the amphitheatre.
 - **[The Costa Daurada Sur and the Ebro Delta](localizaciones/costa-delta.md), on two more.** That adds 13,659 houses and 113 mussel rafts, picked one by one from the aerial photo. You can now sail the whole coast of Catalonia, from Portbou to Alcanar.
+- **Harbour water.** In the aerial photo, taken at noon, concrete looks as white as a beach, and the water inside the harbours turquoise. Now the quays have slabs and stains, and sheltered water turns murky.
 - **Less to download before playing.** The code for the maps outside Galicia is now a separate file, and anyone sailing in Galicia no longer downloads it. The terrain keeps the same heights in fewer bytes.
 - **Asking for everything at once was slower.** Terrain and program shared the connection, and the program arrived last. Now the terrain is requested as soon as the program is in.
 

@@ -11,6 +11,7 @@ export const garraf:Far={
   bounds:{x:-20480,z:-12288,width:40960,depth:28672},
   // Garbí, the sea breeze of a summer afternoon.
   wind:{from:200,knots:12},
+  water:.4,
   starts:[
     {name:'Sitges',x:-6030,z:2110,look:42,course:110},
     {name:'Cala de Garraf',x:2290,z:-200,look:325,course:110},

@@ -87,7 +87,10 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     const grain=fine.mul(.16).add(.92).add(ground.r.mul(.42))
     const beach=mix(tawny?vec3(.53,.405,.265):vec3(.66,.575,.435),tawny?vec3(.32,.235,.15):vec3(.40,.345,.26),damp).mul(grain).mul(smoothstep(.08,.34,light).mul(.42).add(.58))
     // Flown at noon, the photograph is paler than the hills seen from a boat.
-    const deep=mix(vec3(light),cover.colour,.92).max(.004).mul(mix(.66,.90,smoothstep(.25,.6,light)))
+    // The plain at the foot of the Montsià is groves and orchards on pale earth:
+    // from the bay only the trees are seen, so its far ground goes darker.
+    const seen=mix(vec3(light),cover.colour,.92).max(.004).mul(mix(.66,.90,smoothstep(.25,.6,light)))
+    const deep=far.id==='delta'?seen.mul(mix(vec3(1),vec3(.56,.64,.60),smoothstep(.10,.30,light).mul(smoothstep(500,1500,positionView.length())))):seen
     // Close by, the photograph only says what grows where: scrub and bare
     // rock come from scans, tinted to the stone of each coast.
     // Creus is dark foliated schist. The low coasts of Ibiza and Formentera

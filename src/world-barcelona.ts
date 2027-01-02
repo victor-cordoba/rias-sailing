@@ -10,6 +10,7 @@ export const barcelona:Far={
   bounds:{x:-16384,z:-12288,width:32768,depth:28672},
   // Garbí, the sea breeze of a summer afternoon.
   wind:{from:200,knots:12},
+  water:.5,
   starts:[
     {name:'La Barceloneta',x:-8990,z:7950,look:290,course:150},
     {name:'Hotel Vela',x:-9230,z:9200,look:300,course:150},

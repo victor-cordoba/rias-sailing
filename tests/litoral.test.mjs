@@ -84,3 +84,28 @@ for(const [far,site,sand,pads] of [[maresme,M,MP,M.maresmePads()],[barcelona,B,B
     }
   })
 }
+
+test('Seis mapas llevan agua de puerto y los demás siguen con la suya',async()=>{
+  const {worlds}=await import('../src/world.ts')
+  assert.deepEqual(worlds.filter(w=>w.water!==undefined).map(w=>w.id),['maresme','barcelona','garraf','daurada','dauradasur','delta'])
+  for(const w of worlds)if(w.water!==undefined){
+    assert.ok(w.water>0&&w.water<1,w.id)
+    // PNG: ancho y alto en la cabecera, 32 m por píxel de todo el mapa.
+    const png=await readFile(new URL(`../public/geodata/${w.id}/turbia.png`,import.meta.url))
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[w.bounds.width/32,w.bounds.depth/32],w.id)
+  }
+})
+test('El hormigón cubre muelles y calles llanas, nunca la arena de una playa',async()=>{
+  const {pavedAt}=await import('../src/harbour-floor.ts')
+  const width=60,rows=60,at=(i,j)=>j*width+i
+  const sand=SP.beaches[0].sand,x0=Math.round(sand[0][0])-60,z0=Math.round(sand[0][1])-60
+  const surface=new Float32Array(width*rows).fill(2)
+  for(let j=0;j<rows;j++)for(let i=0;i<20;i++)surface[at(i,j)]=-3
+  const grid={surface,width,rows,x0,z0,step:2,east:x0+2*(width-1),south:z0+2*(rows-1)}
+  const bare=pavedAt(grid,'eivissa'),own=pavedAt(grid,'dauradasur')
+  assert.equal(bare[at(40,30)],255);assert.equal(bare[at(10,30)],0)
+  const {within}=await import('../src/beach-people.ts')
+  let beach=0
+  for(let j=5;j<rows-5;j++)for(let i=25;i<width-5;i++)if(within(sand,x0+2*i,z0+2*j)){beach++;assert.equal(own[at(i,j)],0)}
+  assert.ok(beach>20)
+})

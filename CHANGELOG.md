@@ -7,6 +7,7 @@
 - **La Costa Daurada Sur**, con quince salidas de La Pineda a L'Ametlla de Mar: el faro de Salou, Cambrils y su torre, PortAventura y las centrales de Vandellòs. [Entra directo](https://sailing.victorcordoba.com/?mapa=dauradasur).
 - **El Delta de l'Ebre**, con catorce, de L'Ampolla a Les Cases d'Alcanar. Hay 113 muscleras puestas donde salen en la foto aérea, y el casco choca con ellas. [Entra directo](https://sailing.victorcordoba.com/?mapa=delta). Con él, la costa de Cataluña queda completa.
 - **Unas 28.000 casas sobre su planta real**, 184 playas con gente y el tren junto al mar.
+- **Puertos más creíbles de Blanes a Alcanar.** El agua de dentro ya no es turquesa, los muelles son de hormigón y asfalto en vez de parecer arena, y La Ràpita se distingue desde la bahía.
 - **Se elige entre 206 salidas** en los once mapas.
 - **El juego abre antes en el móvil.** Con una conexión de 10 Mbps simulada, la pantalla de inicio de Vigo pasa de 11,4 a 8,2 segundos, y la de Ibiza, de 33,9 a 22,8. El Garraf y la Costa Daurada tardan unos 8,4.
 - **Los créditos del relieve** nombran ya al Institut Cartogràfic i Geològic de Catalunya en los mapas que usan sus datos.

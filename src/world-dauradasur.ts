@@ -12,6 +12,7 @@ export const dauradasur:Far={
   bounds:{x:-20480,z:-16384,width:40960,depth:32768},
   // Garbí, the sea breeze of a summer afternoon.
   wind:{from:200,knots:12},
+  water:.3,
   starts:[
     {name:'Salou',x:12900,z:-10200,look:330,course:110},
     {name:'Cap de Salou',x:16220,z:-8230,look:335,course:110},

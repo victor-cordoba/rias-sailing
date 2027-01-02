@@ -7,7 +7,8 @@ import {bay} from './martino-field.ts'
 import {bayTexture,photoTile} from './martino-land.ts'
 import {chartArea,useSounder} from './shoals.ts'
 import {away,sheets,type Sheet} from './sheets.ts'
-import {galicia,geodata} from './world.ts'
+import {far,galicia,geodata} from './world.ts'
+import {stamped} from './assets.ts'
 import {PhotoLoader} from './photo-pack.ts'
 
 // Depth, kind of bottom and distance to the shore for the whole ría, made by
@@ -29,6 +30,12 @@ let map:T.Texture=chart
 const bare=new T.DataTexture(new Uint8Array([128,0,128,255]),1,1)
 bare.needsUpdate=true
 let reef:T.Texture=bare
+// Harbours and other shut water of the coast from Blanes to the Sénia, where
+// no bottom is seen: 32 m a pixel over the whole map, which is one sheet.
+const haze=far?.water
+const open=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1)
+open.needsUpdate=true
+let shut:T.Texture=open
 const loadMap=(sheet:Sheet)=>new T.TextureLoader().loadAsync(geodata+sheet.seabed)
 const ready=(sheet:Sheet)=>{const m=maps.get(sheet);return m==='asked'?undefined:m}
 export async function prepareSeabed(){
@@ -50,6 +57,14 @@ export async function prepareSeabed(){
     image.needsUpdate=true
     reef=image
   }catch{console.warn('Sin rocas en el fondo')}
+  if(haze!==undefined)try{
+    const image=await new T.TextureLoader().loadAsync(stamped(geodata+'turbia.png'))
+    image.flipY=false
+    image.generateMipmaps=false
+    image.magFilter=image.minFilter=T.LinearFilter
+    image.needsUpdate=true
+    shut=image
+  }catch{console.warn('Sin agua de puerto: se dibuja como la de fuera')}
 }
 
 /** Fetches the map of a sheet before the boat gets there and, when the edge
@@ -153,12 +168,15 @@ export function seabed({at,own,here,depth:plumb}:ReturnType<typeof coastAt>,slop
     const place=vec2(at).toVar(),mine=float(own).toVar(),away=float(range).toVar(),blur=float(smear).toVar()
     // The Mediterranean has hardly any plankton: clear blue all over.
     const cloudy=(galicia?smoothstep(-12500,-1500,metres.x):float(0)).toVar()
-    const body=(galicia?mix(vec3(.0028,.0195,.034),vec3(.0040,.0215,.0265),cloudy):vec3(.0022,.021,.046)).toVar()
+    // Sand and rivers cloud the first fathoms; offshore the sea is as blue as ever.
+    const port=haze===undefined?undefined:texture(shut,metres.sub(corner).div(window)).level(float(0)).r.toVar()
+    const dull=port?.max(smoothstep(12,32,deepest).oneMinus().mul(haze!)).toVar()
+    const body=(dull?mix(vec3(.0022,.021,.046),vec3(.0062,.0185,.0190),dull):galicia?mix(vec3(.0028,.0195,.034),vec3(.0040,.0215,.0265),cloudy):vec3(.0022,.021,.046)).toVar()
     const light=vec3(body).toVar(),plain=vec3(here).toVar()
     // No daylight comes back from deeper bottoms, sooner in cloudy water.
     // Explicit levels let both graphics APIs skip these reads over most of
     // the ría.
-    const murk=(galicia?mix(28,16,cloudy):float(40)).toVar()
+    const murk=(galicia?mix(28,16,cloudy):dull?mix(40,9,dull):float(40)).toVar()
     const fit=(size:number,span:number)=>blur.mul(size/span).max(1).log2()
     If(deepest.lessThan(murk),()=>{
       // Refraction bends the view of the bottom with the slope of the waves.
@@ -175,7 +193,9 @@ export function seabed({at,own,here,depth:plumb}:ReturnType<typeof coastAt>,slop
       // The cove of San Martiño has its own finer map, estimated from photos.
       // The photos turn turquoise a few metres from the sand: it asks for more.
       const metre=close.r.mul(close.r).mul(12),inlet=metre.mul(smoothstep(.2,2.2,metre).mul(1.25).add(1.15))
-      const depth=mix(coast,inlet,mine).add(positionWorld.y).max(0).toVar()
+      const plumbed=mix(coast,inlet,mine).add(positionWorld.y).max(0)
+      // A quay drops straight to the bottom: no pale beach along its foot.
+      const depth=(port?mix(plumbed,plumbed.max(2.4),port):plumbed).toVar()
       const floor=metres.add(shift)
       const broad=texture(rippleTile(),floor.div(131)).level(fit(256,131)).a
       const stones=texture(reef,floor.div(34)).level(fit(1024,34))
@@ -207,17 +227,17 @@ export function seabed({at,own,here,depth:plumb}:ReturnType<typeof coastAt>,slop
         const b=texture(bubbles(),floor.div(4.1).sub(vec2(clock.mul(.017),clock.mul(.024))).add(.37)).level(fit(256,4.1)).r
         net.assign(a.min(b).mul(gather))
       })
-      const pale=mix(vec3(.255,.198,.132),vec3(.205,.17,.115),cloudy)
+      const pale=dull?mix(vec3(.255,.198,.132),vec3(.185,.140,.090),smoothstep(0,.4,dull)):mix(vec3(.255,.198,.132),vec3(.205,.17,.115),cloudy)
       const bottom=mix(pale.mul(grain),vec3(.034,.040,.022),weed.mul(.86)).mul(net.mul(1.5).add(.92))
       const wet=mix(mix(bottom,mix(pale.mul(.86),vec3(.33,.236,.150),mine),smoothstep(.2,.7,seen.g).max(mine)),bottom,smoothstep(0,.6,depth))
       // Olive film on the shoulders, bare grey-brown stone below.
       const stone=mix(vec3(.105,.088,.064),vec3(.082,.086,.036),smoothstep(.35,.75,stones.b)).mul(stones.r.mul(stones.r).mul(stones.r).mul(4.6).add(.12)).mul(net.mul(1.2).add(1))
       const floorLight=mix(wet,stone,rock)
       const top=depth.sub(over).max(depth.mul(.12))
-      const through=(galicia?mix(vec3(-.60,-.122,-.110),vec3(-.80,-.35,-.39),cloudy):vec3(-.44,-.082,-.060)).mul(top).exp()
-      const glow=body.mul(depth.mul(mix(-.16,-.5,cloudy)).exp().oneMinus())
+      const through=(dull?mix(vec3(-.44,-.082,-.060),vec3(-1.75,-1.05,-1.15),dull):galicia?mix(vec3(-.60,-.122,-.110),vec3(-.80,-.35,-.39),cloudy):vec3(-.44,-.082,-.060)).mul(top).exp()
+      const glow=body.mul(depth.mul(dull?mix(-.16,-.9,dull):mix(-.16,-.5,cloudy)).exp().oneMinus())
       // Light scattered between pale sand and surface is what makes a cove shine.
-      const shine=(galicia?vec3(.004,.047,.052):vec3(.006,.088,.105)).mul(depth.mul(galicia?-.42:-.17).exp().mul(depth.mul(-.9).exp().oneMinus())).mul(mix(1.15,.22,cloudy)).mul(weed.mul(.7).max(rock.mul(.6)).oneMinus())
+      const shine=(galicia?vec3(.004,.047,.052):vec3(.006,.088,.105)).mul(depth.mul(galicia?-.42:-.17).exp().mul(depth.mul(-.9).exp().oneMinus())).mul(dull?dull.oneMinus().pow(2).mul(1.15):mix(1.15,.22,cloudy)).mul(weed.mul(.7).max(rock.mul(.6)).oneMinus())
       light.assign(mix(body,floorLight.mul(through).add(glow).add(shine),smoothstep(murk.mul(.6),murk,deepest).oneMinus()))
     })
     return light

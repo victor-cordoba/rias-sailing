@@ -313,6 +313,7 @@ Víctor pidió seguir Cataluña hacia el sur. También ofrecimos acortar la espe
 
 - **[El Garraf y la Costa Daurada](localizaciones/garraf-tarragona.md), en dos mapas.** Unas 15.000 casas salen de su planta real. Lo que se reconoce desde el mar se dibujó aparte: la iglesia de Sitges, las 33 casetas de Garraf, Tamarit y el anfiteatro.
 - **[La Costa Daurada Sur y el Delta de l'Ebre](localizaciones/costa-delta.md), en otros dos.** Son 13.659 casas más y 113 muscleras sacadas una a una de la foto aérea. Con ellos se navega toda la costa de Cataluña, de Portbou a Alcanar.
+- **Agua de puerto.** En la foto aérea, tomada a mediodía, el hormigón sale tan blanco como una playa y el agua de las dársenas, turquesa. Ahora los muelles llevan losas y manchas, y el agua cerrada se enturbia.
 - **Menos descarga antes de jugar.** El programa de los mapas de fuera va en un archivo aparte, y quien navega en Galicia ya no lo baja. El relieve lleva las mismas cotas en menos bytes.
 - **Pedir todo a la vez salía peor.** El relieve y el programa se repartían la conexión, y el programa llegaba el último. Ahora el relieve se pide en cuanto llega el programa.
 

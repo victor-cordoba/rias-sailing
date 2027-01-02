@@ -35,6 +35,8 @@ export async function prepare(out) {
     const name = 'geodata/' + id + '/finos.bin', text = await readFile(resolve(geodata, id, 'finos.txt'), 'utf8')
     await writeFile(resolve(out, name), bundleText(text))
     lists[id].push(name, 'geodata/' + id + '/mapa.webp', 'geodata/' + id + '/fondo.webp', ...cloth)
+    // El agua turbia de los puertos, en los mapas que la llevan.
+    if ((await readdir(resolve(geodata, id))).includes('turbia.png')) lists[id].push('geodata/' + id + '/turbia.png')
   }
   const sheets = []
   for (const name of home) {
@@ -70,7 +72,7 @@ function early(lists, marks) {
     if (begun) return
     begun = true
     for (const name of lists[id] || lists.rias)
-      document.head.append(ask('preload', './' + name + (marks[name] ? '?v=' + marks[name] : ''), /webp$/.test(name) ? 'image' : 'fetch'))
+      document.head.append(ask('preload', './' + name + (marks[name] ? '?v=' + marks[name] : ''), /(webp|png)$/.test(name) ? 'image' : 'fetch'))
   }
   const main = ask('modulepreload', document.querySelector('script[type=module][src]').src)
   if (!main.relList.supports('modulepreload')) return go()
