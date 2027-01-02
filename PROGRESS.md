@@ -835,4 +835,6 @@ Une sobre la 0.49.0 la rama `codex/bajo-rande` entera (`3e9842ee`, 230 commits),
 - **WebGPU por software**: salida, pausa, cambio de cámara y A Voadora en Rande, las fotos y el recorrido del modo cine, la inmersión y volver a entrar, sin errores. `cinema-juego.mjs` no llega al final con WebGPU: cada toque tarda tanto aquí que la lista de cámaras ya se ha recogido cuando la busca. Ese último paso se ha comprobado aparte.
 - **Sin probar**: iPhone, iPad, fluidez, guardar la foto desde Safari y oír la inmersión con auriculares. La galería general sigue con las fotos de la 0.47.0.
 
+Publicada a las 02:59 UTC del 2 de enero en `5fdb8cd7`. `/version.json` da 0.50.0 y la huella `1037f8274b6e`, distinta de la local por la compresión del relieve, como en la 0.49.0. De los 2.486 archivos, 2.320 se sirven iguales. En los otros 166, las imágenes coinciden píxel a píxel y las cotas son las mismas, salvo la pieza de poniente de Ibiza ya anotada en la 0.49.0. Con los archivos bajados de la web y servidos en local, Rande abre el modo cine, baja bajo el agua y vuelve a cubierta con WebGPU por software sin errores.
+
 Para volver atrás: la 0.49.0, `1e3acf17`, huella `f1ec0f5c8466` en la web.
