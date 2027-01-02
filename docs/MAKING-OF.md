@@ -344,9 +344,9 @@ Codex had a large branch almost ready when its quota ran out: the view from the 
 | :---: | :---: |
 | Cinema mode | The Rueda camera |
 
-[![1,382 commits, 33 pull requests, 65 releases, 1,413 automated tests, 82,817 lines of TypeScript and 206 starting points](proceso/ui/cifras-en.svg)](../CHANGELOG.md)
+[![1,619 commits, 33 pull requests, 66 releases, 1,491 automated tests, 84,760 lines of TypeScript and 206 starting points](proceso/ui/cifras-en.svg)](../CHANGELOG.md)
 
-*Figures for 0.49.0 through [f68ca63e](https://github.com/victor-cordoba/rias-sailing/commit/f68ca63e). We counted releases in the changelog, lines in TypeScript files under `src/` and Node tests that passed on this revision.*
+*Figures for 0.50.0 through [647bab78](https://github.com/victor-cordoba/rias-sailing/commit/647bab78). We counted releases in the changelog, lines in TypeScript files under `src/` and Node tests that passed on this revision.*
 
 📒 **[All the commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 

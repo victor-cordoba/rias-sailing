@@ -344,9 +344,9 @@ Codex tenía casi lista una rama grande cuando se quedó sin cuota: la mirada de
 | :---: | :---: |
 | El modo cine | La cámara Rueda |
 
-[![1.382 commits, 33 pull requests, 65 versiones, 1.413 pruebas automáticas, 82.817 líneas de TypeScript y 206 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
+[![1.619 commits, 33 pull requests, 66 versiones, 1.491 pruebas automáticas, 84.760 líneas de TypeScript y 206 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
 
-*Cifras de la 0.49.0 hasta [f68ca63e](https://github.com/victor-cordoba/rias-sailing/commit/f68ca63e). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
+*Cifras de la 0.50.0 hasta [647bab78](https://github.com/victor-cordoba/rias-sailing/commit/647bab78). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
 
 📒 **[Todos los commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 
