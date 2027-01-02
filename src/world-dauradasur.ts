@@ -13,21 +13,21 @@ export const dauradasur:Far={
   // Garbí, the sea breeze of a summer afternoon.
   wind:{from:200,knots:12},
   starts:[
-    {name:'Salou',x:12950,z:-10100,look:330,course:110},
-    {name:'Cap de Salou',x:16350,z:-7950,look:335,course:110},
-    {name:'La Pineda',x:17750,z:-10550,look:290,course:110},
-    {name:'Cala Crancs',x:15480,z:-8250,look:20,course:110},
-    {name:'Cambrils',x:7150,z:-8600,look:340,course:110},
-    {name:'Miami Platja',x:-2450,z:-2550,look:315,course:110},
-    {name:'L’Hospitalet de l’Infant',x:-3900,z:-300,look:320,course:110},
-    {name:'Platja del Torn',x:-6750,z:1950,look:310,course:110},
-    {name:'Vandellòs',x:-8750,z:4000,look:330,course:110},
-    {name:'L’Almadrava',x:-9800,z:4800,look:290,course:110},
-    {name:'Calafat',x:-10350,z:6150,look:290,course:110},
-    {name:'Sant Jordi d’Alfama',x:-11900,z:7950,look:300,course:110},
-    {name:'L’Ametlla de Mar',x:-14500,z:11750,look:325,course:110},
-    {name:'Port de l’Estany',x:-15250,z:12800,look:310,course:110},
-    {name:'Cala Santes Creus',x:-16200,z:13700,look:310,course:110}
+    {name:'Salou',x:12900,z:-10200,look:330,course:110},
+    {name:'Cap de Salou',x:16220,z:-8230,look:335,course:110},
+    {name:'La Pineda',x:17260,z:-10730,look:290,course:110},
+    {name:'Cala Crancs',x:15480,z:-8260,look:20,course:110},
+    {name:'Cambrils',x:7040,z:-8890,look:340,course:110},
+    {name:'Miami Platja',x:-2950,z:-3050,look:315,course:110},
+    {name:'L’Hospitalet de l’Infant',x:-4210,z:-680,look:320,course:110},
+    {name:'Platja del Torn',x:-7290,z:1500,look:310,course:110},
+    {name:'Vandellòs',x:-9050,z:3480,look:330,course:110},
+    {name:'L’Almadrava',x:-10100,z:4690,look:290,course:110},
+    {name:'Calafat',x:-10670,z:6030,look:290,course:110},
+    {name:'Sant Jordi d’Alfama',x:-12190,z:7780,look:300,course:110},
+    {name:'L’Ametlla de Mar',x:-14720,z:11430,look:325,course:110},
+    {name:'Port de l’Estany',x:-15590,z:12520,look:310,course:110},
+    {name:'Cala Santes Creus',x:-16580,z:13390,look:310,course:110}
   ],
   zones:[
     {name:'Salou y Cambrils',places:[

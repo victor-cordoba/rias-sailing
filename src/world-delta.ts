@@ -12,20 +12,20 @@ export const delta:Far={
   // Garbí, the sea breeze of a summer afternoon.
   wind:{from:200,knots:12},
   starts:[
-    {name:'L’Ampolla',x:1350,z:-13950,look:325,course:110},
-    {name:'Cap Roig',x:3000,z:-15100,look:320,course:110},
-    {name:'Badia del Fangar',x:5000,z:-10900,look:240,course:290},
-    {name:'Far del Fangar',x:5700,z:-13150,look:175,course:290},
-    {name:'Riumar',x:12300,z:-6400,look:215,course:290},
-    {name:'Gola de l’Ebre',x:15400,z:-5300,look:270,course:110},
-    {name:'Illa de Buda',x:16700,z:-2700,look:270,course:110},
-    {name:'Els Eucaliptus',x:7700,z:3700,look:320,course:110},
-    {name:'El Trabucador',x:3100,z:8700,look:300,course:110},
-    {name:'Punta de la Banya',x:-2800,z:14100,look:330,course:110},
-    {name:'Badia dels Alfacs',x:-4700,z:7600,look:345,course:110},
-    {name:'La Ràpita',x:-8350,z:8500,look:325,course:110},
-    {name:'Les Cases d’Alcanar',x:-13550,z:14550,look:300,course:110},
-    {name:'Sòl de Riu',x:-15100,z:17100,look:290,course:110}
+    {name:'L’Ampolla',x:1110,z:-14290,look:325,course:110},
+    {name:'Cap Roig',x:2880,z:-15250,look:320,course:110},
+    {name:'Badia del Fangar',x:4392,z:-10550,look:240,course:290},
+    {name:'Far del Fangar',x:5750,z:-12630,look:175,course:290},
+    {name:'Riumar',x:11900,z:-5830,look:215,course:290},
+    {name:'Gola de l’Ebre',x:14840,z:-5300,look:270,course:110},
+    {name:'Illa de Buda',x:15700,z:-2700,look:270,course:110},
+    {name:'Els Eucaliptus',x:7310,z:3230,look:320,course:110},
+    {name:'El Trabucador',x:2160,z:8160,look:300,course:110},
+    {name:'Punta de la Banya',x:-2980,z:13780,look:330,course:110},
+    {name:'Badia dels Alfacs',x:-4850,z:7030,look:345,course:110},
+    {name:'La Ràpita',x:-8990,z:7590,look:325,course:110},
+    {name:'Les Cases d’Alcanar',x:-13820,z:14400,look:300,course:110},
+    {name:'Sòl de Riu',x:-15260,z:17040,look:290,course:110}
   ],
   zones:[
     {name:'L’Ampolla y el Fangar',places:[

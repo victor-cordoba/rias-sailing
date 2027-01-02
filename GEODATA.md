@@ -688,6 +688,21 @@ Monumentos y edificios sueltos ([garraf.ts](src/garraf.ts), [daurada.ts](src/dau
 
 Orden, con `M` = `garraf` o `daurada`: [litoral.py](scripts/mapas/litoral.py), `litoral_rocas.py M carpeta` y `litoral_rocas.py M carpeta playas`, `alturas.mjs M carpeta`, `litoral.py M carpeta cola`, `frontera_suelo.mjs carpeta M`, `litoral_pueblos.py M carpeta casas copas vias frente playas claros` y `paseos.py M carpeta`.
 
+### El sur de la Costa Daurada y el Delta de l'Ebre
+
+Cierran Cataluña en dos mapas aparte: `dauradasur` (origen 40,98 N 0,98 E, 40,96 × 32,77 km, de La Pineda a L'Ametlla de Mar) y `delta` (40,68 N 0,70 E, 36,86 × 36,86 km, de L'Ampolla al Sénia). Mismas fuentes, método y orden que el Garraf, consultadas el 1-1-2027. Con estas diferencias:
+
+- **Casas**: 9.538 y 4.121 una a una en `pueblos.json`, en 11 y 6 sitios. Donde OpenStreetMap no las tiene (La Ràpita, Les Cases), del mapa base del ICGC.
+- **Zonas a 2 m**: ocho puertos y calas en el primero; L'Ampolla, La Ràpita, el muelle de la cementera y Les Cases en el segundo.
+- **Ríos y lagunas**: en `delta`, el Ebro aguas abajo del puente de Deltebre y las lagunas de más de 5 ha son agua (`lagunas`, en [relieve.py](scripts/mapas/relieve.py)). Aguas arriba, el río es solo foto.
+- **Muscleras**: 113, con su sitio, rumbo y medidas leídos uno a uno en la ortofoto por contraste local. En la bahía de Els Alfacs la foto viene teñida de azul y puede faltar alguna. Pilotes, vigas, casetas y barcas son una interpretación.
+- **PortAventura**: trazado de OpenStreetMap y altura de los carriles medida en el LiDAR cada 8 m, sin los picos de los cruces. La cima de Red Force (112 m) no la recoge el LiDAR y se ha dibujado a mano.
+- **Vía**: OpenStreetMap ya no da vía junto al mar entre Salou y L'Hospitalet, y no se dibuja. Sí la del interior hasta a 1.400 m del mar.
+- **Rocas**: el delta es arena y fango; solo llevan peñas las teselas del Cap Roig y de La Ràpita al Sénia.
+- **Errata de la fuente**: un edificio de La Ràpita con 45 plantas en OpenStreetMap mide 25 m en el LiDAR y se levanta con esa altura.
+
+Monumentos y edificios sueltos ([dauradasur.ts](src/dauradasur.ts), [delta.ts](src/delta.ts), [quays.ts](src/quays.ts)): sitio y planta de OpenStreetMap, alturas del LiDAR. Los alzados del faro de Salou, la Torre del Port, Vandellòs I y II, el faro del Fangar y Sant Pere de Les Cases siguen fotos de Wikimedia Commons, que no se incluyen; los demás son una interpretación.
+
 ### Cadaqués y Portlligat
 
 Las 1.509 casas del rectángulo X −1150 a 1100, Z −1700 a 700 no salen de los archivos generales: van en `cadaques.json`, cada una con su planta de OpenStreetMap (ODbL), la altura del modelo de edificación MDSnE2.5 del IGN y el color de su tejado en la PNOA (CC BY 4.0 scne.es). Las copas de olivos y pinos, en `cadaques-arboles.bin`, se leen en la misma foto y en el modelo de vegetación MDSnV2.5.

@@ -75,8 +75,7 @@ def obras():
     from litoral_rocas import ZONAS
     # El delta es arena y fango: las peñas que verde.py adivina en sus orillas sobran.
     if brava.m.salida.name == 'delta':
-        for g in brava.m.salida.glob('rocas-*.bin'):
-            if g.stem[6:] not in ROCOSAS: g.unlink()
+        for t in set(TODAS['delta']) - set(ROCOSAS): (brava.m.salida / f'rocas-{t}.bin').write_bytes(b'RCA1\0\0\0\0')
     zonas = ZONAS[brava.m.salida.name]
     def dentro(o):
         x, z = np.mean(o['p'][::2]), np.mean(o['p'][1::2]); return any(a < x < a + w and b < z < b + h for a, b, w, h in zonas.values())

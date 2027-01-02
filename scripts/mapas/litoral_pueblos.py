@@ -10,7 +10,7 @@ colores son los de cada sitio en fotografías de Wikimedia Commons, repartidos.
 
 casas y copas: pueblos.json, con el método de frontera_pueblos.py. vias: vias.json.
 frente: frente.json, con los andenes y las torres que no caben en casas-T.bin.
-claros: quita los árboles que nacen dentro de lo que se levanta aparte.
+claros: quita los árboles que nacen dentro de lo que se levanta aparte, y las matas de los muelles pesqueros.
 playas: src/MAPA-playas.ts, con el contorno de cada playa y las barcas varadas."""
 import json, math, pathlib, sys
 from multiprocessing import Pool
@@ -35,6 +35,9 @@ f.APARTE = {'maresme': [(931, -234, 13)], 'barcelona': [(-9938, 8346, 6), (-9007
             'dauradasur': [(16110, -8424, 16), (6717, -9494, 9), (6737, -9597, 20), (8813, -9383, 6), (-2804, -3448, 8), (-7473, 1511, 7), (-12418, 7630, 15), (-12399, 7647, 5), (-14881, 10764, 13), (-4850, -1303, 40), (-4773, -1232, 14),
                            (-9624, 3256, 60), (-9594, 3222, 110), (-8723, 2803, 48), (-9287, 2262, 80)],
             'delta': [(5773, -12284, 8), (-3250, 13294, 9), (-9676, 8040, 9), (-9102, 6721, 23), (792, -14770, 13), (-9625, 6273, 7), (628, 4971, 10), (-15990, 17471, 13), (-14293, 14174, 9), (13285, -4436, 12), (-13030, 11640, 60)]}[nombre]
+# Muelles pesqueros: de punta a punta. El LiDAR toma por matas las redes y los barcos.
+f.MUELLES = {'dauradasur': [(-14725, 10854, -14796, 10984), (-14982, 10961, -14874, 10916), (-14906, 10858, -14816, 10864), (6630, -9383, 6785, -9453), (6736, -9240, 6851, -9217)],
+             'delta': [(-8435, 6947, -8298, 7110), (-8292, 7100, -8505, 7313), (-8457, 6939, -8599, 7062), (1025, -14625, 955, -14520), (-14272, 14206, -14205, 14246)]}.get(nombre, [])
 claro = [0xf1ece0, 0xf4f1e9, 0xefe8d9, 0xefe4cd, 0xe9ddc6, 0xe6d3b0]
 ciudad = [0xe3cba6, 0xd9c3a0, 0xdfc3a4, 0xcf9a78, 0xc08a68, 0xd8cdb8, 0xe9ddc6, 0xb98a6a, 0xd9b48c, 0xe8dcc4]
 f.PINTURA = {k: [*claro, 0xe2c79c, 0xdfc3a4, 0xd9b48c, 0xcf9a78] for k in f.CAJAS}
@@ -53,7 +56,9 @@ def cifra(v):
     try: return float(str(v).split()[0].replace('m', '').replace(',', '.'))
     except (ValueError, IndexError): return 0
 alta = lambda t: max(cifra(t.get('height')), cifra(t.get('building:levels')) * 3.15)
-torre = lambda q: 'building' in q['t'] and len(q['p']) > 3 and alta(q['t']) >= TORRE
+# El edificio de 45 plantas que OpenStreetMap pone en La Ràpita mide 25 m en el LiDAR.
+MAL = [(-8958, 6729)] if nombre == 'delta' else []
+torre = lambda q: 'building' in q['t'] and len(q['p']) > 3 and alta(q['t']) >= TORRE and all(math.hypot(q['p'][0][0] - x, q['p'][0][1] - z) > 15 for x, z in MAL)
 
 def elementos():
     """osm.json, ya en metros, con la forma de una respuesta de Overpass."""
@@ -113,6 +118,12 @@ def claros():
         x1, z1 = m.esquina(s.stem.split('-', 1)[1]); b = s.read_bytes(); n = int.from_bytes(b[4:8], 'little')
         v = [b[8 + 6 * k:14 + 6 * k] for k in range(n)]
         q = [c for c in v if all(math.hypot(x1 + int.from_bytes(c[:2], 'little') / 10 - x, z1 + int.from_bytes(c[2:4], 'little') / 10 - z) > r for x, z, r in f.APARTE)]
+        if len(q) < n: s.write_bytes(b[:4] + len(q).to_bytes(4, 'little') + b''.join(q)); print(s.name, n, '->', len(q))
+    muelle = [LineString([(a, b), (c, d)]) for a, b, c, d in f.MUELLES]
+    for s in sorted(m.salida.glob('matas-*.bin')) if muelle else ():
+        x1, z1 = m.esquina(s.stem.split('-', 1)[1]); b = s.read_bytes(); n = int.from_bytes(b[4:8], 'little')
+        v = [b[8 + 6 * k:14 + 6 * k] for k in range(n)]
+        q = [c for c in v if all(l.distance(Point(x1 + int.from_bytes(c[:2], 'little') / 16, z1 + int.from_bytes(c[2:4], 'little') / 16)) > 30 for l in muelle)]
         if len(q) < n: s.write_bytes(b[:4] + len(q).to_bytes(4, 'little') + b''.join(q)); print(s.name, n, '->', len(q))
 
 def playas():

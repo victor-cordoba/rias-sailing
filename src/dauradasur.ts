@@ -62,7 +62,7 @@ export function costaDauradaSur(scene:T.Scene,far:Far,height:Height,sky:T.Color,
     place(q.done('Central de Vandellòs'),-9540,3000,15000)
   }
   { // Vandellòs I: the old reactor boxed in pale green sheet, six sides, with its seams.
-    const k=kit(),{x,z,r,h}=sarcophagus,y=ground(x,z),sheet=new T.MeshStandardMaterial({color:0x9cc4b8,roughness:.35,metalness:.35}),seam=plain(0x7fa89d,.5,.2)
+    const k=kit(),{x,z,r,h}=sarcophagus,y=ground(x,z),sheet=new T.MeshStandardMaterial({color:0xb4cdc2,roughness:.45,metalness:.15}),seam=plain(0x7fa89d,.5,.2)
     k.add(drum(r,r,h+4,6),sheet,x,y-4,z);k.add(drum(r+.25,r+.25,1.2,6),white,x,y+h-.6,z);for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6;k.add(new T.BoxGeometry(1,h,1),seam,x+Math.sin(a+Math.PI/6)*r*.99,y+h/2,z+Math.cos(a+Math.PI/6)*r*.99,a)}
     for(let j=1;j<7;j++)k.add(drum(r+.08,r+.08,.22,6),seam,x,y+h*j/7,z);bar(k,steel,[x-r,y+h-4,z],[x-r,y+h+5,z],.25)
     place(k.done('Vandellòs I'),x,z,20000);skyline.push({x,z,top:y+h,radius:r*.95,color:0x9cc4b8})

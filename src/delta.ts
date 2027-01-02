@@ -35,10 +35,11 @@ export function deltaEbre(scene:T.Scene,far:Far,height:Height,sky:T.Color,people
     place(wide.done('Muscleres'),cx,cz,5200);place(fine.done('Entramat de les muscleres'),cx,cz,1700)
   }
   { // El Fangar and La Banya: slim towers of concrete on the sand.
-    for(const [q,name,r,band] of [[fangar,'Far del Fangar',1.6,true],[banya,'Far de la Banya',1.9,false]] as const){
+    for(const [q,name,r,band] of [[fangar,'Far del Fangar',1.45,true],[banya,'Far de la Banya',1.9,false]] as const){
       const k=kit(),{x,z,focal,top}=q,y=ground(x,z),h=focal-y
-      k.lathe([[r*2.3,-2],[r*2.3,.9],[r*1.2,1],[r,2.5],[r,h-2.4],[r*1.6,h-1.9],[r*1.6,h-1.4],[0,h-1.4]],white,x,y,z,28)
-      if(band)k.lathe([[r*1.015,h*.42],[r*1.015,h*.68]],red,x,y,z,28);else for(let i=0;i<4;i++){const a=i*Math.PI/2;k.add(new T.BoxGeometry(.6,h-4,.7),concrete,x+Math.sin(a)*r,y+h/2-1,z+Math.cos(a)*r,a)}
+      k.lathe([[r*2,-2],[r*2,.9],[r*1.2,1],[r,2.5],[r,h-2.4],[r*1.6,h-1.9],[r*1.6,h-1.4],[0,h-1.4]],white,x,y,z,28)
+      // El Fangar: round house at the foot, red band under the gallery and a flight of steps.
+      if(band){k.lathe([[3,-1],[3,4.8],[3.2,4.9],[3.2,5.2],[0,5.2]],white,x,y,z,30);k.lathe([[r*1.03,h-5.6],[r*1.03,h-4.1]],red,x,y,z,28);for(let i=0;i<8;i++)k.add(new T.BoxGeometry(.5,.25,1.3),concrete,x+3.1+i*.4,y+3-i*.4,z);k.lathe([[4,-.5],[4,.35],[0,.35]],concrete,x,y,z,30);for(let i=0;i<8;i++){const a=i*Math.PI/4;k.add(new T.BoxGeometry(.9,.45,.2),dark,x+Math.sin(a)*2.95,y+4.2,z+Math.cos(a)*2.95,a)}k.lathe([[r*1.02,h-4.2],[r*1.75,h-3.9],[r*1.75,h-3.5],[r,h-3.5]],white,x,y,z,28);for(const e of [-3,-2.5])k.add(new T.TorusGeometry(r*1.7,.035,5,28).rotateX(Math.PI/2),steel,x,y+h+e,z)}else for(let i=0;i<4;i++){const a=i*Math.PI/2;k.add(new T.BoxGeometry(.6,h-4,.7),concrete,x+Math.sin(a)*r,y+h/2-1,z+Math.cos(a)*r,a)}
       for(let i=0;i<3;i++)k.add(lancet(.6,1.3),dark,x+r*.96,y+h*(.16+i*.27),z,Math.PI/2);k.add(lancet(.9,2.1),dark,x,y+1,z+r*1.1)
       for(const e of [-.9,-.4])k.add(new T.TorusGeometry(r*1.5,.035,5,28).rotateX(Math.PI/2),steel,x,y+h+e,z);lamp(k,x,z,y+h-3.6,y+h+.6,r*.62);place(k.done(name),x,z,14000);skyline.push({x,z,top,radius:r,color:0xe4e2da})
     }

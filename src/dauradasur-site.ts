@@ -50,7 +50,7 @@ export const coasters:readonly (readonly number[])[]=[[0,15275,-12000,102,15270,
 /** Drop towers: x, z and height. */
 export const drops:readonly (readonly [number,number,number])[]=[[15025,-12222,90],[14316,-11658,55],[14322,-11672,55]]
 /** Rows of fishing boats: from and to along the water, how many, their length and whether they lie across the quay. */
-export const fishing:readonly (readonly [number,number,number,number,number,number,boolean])[]=[[-14722,10855,-14793,10985,5,17,false],[-14980,10967,-14872,10922,5,15,false],[-14905,10846,-14815,10852,9,7,true],[6625,-9394,6780,-9464,10,9,true],[6735,-9235,6850,-9212,4,18,false]]
+export const fishing:readonly (readonly [number,number,number,number,number,number,boolean])[]=[[-14725,10854,-14796,10984,5,17,false],[-14982,10961,-14874,10916,5,15,false],[-14906,10858,-14816,10864,9,7,true],[6630,-9383,6785,-9453,10,9,true],[6736,-9240,6851,-9217,4,18,false]]
 export const churches:readonly Church[]=[
   {name:'Sant Pere de Cambrils',x:6737,z:-9597,turn:.19,length:34,width:20,height:10,tower:16},
   {name:'Església de l’Ametlla de Mar',x:-14881,z:10764,turn:-2.7,length:24,width:18,height:12,tower:20},

@@ -27,7 +27,7 @@ Los sitios por los que se navega en **O Capitán do Carallo**, zona a zona: la f
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="garraf-tarragona.md"><img src="img/garraf-tarragona/agua-casetes.jpg" alt="Del Garraf a Tarragona"></a><br><strong><a href="garraf-tarragona.md">Del Garraf a Tarragona</a></strong><br>De Castelldefels al puerto de Tarragona, con Sitges, Vilanova, Calafell, Torredembarra y Tamarit</td>
-<td width="50%" valign="top"></td>
+<td width="50%" valign="top"><a href="costa-delta.md"><img src="img/costa-delta/fangar-juego.jpg" alt="De Salou al Delta de l'Ebre"></a><br><strong><a href="costa-delta.md">De Salou al Delta de l'Ebre</a></strong><br>Salou, Cambrils, Vandellòs, L'Ametlla de Mar, las muscleras, los faros del delta y Les Cases d'Alcanar</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="barcos-pantalanes-rocas.md"><img src="img/barcos/sanxenxo-ahora.jpg" alt="Barcos, pantalanes, rocas, suelo y fachadas"></a><br><strong><a href="barcos-pantalanes-rocas.md">Barcos, pantalanes, rocas, suelo y fachadas</a></strong><br>Lo que comparten todos los puertos, pueblos y acantilados</td>
@@ -35,7 +35,7 @@ Los sitios por los que se navega en **O Capitán do Carallo**, zona a zona: la f
 </tr>
 </table>
 
-## En nueve mapas
+## En once mapas
 
 | Mapa | Salidas | Cómo se entra |
 | --- | :---: | --- |
@@ -47,6 +47,8 @@ Los sitios por los que se navega en **O Capitán do Carallo**, zona a zona: la f
 | Barcelona, de Vilassar al Port Vell | 12 | [?mapa=barcelona](https://sailing.victorcordoba.com/?mapa=barcelona) |
 | Garraf, del Prat a Cunit | 13 | [?mapa=garraf](https://sailing.victorcordoba.com/?mapa=garraf) |
 | Costa Daurada, de Cunit a Tarragona | 13 | [?mapa=daurada](https://sailing.victorcordoba.com/?mapa=daurada) |
+| Costa Daurada Sur, de La Pineda a L'Ametlla de Mar | 15 | [?mapa=dauradasur](https://sailing.victorcordoba.com/?mapa=dauradasur) |
+| Delta de l'Ebre, de L'Ampolla a Les Cases d'Alcanar | 14 | [?mapa=delta](https://sailing.victorcordoba.com/?mapa=delta) |
 | Ibiza y Formentera | 33 | [?mapa=eivissa](https://sailing.victorcordoba.com/?mapa=eivissa) |
 
 ## Cómo leer las fotos
