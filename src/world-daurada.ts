@@ -11,6 +11,7 @@ export const daurada:Far={
   bounds:{x:-18432,z:-12288,width:36864,depth:28672},
   // Garbí, the sea breeze of a summer afternoon.
   wind:{from:200,knots:12},
+  water:.4,
   starts:[
     {name:'Tarragona',x:-13680,z:3350,look:315,course:150},
     {name:'Tamarit',x:-5060,z:1480,look:325,course:110},

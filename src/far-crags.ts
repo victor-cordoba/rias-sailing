@@ -1,10 +1,11 @@
 import * as T from 'three/webgpu'
-import {fwidth,materialColor,max,mix,normalLocal,positionLocal,smoothstep,texture,vec3} from 'three/tsl'
+import {attribute,fwidth,materialColor,max,mix,normalLocal,positionLocal,smoothstep,texture,vec3} from 'three/tsl'
 import {landTile} from './land-cover.ts'
 import {bentNormal,rockFace} from './rock-face.ts'
 import {stamped} from './assets.ts'
 import {release,slim} from './slim.ts'
-import {geodata} from './world.ts'
+import {far,geodata} from './world.ts'
+import {harbourFloor,pavedAt} from './harbour-floor.ts'
 import type {Grid} from './height-field.ts'
 
 // Bare rock from relief of 2 m (scripts/mapas/creus_norte.py) in squares of
@@ -13,7 +14,7 @@ import type {Grid} from './height-field.ts'
 // read the same samples.
 const side=128
 
-function rock(map:T.Texture,built:boolean,beach:boolean,hill:boolean,datum:ReturnType<typeof import('three/tsl')['uniform']>){
+function rock(map:T.Texture,built:boolean,beach:boolean,hill:boolean,datum:ReturnType<typeof import('three/tsl')['uniform']>,paved=false){
   const m=new T.MeshStandardNodeMaterial({map,roughness:1}),q=positionLocal
   const photo=materialColor.rgb,light=photo.dot(vec3(.3,.6,.1))
   const rise=normalLocal.y.oneMinus()
@@ -24,7 +25,8 @@ function rock(map:T.Texture,built:boolean,beach:boolean,hill:boolean,datum:Retur
   // Quays and streets of a harbour keep their flat photograph.
   if(built){
     const fine=texture(landTile('roca'),q.xz.div(13)).b,sharp=smoothstep(.5,2.2,fwidth(q.x).add(fwidth(q.z))).oneMinus()
-    m.colorNode=tone.mul(mix(1,fine.mul(.3).add(.85),sharp))
+    const plain=tone.mul(mix(1,fine.mul(.3).add(.85),sharp))
+    m.colorNode=paved?harbourFloor(plain,light,green,rise,sharp,attribute('paved','float')):plain
     return m
   }
   // Foliated schist, photographed: thin beds that dip with the cape.
@@ -69,7 +71,8 @@ export function cragMeshes(scene:T.Scene,g:Grid,{name,built=false,beach=false,hi
   const plain=new T.DataTexture(new Uint8Array([118,101,84,255]),1,1)
   plain.colorSpace=T.SRGBColorSpace
   plain.needsUpdate=true
-  let material:T.Material=rock(plain,built,beach,hill,datum),asked=false
+  const paving=built&&far?.water!==undefined?pavedAt(g,far.id):undefined
+  let material:T.Material=rock(plain,built,beach,hill,datum,!!paving),asked=false
   for(let b=0;b<R-1;b+=side)for(let a=0;a<W-1;a+=side){
     const w=Math.min(side,W-1-a)+1,h=Math.min(side,R-1-b)+1
     let dry=false
@@ -96,6 +99,11 @@ export function cragMeshes(scene:T.Scene,g:Grid,{name,built=false,beach=false,hi
       uv.set([i/(W-1),1-j/(R-1)],2*k)
     }
     const geometry=new T.BufferGeometry()
+    if(paving){
+      const floor=new Float32Array(count)
+      for(let k=0;k<count;k++){const s=k<n?k:rim[k-n];floor[k]=paving[(b+Math.floor(s/w))*W+a+s%w]/255}
+      geometry.setAttribute('paved',new T.BufferAttribute(floor,1))
+    }
     geometry.setAttribute('position',new T.BufferAttribute(pos,3))
     geometry.setAttribute('normal',new T.BufferAttribute(nor,3))
     geometry.setAttribute('uv',new T.BufferAttribute(uv,2))
@@ -138,7 +146,7 @@ export function cragMeshes(scene:T.Scene,g:Grid,{name,built=false,beach=false,hi
       void loader.loadAsync(stamped(geodata+name+'.webp')).then(map=>{
         map.colorSpace=T.SRGBColorSpace
         map.anisotropy=8
-        material=rock(map,built,beach,hill,datum)
+        material=rock(map,built,beach,hill,datum,!!paving)
         for(const s of squares)for(const mesh of s.meshes.values())mesh.material=material
       },()=>console.warn('Sin foto de la roca en '+name))
     }

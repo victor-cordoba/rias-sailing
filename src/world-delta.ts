@@ -11,6 +11,7 @@ export const delta:Far={
   bounds:{x:-18432,z:-18432,width:36864,depth:36864},
   // Garbí, the sea breeze of a summer afternoon.
   wind:{from:200,knots:12},
+  water:.75,
   starts:[
     {name:'L’Ampolla',x:1110,z:-14290,look:325,course:110},
     {name:'Cap Roig',x:2880,z:-15250,look:320,course:110},

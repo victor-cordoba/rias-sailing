@@ -10,6 +10,7 @@ export const maresme:Far={
   bounds:{x:-16384,z:-12288,width:32768,depth:28672},
   // Garbí, the sea breeze of a summer afternoon.
   wind:{from:200,knots:12},
+  water:.4,
   starts:[
     {name:'Calella del Maresme',x:2960,z:-790,look:298,course:110},
     {name:'Sant Pol de Mar',x:900,z:180,look:340,course:110},

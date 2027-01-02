@@ -15,7 +15,7 @@ import type {People} from './beach-people.ts'
 /** Posts of the farms for the hull: a chain of discs along each one. */
 export const farmObstacles=()=>farms.flatMap(([x,z,turn,l,w])=>{const n=Math.ceil(l/(w*.9)),s=Math.sin(turn),c=Math.cos(turn);return Array.from({length:n},(_,i)=>{const t=((i+.5)/n-.5)*(l-w*.6);return {x:x+s*t,z:z+c*t,radius:w*.55,top:1.2}})})
 export function deltaEbre(scene:T.Scene,far:Far,height:Height,sky:T.Color,people:People,moored:Fleet){
-  const base=litoral(scene,far,height,sky,people,moored,{towns,beaches,hauled,trains,glassy:.1}),{place,ground,skyline,plain,built,stained,white,tile,trim,dark,low,windows,lamp,hipped}=base
+  const base=litoral(scene,far,height,sky,people,moored,{towns,beaches,hauled,trains,glassy:.1,reach:6000,detail:2400}),{place,ground,skyline,plain,built,stained,white,tile,trim,dark,low,windows,lamp,hipped}=base
   const stone=built(.55,.45,.33,.9),concrete=stained(.56,.55,.51),grey=stained(.44,.43,.40),steel=plain(0x8d9497,.55,.35),red=plain(0xa83028,.55),beam=plain(0x6f5f4e,.95),post=plain(0x8b877d,.95),blue=plain(0x2456a0,.7),rust=plain(0x7a4630,.85)
   // Mussel farms in squares of 1,2 km: long beams from afar, the whole lattice near by.
   const cells=new Map<string,(readonly [number,number,number,number,number])[]>()

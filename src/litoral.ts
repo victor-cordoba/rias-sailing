@@ -61,7 +61,7 @@ export function facade(sky:T.Color,tone?:readonly [number,number,number],glassy?
   return m
 }
 
-export function litoral(scene:T.Scene,far:Far,height:Height,sky:T.Color,people:People,moored:Fleet,{towns,beaches,hauled,trains,glassy=.25}:{towns:Readonly<Record<string,Box>>,beaches:readonly Beach[],hauled:readonly (readonly [number,number,number,number])[],trains:readonly P[],glassy?:number}){
+export function litoral(scene:T.Scene,far:Far,height:Height,sky:T.Color,people:People,moored:Fleet,{towns,beaches,hauled,trains,glassy=.25,reach=3600,detail=700}:{towns:Readonly<Record<string,Box>>,beaches:readonly Beach[],hauled:readonly (readonly [number,number,number,number])[],trains:readonly P[],glassy?:number,reach?:number,detail?:number}){
   const skyline:Skyline[]=[],tools=coastKit(scene,height),{place,plain,low}=tools,pads:{x:number,z:number,r:number}[]=[]
   const ground=(x:number,z:number)=>height(x,z)||0
   // Towers in squares of 2 km: a plan, a height and the colour of its walls.
@@ -105,6 +105,6 @@ export function litoral(scene:T.Scene,far:Far,height:Height,sky:T.Color,people:P
   const clear=ashore.map(([x,z])=>({x,z,r:2.6}))
   for(const b of beaches)people.beach({...b,clear})
   const close=(x:number,z:number)=>Object.values(towns).some(([a,b,c,d])=>Math.hypot(Math.max(0,a-x,x-c),Math.max(0,b-z,z-d))<5200)
-  const houses=townHouses(scene,height,sky,{file:'pueblos.json',name:'Casas de '+far.name,near:close,reach:3600,detail:700})
+  const houses=townHouses(scene,height,sky,{file:'pueblos.json',name:'Casas de '+far.name,near:close,reach,detail})
   return {...tools,ground,skyline,pads,update(x:number,z:number,magnified:boolean){houses.update(x,z,magnified);railway.update(x,z,magnified);tools.show(x,z,magnified)}}
 }

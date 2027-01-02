@@ -49,6 +49,10 @@ export type Far=Shore&{
   strips?:readonly string[],
   /** Wind the map opens with: direction in degrees and knots. */
   wind:{from:number,knots:number},
+  /** How cloudy the water is by the shore, from 0, clear to the bottom as in
+   *  Creus and Ibiza, to 1, that of a harbour. Such a map brings `turbia.png`
+   *  (scripts/mapas/turbia.mjs), and the quays of its harbours are paved. */
+  water?:number,
   /** Colours of the walls, as sRGB hexadecimals. */
   walls:readonly number[],
   /** Buoys where small craft lie: centre, radius and number of boats. */
