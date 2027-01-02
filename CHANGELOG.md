@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.51.0 · De una rueda a otra, andando
+
+- **En el Oceanis, el patrón cruza andando** al cambiar de banda. Suelta el aro, se gira, da sus pasos con los brazos a compás y coge la otra rueda. Antes iba de lado, con un brazo estirado. [Antes y después](docs/COMO-SE-HIZO.md#andar).
+- **De pie, en el selector**, los tripulantes cambian el peso de una pierna a otra. Se nota poco.
+- Gaspar sigue cruzando a su manera. Falta verlo en un teléfono real.
+
 ## 0.50.0 · Modo cine y la rueda del Oceanis
 
 - **Modo cine**, en la lista de cámaras o con la tecla **C**. Sigue al barco, sube como un dron o baja al agua a ver la quilla. Se eligen focal, formato, luz y velocidad del tiempo, y dos marcas bastan para que la cámara haga el recorrido sola. **Foto** guarda un PNG sin mandos. [Cómo se usa](docs/JUGAR.md#modo-cine).

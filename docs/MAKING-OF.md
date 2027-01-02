@@ -344,6 +344,21 @@ Codex had a large branch almost ready when its quota ran out: the view from the 
 | :---: | :---: |
 | Cinema mode | The Rueda camera |
 
+<a name="walking"></a>
+
+### 0.51.0 · Walking from one wheel to the other
+
+Víctor came across [Ajian Motion](https://github.com/Ajian-Motion/ajian-motion), an open collection of full-body motions with a program that makes variations, and asked us to use it if it improved the crew. Walking is where it shows most.
+
+- **From an Ajian walk to our cockpit.** The program gives a walk for a 51-bone skeleton. A script fits it to our crew’s legs and to the distance between the two wheels. It ends up as a small table, and the whole change adds 3 KB to the download.
+- **Feet start and finish where they were.** The first and last footholds match the steering stance. Without that, the foot jumped three centimetres.
+- **Hands let go on a timer.** At first they followed the hip and left the rim at 6 metres per second. Now they stay under 3.
+- **The rest is still calculated.** Steering, trimming, hiking and waving depend on the boat, which a recording cannot follow.
+
+| ![O Capitán do Carallo between the two wheels of the Oceanis: before, sidestepping with one arm stretched out; now, walking](pruebas/0.51.0/andar.jpg) |
+| :---: |
+| The same moment, before and now |
+
 [![1,619 commits, 33 pull requests, 66 releases, 1,491 automated tests, 84,760 lines of TypeScript and 206 starting points](proceso/ui/cifras-en.svg)](../CHANGELOG.md)
 
 *Figures for 0.50.0 through [647bab78](https://github.com/victor-cordoba/rias-sailing/commit/647bab78). We counted releases in the changelog, lines in TypeScript files under `src/` and Node tests that passed on this revision.*

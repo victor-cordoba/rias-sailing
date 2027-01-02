@@ -15,7 +15,7 @@
 <p align="center">Con pantalla táctil, ratón o teclado. Sin instalar nada.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.50.0 del repositorio · 4 veleros · 206 salidas · 8 paseos"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.51.0 del repositorio · 4 veleros · 206 salidas · 8 paseos"></a>
 </p>
 
 <p align="center">
@@ -154,7 +154,7 @@ Abre la lista de cámaras y toca **Modo cine**, o pulsa **C**. Puedes seguir al 
 | :---: | :---: |
 | Un recorrido de cámara en Rande | **Inmersión**, bajo la quilla |
 
-Y en el Oceanis, la cámara **Rueda** ya es la de los ojos del patrón: ves sus manos en el aro, el compás y la velocidad. [Antes y después](docs/COMO-SE-HIZO.md#rueda-oceanis).
+Y en el Oceanis, la cámara **Rueda** ya es la de los ojos del patrón: ves sus manos en el aro, el compás y la velocidad. [Antes y después](docs/COMO-SE-HIZO.md#rueda-oceanis). Al cambiar de banda, el patrón cruza la bañera andando. [Míralo](docs/COMO-SE-HIZO.md#andar).
 
 ## Hasta Arousa, Muros y Noia
 

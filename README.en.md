@@ -15,7 +15,7 @@
 <p align="center">Touch screen, mouse or keyboard. Nothing to install. The game itself is in Spanish.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.50.0 · 4 boats · 206 starting points · 8 guided trips"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.51.0 · 4 boats · 206 starting points · 8 guided trips"></a>
 </p>
 
 <p align="center">
@@ -156,7 +156,7 @@ Open the camera list and tap **Modo cine**, or press **C**. Follow the boat, ris
 | :---: | :---: |
 | A camera move at Rande | **Inmersión**, under the keel |
 
-On the Oceanis, the **Rueda** camera now sees through the skipper's eyes, with both hands on the rim, the compass and the boat speed. [Before and after](docs/MAKING-OF.md#oceanis-wheel).
+On the Oceanis, the **Rueda** camera now sees through the skipper's eyes, with both hands on the rim, the compass and the boat speed. [Before and after](docs/MAKING-OF.md#oceanis-wheel). When you change sides, the skipper walks across the cockpit. [Have a look](docs/MAKING-OF.md#walking).
 
 ## On to Arousa, Muros and Noia
 

@@ -835,6 +835,18 @@ Une sobre la 0.49.0 la rama `codex/bajo-rande` entera (`3e9842ee`, 230 commits),
 - **WebGPU por software**: salida, pausa, cambio de cámara y A Voadora en Rande, las fotos y el recorrido del modo cine, la inmersión y volver a entrar, sin errores. `cinema-juego.mjs` no llega al final con WebGPU: cada toque tarda tanto aquí que la lista de cámaras ya se ha recogido cuando la busca. Ese último paso se ha comprobado aparte.
 - **Sin probar**: iPhone, iPad, fluidez, guardar la foto desde Safari y oír la inmersión con auriculares. La galería general sigue con las fotos de la 0.47.0.
 
-Publicada a las 02:59 UTC del 2 de enero en `5fdb8cd7`. `/version.json` da 0.50.0 y la huella `1037f8274b6e`, distinta de la local por la compresión del relieve, como en la 0.49.0. De los 2.486 archivos, 2.320 se sirven iguales. En los otros 166, las imágenes coinciden píxel a píxel y las cotas son las mismas, salvo la pieza de poniente de Ibiza ya anotada en la 0.49.0. Con los archivos bajados de la web y servidos en local, Rande abre el modo cine, baja bajo el agua y vuelve a cubierta con WebGPU por software sin errores.
+Publicada a las 02:59 UTC del 2 de enero en `5fdb8cde`. `/version.json` da 0.50.0 y la huella `1037f8274b6e`, distinta de la local por la compresión del relieve, como en la 0.49.0. De los 2.486 archivos, 2.320 se sirven iguales. En los otros 166, las imágenes coinciden píxel a píxel y las cotas son las mismas, salvo la pieza de poniente de Ibiza ya anotada en la 0.49.0. Con los archivos bajados de la web y servidos en local, Rande abre el modo cine, baja bajo el agua y vuelve a cubierta con WebGPU por software sin errores.
 
 Para volver atrás: la 0.49.0, `1e3acf17`, huella `f1ec0f5c8466` en la web.
+
+### 2 de enero de 2027 · 0.51.0 · De una rueda a otra, andando
+
+Une sobre la 0.50.0 el encargo de mejorar los movimientos de la tripulación con [Ajian Motion](https://github.com/Ajian-Motion/ajian-motion) (`c56a596b`). El patrón del Oceanis cruza andando entre las ruedas y, de pie, los tripulantes cambian el peso de pierna. Gobernar, escotas, hacer banda y saludos quedan como estaban: una grabación no los mejoraba. Gaspar conserva su cruce.
+
+- **Node**: 1.494 pruebas, tres nuevas, con tipos y compilación. Huella local `eddcf663c471`.
+- **Peso**: 3 KB más de programa comprimido y ninguna descarga nueva.
+- **WebGL por software**: las once suites de [PUBLICAR](docs/PUBLICAR.md) con la huella final. La flota, con la entrada de Fariña pulsada desde el guion, como en las versiones anteriores. La de mandos, en dos tandas por lo que tarda aquí.
+- **WebGPU por software**: el cruce entre ruedas con la versión final; el selector y las cámaras de los cuatro barcos, antes de unir la 0.50.0 publicada, que solo cambia en el juego el cierre de la lista de cámaras. Sin errores.
+- **Sin probar**: iPhone, iPad y fluidez. La galería general sigue con las fotos de la 0.47.0.
+
+Para volver atrás: la 0.50.0, `5fdb8cde`, huella `1037f8274b6e` en la web.

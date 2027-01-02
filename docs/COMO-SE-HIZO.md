@@ -344,6 +344,21 @@ Codex tenía casi lista una rama grande cuando se quedó sin cuota: la mirada de
 | :---: | :---: |
 | El modo cine | La cámara Rueda |
 
+<a name="andar"></a>
+
+### 0.51.0 · De una rueda a otra, andando
+
+Víctor encontró [Ajian Motion](https://github.com/Ajian-Motion/ajian-motion), una colección abierta de movimientos de cuerpo entero con un programa que fabrica variantes, y pidió usarla si mejoraba a la tripulación. Donde más se nota es al andar.
+
+- **Del paso de Ajian a la bañera.** El programa da una caminata para un esqueleto de 51 huesos. Un guion la ajusta a las piernas de los nuestros y a los metros que separan las dos ruedas. Queda en una tabla pequeña, y todo junto suma 3 KB a la descarga.
+- **Los pies empiezan y acaban donde estaban.** El primer y el último apoyo coinciden con la postura al gobernar. Sin eso, el pie daba un salto de tres centímetros.
+- **Las manos sueltan por tiempo.** Al principio dependían de la cadera y salían del aro a 6 metros por segundo. Ahora no pasan de 3.
+- **El resto sigue calculado.** Gobernar, cazar, hacer banda y saludar dependen del barco, y una grabación no lo sabe seguir.
+
+| ![O Capitán do Carallo entre las dos ruedas del Oceanis: antes, de lado y con un brazo estirado; ahora, andando](pruebas/0.51.0/andar.jpg) |
+| :---: |
+| El mismo instante, antes y ahora |
+
 [![1.619 commits, 33 pull requests, 66 versiones, 1.491 pruebas automáticas, 84.760 líneas de TypeScript y 206 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
 
 *Cifras de la 0.50.0 hasta [647bab78](https://github.com/victor-cordoba/rias-sailing/commit/647bab78). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
