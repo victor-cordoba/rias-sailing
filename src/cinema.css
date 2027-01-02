@@ -45,7 +45,9 @@ body.filming>canvas{width:var(--cine-width);height:var(--cine-height);margin:aut
   color:inherit;background:transparent;box-shadow:none;font:600 15px/1.1 Outfit,system-ui,sans-serif;
   -webkit-backdrop-filter:none;backdrop-filter:none;white-space:nowrap;cursor:pointer
 }
-#cine button:not(:has(span)){padding:0}
+#cine button:not(:has(span)){padding:0 8px}
+#cine button:has(svg):not(:has(span)){padding:0}
+#cine #cine-seconds{flex:none}
 #cine button:disabled,#cine select:disabled,#cine input:disabled{opacity:.45;cursor:default}
 #cine button:is([aria-expanded=true],[aria-pressed=true]),#cine #cine-photo{background:var(--amber);color:#071d2c}
 #cine svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

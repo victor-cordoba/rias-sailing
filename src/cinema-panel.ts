@@ -31,13 +31,13 @@ function slider(id:string,title:string,min:number,max:number,step:number){
 export function cinemaPanel(){
   const ui=document.createElement('dialog')
   ui.id='cine'
-  ui.setAttribute('aria-label','Cinema Mode')
+  ui.setAttribute('aria-label','Modo cine')
   ui.innerHTML=`
     <div id="cine-frame" tabindex="0" aria-label="Encuadre. Arrastra para mirar. Pellizca para cambiar la focal.">
       <div id="cine-guides" hidden></div>
     </div>
     <div class="cine-top">
-      <div class="cine-group cine-identity"><b>Cinema Mode</b><time id="cine-time">00:00</time></div>
+      <div class="cine-group cine-identity"><b>Modo cine</b><time id="cine-time">00:00</time></div>
       <div class="cine-group cine-origin">
         <select id="cine-rig" aria-label="Anclaje de cámara">
           <option value="vista">Vista actual</option><option value="seguir">Seguir barco</option><option value="libre">Libre</option>
