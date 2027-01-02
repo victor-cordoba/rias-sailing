@@ -814,4 +814,8 @@ Une sobre la 0.48.0 las ramas `garraf-tarragona` (`0e937992`), `costa-delta` (`f
 - **Memoria** en siete salidas de la Costa Daurada Sur y el Delta, antes de unir el agua: programa de 185 a 207 MB y texturas de 224 a 261 MB. Barcelona, con la misma medida, 228 a 245 y 226 a 235. El máximo de triángulos, 853.000 en La Ràpita. Con el agua y las fachadas lejanas, La Ràpita queda en 866.000 triángulos, 172 MB de programa y 240 de texturas.
 - **Sin probar**: iPhone, iPad y fluidez. La galería general sigue con las fotos de la 0.47.0.
 
+Publicada a las 01:07 UTC del 2 de enero en `1e3acf17`. `/version.json` da 0.49.0 y la huella `f1ec0f5c8466`, distinta de la local: Hostinger comprime el relieve con otra versión de zlib. De los 2.484 archivos, 2.318 se sirven iguales. En los otros, 154 de relieve y 12 más, las cotas son las mismas al abrirlos con el lector del juego, salvo una pieza de poniente de Ibiza que la web sirve tal como está en el repositorio, sin recomprimir. Las imágenes coinciden píxel a píxel. Desde ahora, comparar contenido y no huellas.
+
+El navegador de pruebas recibe un 403 con una comprobación antirrobots del alojamiento, así que no se ha abierto el dominio con él. Con los archivos bajados de la web y servidos en local, Vigo, Ibiza y el Delta cargan con WebGPU por software sin errores.
+
 Para volver atrás: la 0.48.0, `5b698f2f`, huella `f12d13d2f417`.
