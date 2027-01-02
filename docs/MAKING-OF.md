@@ -307,11 +307,12 @@ At [Salgueirón](revisiones/cangas-salgueiron/talud/) the tide wets the stone be
 
 **A camera buried in sand.** When beachgoers arrived at Samil, two towels appeared to float above the Lagares. Our lens sat ten centimetres below the sand, looking through the bank at the water underneath. [An aerial photograph from 2023 and the two shots](pruebas/0.47.0/lagares.md) show why we moved Gabi into the channel. The camera now checks the ground before taking a picture.
 
-### 0.49.0 · Down to Tarragona, and sailing sooner
+### 0.49.0 · Down to the Ebro Delta, and sailing sooner
 
 Víctor asked to carry on south along Catalonia. We also offered to cut the wait on phones, and he said yes to everything.
 
 - **[The Garraf and the Costa Daurada](localizaciones/garraf-tarragona.md), on two maps.** Around 15,000 houses come from their real footprints. What you recognise from the sea was drawn separately: the church in Sitges, the 33 huts in Garraf, Tamarit and the amphitheatre.
+- **[The Costa Daurada Sur and the Ebro Delta](localizaciones/costa-delta.md), on two more.** That adds 13,659 houses and 113 mussel rafts, picked one by one from the aerial photo. You can now sail the whole coast of Catalonia, from Portbou to Alcanar.
 - **Less to download before playing.** The code for the maps outside Galicia is now a separate file, and anyone sailing in Galicia no longer downloads it. The terrain keeps the same heights in fewer bytes.
 - **Asking for everything at once was slower.** Terrain and program shared the connection, and the program arrived last. Now the terrain is requested as soon as the program is in.
 
@@ -326,6 +327,8 @@ Víctor asked to carry on south along Catalonia. We also offered to cut the wait
 | ![The Garraf huts in the game](localizaciones/img/garraf-tarragona/agua-casetes.jpg) | ![Tamarit castle in the game](localizaciones/img/garraf-tarragona/agua-tamarit.jpg) |
 | :---: | :---: |
 | The Garraf huts | Tamarit castle |
+| ![Salou lighthouse](localizaciones/img/costa-delta/far-salou-juego.jpg) | ![Mussel rafts in the Fangar bay](localizaciones/img/costa-delta/muscleres-juego.jpg) |
+| Salou lighthouse | The Fangar mussel rafts |
 
 [![1,361 commits, 33 pull requests, 64 releases, 1,352 automated tests, 81,464 lines of TypeScript and 151 starting points](proceso/ui/cifras-en.svg)](../CHANGELOG.md)
 
@@ -393,7 +396,7 @@ The same view in three layers. On the left, the triangles: the sea is a grid tha
 
 The full process is in [Geodata (Spanish)](../GEODATA.md).
 
-### From one ría to nine maps
+### From one ría to eleven maps
 
 ![Cadaqués at dawn, with a J/80 in front](localizaciones/img/creus/portada.jpg)
 

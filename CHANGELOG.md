@@ -1,12 +1,14 @@
 # Historial de cambios
 
-## 0.49.0 · Hasta Tarragona, y a navegar antes
+## 0.49.0 · Hasta el Delta de l'Ebre, y a navegar antes
 
 - **El Garraf**, un mapa nuevo con trece salidas: Castelldefels, las 33 casetas de madera de Garraf, la cementera de Vallcarca, Sitges con su iglesia sobre el mar y Vilanova. [Entra directo](https://sailing.victorcordoba.com/?mapa=garraf).
 - **La Costa Daurada**, otras trece, de Cunit a Tarragona: Calafell, Torredembarra, el castillo de Tamarit y la Tarragona romana, con su anfiteatro junto al agua. [Entra directo](https://sailing.victorcordoba.com/?mapa=daurada).
-- **Unas 15.000 casas sobre su planta real**, 78 playas con gente y el tren junto al mar.
-- **Se elige entre 177 salidas** en los nueve mapas.
-- **El juego abre antes en el móvil.** Con una conexión de 10 Mbps simulada, la pantalla de inicio de Vigo pasa de 11,4 a 8,2 segundos, y la de Ibiza, de 33,9 a 22,8. Los dos mapas nuevos tardan unos 8,4.
+- **La Costa Daurada Sur**, con quince salidas de La Pineda a L'Ametlla de Mar: el faro de Salou, Cambrils y su torre, PortAventura y las centrales de Vandellòs. [Entra directo](https://sailing.victorcordoba.com/?mapa=dauradasur).
+- **El Delta de l'Ebre**, con catorce, de L'Ampolla a Les Cases d'Alcanar. Hay 113 muscleras puestas donde salen en la foto aérea, y el casco choca con ellas. [Entra directo](https://sailing.victorcordoba.com/?mapa=delta). Con él, la costa de Cataluña queda completa.
+- **Unas 28.000 casas sobre su planta real**, 184 playas con gente y el tren junto al mar.
+- **Se elige entre 206 salidas** en los once mapas.
+- **El juego abre antes en el móvil.** Con una conexión de 10 Mbps simulada, la pantalla de inicio de Vigo pasa de 11,4 a 8,2 segundos, y la de Ibiza, de 33,9 a 22,8. El Garraf y la Costa Daurada tardan unos 8,4.
 - **Los créditos del relieve** nombran ya al Institut Cartogràfic i Geològic de Catalunya en los mapas que usan sus datos.
 - Los alzados de los monumentos, las ventanas, casi todos los colores y el reparto de la gente son inventados. Falta probarlo en un teléfono real.
 

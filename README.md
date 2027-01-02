@@ -15,7 +15,7 @@
 <p align="center">Con pantalla táctil, ratón o teclado. Sin instalar nada.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.49.0 del repositorio · 4 veleros · 177 salidas · 8 paseos"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.49.0 del repositorio · 4 veleros · 206 salidas · 8 paseos"></a>
 </p>
 
 <p align="center">
@@ -170,9 +170,9 @@ Hay gente en 538 playas de las Rías, y puertos nuevos en Moaña, O Con, Bueu, B
 
 [![Un J/80 navega hacia Es Vedrà con la puesta de sol](docs/localizaciones/img/eivissa/portada.jpg)](https://sailing.victorcordoba.com/?mapa=eivissa)
 
-Ocho mapas del Mediterráneo, con su relieve, sus faros y su carta. Se eligen en **Ajustes → Salida → Mapa**. Las regatas, los paseos con piloto, la escuela y el tiempo real se quedan en las Rías Baixas.
+Diez mapas del Mediterráneo, con su relieve, sus faros y su carta. Se eligen en **Ajustes → Salida → Mapa**. Las regatas, los paseos con piloto, la escuela y el tiempo real se quedan en las Rías Baixas.
 
-El de **Cap de Creus** va ya de Cerbère, pasada la frontera, a L'Estartit y las islas Medes, con Portbou y su estación de tren, Colera, Empúries y L'Escala. La **Costa Brava** sigue desde ahí en dos mapas: uno hasta Palamós, con las calas de Begur, Llafranc y Calella, y otro hasta Blanes, con Sant Feliu, Tossa y Lloret. Después vienen el **Maresme**, con el tren junto a la playa, y **Barcelona**, de Vilassar al Port Vell. Siguen el **Garraf**, con Sitges y las casetas de madera de la playa, y la **Costa Daurada**, hasta el anfiteatro de Tarragona. El de **Ibiza** da la vuelta entera a la isla con relieve fino: calas, varaderos, muelles y restaurantes de playa. En las playas hay gente tomando el sol y bañándose.
+El de **Cap de Creus** va ya de Cerbère, pasada la frontera, a L'Estartit y las islas Medes, con Portbou y su estación de tren, Colera, Empúries y L'Escala. La **Costa Brava** sigue desde ahí en dos mapas: uno hasta Palamós, con las calas de Begur, Llafranc y Calella, y otro hasta Blanes, con Sant Feliu, Tossa y Lloret. Después vienen el **Maresme**, con el tren junto a la playa, y **Barcelona**, de Vilassar al Port Vell. Siguen el **Garraf**, con Sitges y las casetas de madera de la playa, y la **Costa Daurada**, hasta el anfiteatro de Tarragona. La **Costa Daurada Sur**, con Salou, Cambrils y L'Ametlla, y el **Delta de l'Ebre**, con sus muscleras, completan la costa de Cataluña. El de **Ibiza** da la vuelta entera a la isla con relieve fino: calas, varaderos, muelles y restaurantes de playa. En las playas hay gente tomando el sol y bañándose.
 
 | [![Un J/80 ante Cadaqués al amanecer](docs/localizaciones/img/creus/portada.jpg)](https://sailing.victorcordoba.com/?mapa=creus) | [![Navegando bajo las rocas del Cap de Creus](docs/localizaciones/img/creus/cabo.jpg)](docs/localizaciones/cap-de-creus.md) |
 | :---: | :---: |
@@ -191,6 +191,8 @@ El de **Cap de Creus** va ya de Cerbère, pasada la frontera, a L'Estartit y las
 | **[Barcelona](https://sailing.victorcordoba.com/?mapa=barcelona)**, ante el Hotel Vela | **[El Maresme](https://sailing.victorcordoba.com/?mapa=maresme)**, con su tren |
 | [![Sitges, con su iglesia sobre el mar](docs/localizaciones/img/garraf-tarragona/agua-sitges.jpg)](https://sailing.victorcordoba.com/?mapa=garraf) | [![El anfiteatro de Tarragona desde el agua](docs/localizaciones/img/garraf-tarragona/agua-amfi.jpg)](https://sailing.victorcordoba.com/?mapa=daurada) |
 | **[Garraf](https://sailing.victorcordoba.com/?mapa=garraf)**, ante Sitges | **[Costa Daurada](https://sailing.victorcordoba.com/?mapa=daurada)**, ante Tarragona |
+| [![El faro de Salou](docs/localizaciones/img/costa-delta/far-salou-juego.jpg)](https://sailing.victorcordoba.com/?mapa=dauradasur) | [![Las muscleras de la bahía del Fangar](docs/localizaciones/img/costa-delta/muscleres-juego.jpg)](https://sailing.victorcordoba.com/?mapa=delta) |
+| **[Costa Daurada Sur](https://sailing.victorcordoba.com/?mapa=dauradasur)**, ante el faro de Salou | **[Delta de l'Ebre](https://sailing.victorcordoba.com/?mapa=delta)**, entre las muscleras del Fangar |
 
 <p align="center"><a href="docs/localizaciones/README.md"><strong>Localizaciones: cada sitio, con su foto real y cómo se trabajó</strong></a></p>
 
@@ -266,7 +268,7 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, el Capi
 ## Todo lo que trae
 
 - **Cuatro veleros** con su física: J/80, Oceanis 34.1, ILCA 7 y Cat 16 con trapecio.
-- **[Nueve mapas y 177 salidas](docs/localizaciones/README.md#en-nueve-mapas)**. Hay 48 en las Rías Baixas, de San Simón y Baiona a Muros, 23 en el Cap de Creus, de Cerbère a las islas Medes, 24 en la Costa Brava, hasta Blanes, 23 en el Maresme y Barcelona, 26 del Garraf a Tarragona, y 33 en Ibiza y Formentera. Y **8 paseos con piloto** por la ría de Vigo.
+- **[Once mapas y 206 salidas](docs/localizaciones/README.md#en-once-mapas)**. Hay 48 en las Rías Baixas, de San Simón y Baiona a Muros, 23 en el Cap de Creus, de Cerbère a las islas Medes, 24 en la Costa Brava, hasta Blanes, 23 en el Maresme y Barcelona, 26 del Garraf a Tarragona, 29 de La Pineda al Delta de l'Ebre, y 33 en Ibiza y Formentera. Y **8 paseos con piloto** por la ría de Vigo.
 - **Regata** de cuatro J/80 con reglas de paso, penalizaciones, spinnaker en los cuatro barcos, repetición y fantasma.
 - **Escuela**: curso de tres lecciones guiadas, a la boya, virada, virar desde cubierta, atracar a motor, persona al agua y vuelco.
 - **Entrenamiento PER**: la unidad 1 completa con 91 términos y test, seis lecciones de preferencias de paso, marcas de día y señales acústicas, y diez lecciones de carta de navegación, con la corrección total, la estima, las enfilaciones y las mareas.
