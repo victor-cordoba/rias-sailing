@@ -2,9 +2,42 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 1361 commits hasta el 1 de enero de 2027, con la 0.48.0 preparada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 1382 commits hasta el 2 de enero de 2027, con la 0.49.0 preparada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 1361 commits up to 1 January 2027, with 0.48.0 ready, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 1382 commits up to 2 January 2027, with 0.49.0 ready, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+
+## La 0.49.0 · Version 0.49.0
+
+Los 21 commits del [Garraf y la Costa Daurada](../localizaciones/garraf-tarragona.md), la [Costa Daurada Sur y el Delta](../localizaciones/costa-delta.md), el arranque más rápido en el móvil y el cierre de la 0.48.0.
+
+The 21 commits behind the [Garraf and the Costa Daurada](../localizaciones/garraf-tarragona.md), the [Costa Daurada Sur and the Ebro Delta](../localizaciones/costa-delta.md), the faster start on phones and the wrap-up of 0.48.0.
+
+<details>
+<summary><strong>0.49.0</strong> · 21 commits · 01/01 22:22 → 02/01 01:00</summary>
+
+- `22:22` [`e83a66a`](https://github.com/victor-cordoba/rias-sailing/commit/e83a66a09b50f93e75e0493ee3f1f2374bcc8e50) ⚓ Apunta la costa del Garraf a Tarragona en la coordinación y añade sus dos mapas a los guiones
+- `22:30` [`86f6b90`](https://github.com/victor-cordoba/rias-sailing/commit/86f6b90a83ce5fcb16154a03083a907d208acfa2) ⚓ Apunta la tarea de arranque en el móvil
+- `22:56` [`7a23de5`](https://github.com/victor-cordoba/rias-sailing/commit/7a23de50fa28baf29cb00e0e80bdee058ff9d6aa) ⚓ Acorta el arranque en el móvil: programa por mapas, relieve más compacto y menos cálculo
+- `22:57` [`e2ad7d3`](https://github.com/victor-cordoba/rias-sailing/commit/e2ad7d3a164aa4159a387961e093962fff925c72) ⚓ Garraf y Costa Daurada: dos mapas nuevos, de Castelldefels a Tarragona
+- `23:16` [`0e93799`](https://github.com/victor-cordoba/rias-sailing/commit/0e9379924b20728834011454233e535eb6a57f3c) ⚓ Garraf y Costa Daurada: fotos de las 26 salidas, documentos y comparación con la foto aérea
+- `23:19` [`9a6a1ad`](https://github.com/victor-cordoba/rias-sailing/commit/9a6a1ad8d72b42db568947ba8e951474ae1fedb2) ⚓ Añade la 0.48.0 al diario de commits y pone al día las cifras
+- `23:22` [`b4f7397`](https://github.com/victor-cordoba/rias-sailing/commit/b4f73971bcb8e9b13906be57aac574585ae81fbb) ⚓ Entrega el arranque más rápido en el móvil
+- `23:32` [`7f905a6`](https://github.com/victor-cordoba/rias-sailing/commit/7f905a6a8eb99da3227344fcb5335ddd86d602d5) ⚓ Une los mapas del Garraf y la Costa Daurada
+- `23:33` [`d874add`](https://github.com/victor-cordoba/rias-sailing/commit/d874add962bcd1f13914d564d252775e2cbb9238) ⚓ Une el arranque rápido en el móvil y lo lleva al Garraf y la Costa Daurada
+- `23:45` [`ee5751b`](https://github.com/victor-cordoba/rias-sailing/commit/ee5751b6da467ba1192521c662277e5e217d778e) ⚓ Costa Daurada sur y delta de l'Ebre: mapas, pueblos y edificios (en curso)
+- `23:48` [`9275283`](https://github.com/victor-cordoba/rias-sailing/commit/9275283d97b3024e2518838734ef3c805e517f93) ⚓ Une la 0.48.0
+- `23:50` [`8bcf122`](https://github.com/victor-cordoba/rias-sailing/commit/8bcf122ee720ea63db77bad619adccc84c81d18f) ⚓ Numera la 0.49.0: Garraf, Costa Daurada y arranque más rápido
+- `23:51` [`1ecdb6a`](https://github.com/victor-cordoba/rias-sailing/commit/1ecdb6ad839d37e61a00000b6833df51ab00a7f9) ⚓ Anota en la coordinación lo unido en la 0.49.0
+- `00:06` [`fb1010d`](https://github.com/victor-cordoba/rias-sailing/commit/fb1010d15babd334643ba3530b25977478eda0a0) ⚓ Costa Daurada sur y Delta de l'Ebre: 29 salidas revisadas, faros, muscleras, pruebas y documentos
+- `00:17` [`aefd039`](https://github.com/victor-cordoba/rias-sailing/commit/aefd039bad1304866ad418cf77a8847643849e70) ⚓ Une la Costa Daurada sur y el Delta de l'Ebre, con el arranque rápido
+- `00:21` [`5b698f2`](https://github.com/victor-cordoba/rias-sailing/commit/5b698f2f8f2cb04c81daa57cb83ef1e2af7e4e63) ⚓ Cierra las pruebas de la 0.48.0 y deja nota a Codex
+- `00:23` [`12c9fb2`](https://github.com/victor-cordoba/rias-sailing/commit/12c9fb2733979b238d6e2298cd3519b4d13e8ac1) ⚓ Cuenta los once mapas y el arranque en portadas, historial y «Cómo se hizo»
+- `00:26` [`fa3ef4d`](https://github.com/victor-cordoba/rias-sailing/commit/fa3ef4dd6caa508518baa559aeae14c9fc99ea79) ⚓ Une la 0.48.0 publicada
+- `00:30` [`1c33eaf`](https://github.com/victor-cordoba/rias-sailing/commit/1c33eaf148f88b3cbc6ce2c2938bdd8d685bc636) ⚓ Costa catalana: agua de puerto menos turquesa, muelles de hormigón y La Ràpita con sus fachadas de lejos
+- `00:42` [`4c196a2`](https://github.com/victor-cordoba/rias-sailing/commit/4c196a2d162bd3bd87648d5ee1b10a9e4be7b3ed) ⚓ Une el agua de los puertos, los muelles de hormigón y La Ràpita, con su arranque
+- `01:00` [`f68ca63`](https://github.com/victor-cordoba/rias-sailing/commit/f68ca63e4d3cbb598bf309d4a8b8ca201ffcc413) ⚓ Anota las pruebas de la 0.49.0
+
+</details>
 
 ## La 0.48.0 · Version 0.48.0
 

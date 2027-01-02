@@ -331,9 +331,9 @@ Víctor pidió seguir Cataluña hacia el sur. También ofrecimos acortar la espe
 | ![El faro de Salou](localizaciones/img/costa-delta/far-salou-juego.jpg) | ![Las muscleras del Fangar](localizaciones/img/costa-delta/muscleres-juego.jpg) |
 | El faro de Salou | Las muscleras del Fangar |
 
-[![1.361 commits, 33 pull requests, 64 versiones, 1.352 pruebas automáticas, 81.464 líneas de TypeScript y 151 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
+[![1.382 commits, 33 pull requests, 65 versiones, 1.413 pruebas automáticas, 82.817 líneas de TypeScript y 206 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
 
-*Cifras de la 0.48.0 hasta [723598c5](https://github.com/victor-cordoba/rias-sailing/commit/723598c5). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
+*Cifras de la 0.49.0 hasta [f68ca63e](https://github.com/victor-cordoba/rias-sailing/commit/f68ca63e). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
 
 📒 **[Todos los commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 

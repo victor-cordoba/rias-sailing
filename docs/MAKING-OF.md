@@ -331,9 +331,9 @@ Víctor asked to carry on south along Catalonia. We also offered to cut the wait
 | ![Salou lighthouse](localizaciones/img/costa-delta/far-salou-juego.jpg) | ![Mussel rafts in the Fangar bay](localizaciones/img/costa-delta/muscleres-juego.jpg) |
 | Salou lighthouse | The Fangar mussel rafts |
 
-[![1,361 commits, 33 pull requests, 64 releases, 1,352 automated tests, 81,464 lines of TypeScript and 151 starting points](proceso/ui/cifras-en.svg)](../CHANGELOG.md)
+[![1,382 commits, 33 pull requests, 65 releases, 1,413 automated tests, 82,817 lines of TypeScript and 206 starting points](proceso/ui/cifras-en.svg)](../CHANGELOG.md)
 
-*Figures for 0.48.0 through [723598c5](https://github.com/victor-cordoba/rias-sailing/commit/723598c5). We counted releases in the changelog, lines in TypeScript files under `src/` and Node tests that passed on this revision.*
+*Figures for 0.49.0 through [f68ca63e](https://github.com/victor-cordoba/rias-sailing/commit/f68ca63e). We counted releases in the changelog, lines in TypeScript files under `src/` and Node tests that passed on this revision.*
 
 📒 **[All the commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 
