@@ -849,4 +849,6 @@ Une sobre la 0.50.0 el encargo de mejorar los movimientos de la tripulación con
 - **WebGPU por software**: el cruce entre ruedas con la versión final; el selector y las cámaras de los cuatro barcos, antes de unir la 0.50.0 publicada, que solo cambia en el juego el cierre de la lista de cámaras. Sin errores.
 - **Sin probar**: iPhone, iPad y fluidez. La galería general sigue con las fotos de la 0.47.0.
 
+Publicada a las 04:26 UTC del 2 de enero en `35173c51`. `/version.json` da 0.51.0 y la huella `1f162cbef208`, distinta de la local por la compresión del relieve, como en la 0.49.0. El programa y los estilos servidos son los probados. Cambian 166 archivos, como en la 0.50.0: las imágenes coinciden píxel a píxel y las cotas son las mismas, salvo la pieza de poniente de Ibiza ya anotada.
+
 Para volver atrás: la 0.50.0, `5fdb8cde`, huella `1037f8274b6e` en la web.
