@@ -1,3 +1,4 @@
+import {walkPace} from './crew-walk.ts'
 // Positive side = sailor on the starboard gunwale. Keep seat and tiller
 // hand separate so the aft hand can stay on the extension during a tack.
 // All progress uses the fixed simulation tick, never frame or wall time.
@@ -66,4 +67,15 @@ export function crossCockpit(post:number|undefined,boom:number,sails:number,dt:n
   const under=sails>.05&&Math.abs(boom)>4
   const goal=under?-Math.sign(boom):post===undefined?1:Math.sign(post)||1
   return post===undefined?goal:move(post,goal,pace*dt)
+}
+
+// From one wheel of the cruiser to the other he walks, facing the way he goes:
+// once he has set off he gets there before he thinks of coming back.
+export function changeWheel(s:{post?:number,afoot?:1|-1,boom:number},sails:number,dt:number){
+  const aboard=sails>.05&&Math.abs(s.boom)>4?-s.boom:s.post??1,wanted=aboard<0?-1:1
+  s.post??=wanted
+  if(s.post!==wanted)s.afoot??=wanted
+  if(!s.afoot)return
+  s.post=move(s.post,s.afoot,walkPace*dt)
+  if(s.post===s.afoot)s.afoot=undefined
 }

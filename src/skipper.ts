@@ -3,7 +3,7 @@ import {bodyFor,bodyPending,dress,type Palm} from './crew-body.ts'
 import {harnessFor} from './harness.ts'
 import {atEase,copied,handsFor,onFeet,type Standing} from './crew-stand.ts'
 import {articulate,fingersFor,type Lively} from './crew-fingers.ts'
-import {wheelHands} from './crew-wheel-hands.ts'
+import {wheelHands,type Stroll} from './crew-wheel-hands.ts'
 import {guideTiller,passTiller,takeTiller,underBoom} from './crew-tiller-path.ts'
 import {tillerHands} from './crew-tiller-hands.ts'
 import {rudeFor,rudePose} from './crew-gesture.ts'
@@ -17,6 +17,7 @@ import {dot,plus,minus,cross,unit,length,mix,turn,smooth,at,link,hinge,type V,ty
 import {restingHand,rimHand,rimHold} from './steer-hand.ts'
 import {dinghyPose} from './ilca-pose.ts'
 import {gaze} from './crew-gaze.ts'
+import {walkAt} from './crew-walk.ts'
 export type SkipperId='nemo'|'gabi'|'infiesta'|'patoso'|'pirata'|'capitan'|'gaspar'
 // The order the owner wants wherever the crew is listed. The first one sails
 // until the player picks another. Pirata Fracasado will go between Patoso and
@@ -30,7 +31,7 @@ export function skipperId(value:string|null):SkipperId{
 let wish:SkipperId|undefined
 export function shipmate(id?:SkipperId){wish=id}
 export const mate=(helm:SkipperId)=>wish&&wish!==helm?wish:crewOrder.find(id=>id!==helm)!
-type Watch=Pick<State,'boat'|'heel'|'time'|'boom'> & Partial<Pick<State,'hiker'|'post'|'rig'>>
+type Watch=Pick<State,'boat'|'heel'|'time'|'boom'> & Partial<Pick<State,'hiker'|'post'|'rig'|'afoot'>>
 const pi=Math.PI,rad=pi/180,sin=Math.sin,cos=Math.cos
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(v,b))
 // Milliseconds a helmsman on foot waits for the clothes that hang.
@@ -60,7 +61,10 @@ export function skipperPose(s:Watch,helm:number,slide=false,eyes=false){
   // remembers the bench in the same way.
   const post=wheel?s.post??(s.rig&&!s.rig.main&&!s.rig.jib?1:undefined):s.post
   // The crossing starts and ends gently.
-  const side=post===undefined?-Math.tanh(s.boom/(wheel?9:12)):post*(1.5-.5*post*post),shift=1-side*side
+  // Between the wheels of the cruiser the recorded walk takes over from the
+  // pose of whichever wheel is nearer. Gaspar has no feet to walk on.
+  const walk=wheel&&!slide&&s.afoot&&post!==undefined&&Math.abs(post)<1?walkAt((1+s.afoot*post)/2,s.afoot):undefined
+  const side=walk?Math.sign(post!)||1:post===undefined?-Math.tanh(s.boom/(wheel?9:12)):post*(1.5-.5*post*post),shift=1-side*side
   const duck=0
   const yaw=side*(wheel?.1:.63)
   // The chest rises with each breath, a little more than the sea moves it.
@@ -78,24 +82,35 @@ export function skipperPose(s:Watch,helm:number,slide=false,eyes=false){
   const yawT=-helm*.76,reach=stickHinge
   // Looking ahead, brace the knees instead of leaning over the wheel.
   const brace=eyes&&!slide?.035:0
-  const seat:V=wheel?[.99*side,2.065-brace-.05*shift+.012*pace*cos(2*stride(1)),eyes?4.22:4.165]:
+  let seat:V=wheel?[.99*side,2.065-brace-.05*shift+.012*pace*cos(2*stride(1)),eyes?4.22:4.165]:
     slide?[.723*side,.866+.135*shift,pivot[2]-helmSeat+(helmSeat+.21)*shift]:
       [.723*side,.866-.1*shift,pivot[2]-helmSeat+(helmSeat-1.32)*shift]
   // The trunk goes with the arm: it leans in when the tiller is pushed away
   // and sits back when it is pulled. At the wheel it turns with the hands.
   const push=wheel?0:clamp(sin(yawT)*reach*side,-.7,.7)*(1-shift)
-  const lean=s.heel*rad*.42+side*.03-(wheel?.05*Math.sin(helm*2.36):0)
+  let lean=s.heel*rad*.42+side*.03-(wheel?.05*Math.sin(helm*2.36):0)
   // Straighten up to look ahead under the boom. Both feet remain planted
   // and the elbow solver keeps each hand on the same point of the rim.
   const forward=wheel?(eyes?.01:.225):.21+(slide?.94:.45)*shift
   const pitch=forward+(push>0?.58:.3)*push
-  const body=turn(seat,yaw+(wheel?.07*Math.sin(helm*2.36):.34*side*push),pitch+bob,lean)
+  let heading=yaw+(wheel?.07*Math.sin(helm*2.36):.34*side*push),bow=pitch+bob
+  if(walk){
+    // He leans against the heel whichever way he faces: sideways at the
+    // wheel, forwards or back on the way.
+    const {away}=walk,about=walk.yaw*away
+    seat=mix(seat,[walk.hips[0],2.065-brace+walk.hips[1],4.24+walk.hips[2]],away)
+    bow+=(walk.pitch+.06-bow)*away+lean*sin(about)
+    lean=lean*cos(about)+walk.roll*away
+    heading+=(walk.yaw-heading)*away
+  }
+  const body=turn(seat,heading,bow,lean)
   const neck=at(body,0,.546,0)
   // The eyes go from the bow to the sail and to the water to windward, and
   // into the turn when the helm goes over.
   const look=gaze(time)
   const ahead=clamp(side*look.yaw+.25*helm,yaw-.8,yaw+.8)*(1-.6*shift)
-  const head=turn(neck,wheel?.42*yaw+.7*ahead:ahead,.065+look.pitch*(1-shift)+(wheel?0:.1*shift)+bob,lean*.45)
+  const head=walk?turn(neck,mix([.42*yaw+.7*ahead,0,0],[walk.head[0],0,0],walk.away)[0],
+    .065+look.pitch*(1-walk.away)+walk.head[1]*walk.away+bob,lean*.45):turn(neck,wheel?.42*yaw+.7*ahead:ahead,.065+look.pitch*(1-shift)+(wheel?0:.1*shift)+bob,lean*.45)
   const frames:Frame[]=[body,head]
   const base:V=[-sin(yawT)*reach,pivot[1]+hingeHeight(),
     pivot[2]-cos(yawT)*reach]
@@ -184,13 +199,14 @@ export function skipperPose(s:Watch,helm:number,slide=false,eyes=false){
   const grip:V=wheel?wish:clear(seated?passTiller(wish,idle,base,side,near,shift):wish)
   const stick=wheel?[0,1,0] as V:unit(minus(grip,base))
   // Axis inside each closed hand: the rim of the wheel or the extension.
-  const shafts:(V|undefined)[]=[undefined,undefined]
+  const shafts:(V|undefined)[]=[undefined,undefined],rests:V[]=[]
   for(const k of [-1,1]){
     const hip=at(body,k*.102,0,0)
     const lift=wheel?.05*pace*(1-cos(stride(k)))*.5:.075*sin(pi*step(k))
-    const foot:V=wheel?[.99*(side-pace*sin(stride(k))/(2*pi))+.184*k,1.175+lift,4.24+.109*k*cos(8*side)]:
+    const tread=walk?.feet[k<0?0:1]
+    const foot:V=tread?[tread.at[0],1.175+tread.at[1],tread.at[2]]:wheel?[.99*(side-pace*sin(stride(k))/(2*pi))+.184*k,1.175+lift,4.24+.109*k*side*cos(8*side)]:
       [.305*(2*step(k)-1)+.145*k,cockpit.sole+.086+lift,seat[2]-(slide?.5:.25*shift-.12)-.067*k*side]
-    const knee=hinge(hip,foot,[-.21*side+(wheel?.12+.1*shift:.43-.12*shift)*k,wheel?.04:1,-1],.447,.429)
+    const knee=hinge(hip,foot,tread?at(turn([0,0,0],.5*(heading+tread.yaw)),.12*k,.04,-1):[-.21*side+(wheel?.12+.1*shift:.43-.12*shift)*k,wheel?.04:1,-1],.447,.429)
     const shoulder=at(body,k*.195,.474,0)
     const held=holds(k)
     let hand:V,angle=yaw,out=.42,back=.30
@@ -199,10 +215,13 @@ export function skipperPose(s:Watch,helm:number,slide=false,eyes=false){
       // the whole wheel turn as the palms slide around its leather rim.
       const band=Math.sign(side),a=pi/2-k*.60+rimHand(helm*2.36,k)
       const rim:V=[.99*band+.435*cos(a),1.70+.435*sin(a),3.82]
-      const release=rimHold(k,side)
+      const release=walk?rimHold(k,seat[0]/.99):rimHold(k,side)
       // Between the wheels the arms hang and swing a little with the opposite leg.
-      hand=mix(restingHand(body,side,k),rim,release)
-      angle=0
+      const swung=walk?.hands[k<0?0:1]
+      const loose=swung?mix(restingHand(body,side,k),at(body,k*.195+swung[0],.474+swung[1],swung[2]),walk!.away):restingHand(body,side,k)
+      if(walk)rests.push(loose)
+      hand=mix(loose,rim,release)
+      angle=walk?heading*walk.away:0
       // Off the rim the elbows drop to the sides.
       out=.14+.28*release
       back=.5-.2*release
@@ -218,15 +237,15 @@ export function skipperPose(s:Watch,helm:number,slide=false,eyes=false){
       }
       if(held>.5)shafts[k<0?0:1]=stick
     }
-    const elbow=hinge(shoulder,hand,wheel?[k*out,-1,back]:[k*(.60-.34*held),-1,.10+.26*held],.318,.34)
+    const elbow=hinge(shoulder,hand,walk?minus(at(body,k*out,-1,back),body.p):wheel?[k*out,-1,back]:[k*(.60-.34*held),-1,.10+.26*held],.318,.34)
     frames.push(link(shoulder,elbow),link(elbow,hand),turn(hand,angle),link(hip,knee),
-      link(knee,foot),turn(foot,yaw*.5+.14*k))
+      link(knee,foot),tread?turn(foot,tread.yaw,tread.toes):turn(foot,yaw*.5+.14*k))
   }
   // The end of the extension comes out past the fist that holds it.
   frames.push(link(base,wheel?plus(grip,stick,.055):plus(base,stick,stickLength+.055)))
     const tail:V=[seat[0],wheel?1.13:.78-(slide?0:.3*shift),seat[2]+(wheel?.19:.24)]
   frames.push(link(tail,seat),turn(tail,yaw*.36),turn(wheel?[-.44,1.084,3.68]:[-.49,cockpit.sole,1.72]))
-  return {frames,base,grip,duck,shafts}
+  return {frames,base,grip,duck,shafts,stroll:walk&&{rests,gone:(1-Math.abs(post!))/2}}
 }
 
 // Parts are authored once in joint coordinates. Rigid ranges share one
@@ -674,7 +693,7 @@ function figure(id:SkipperId,harness=false){
   let lively:(ReturnType<typeof dress>&{geo:T.BufferGeometry,hands:Lively})|null|undefined,afoot:Lively|null|undefined,shown=false
   let grip:ReturnType<typeof wheelHands>|undefined
   let stick:ReturnType<typeof tillerHands>|undefined
-  function apply(frames:Frame[],extension:boolean,shafts?:(V|undefined)[],swim?:number,upright=false,ground?:Ground,eyes=false,wheel?:number){
+  function apply(frames:Frame[],extension:boolean,shafts?:(V|undefined)[],swim?:number,upright=false,ground?:Ground,eyes=false,wheel?:number,stroll?:Stroll){
     const ready=id==='gaspar'||(upright?standing:body)?undefined:bodyFor(id),guest=dolphin||id!=='gaspar'?undefined:gasparFor()
     if(guest){
       dolphin=gasparAboard(guest)
@@ -750,7 +769,7 @@ function figure(id:SkipperId,harness=false){
     }else{
       if(shown)afoot?.reset()
       shown=false
-      if(grip&&person===standing&&wheel!==undefined&&shafts)balance=grip.solve(frames,shafts,wheel)
+      if(grip&&person===standing&&wheel!==undefined&&shafts)balance=grip.solve(frames,shafts,wheel,stroll)
       else if(stick&&extension&&person===lively)stick.solve(frames)
       else person?.solve(frames,shafts)
     }
@@ -817,7 +836,7 @@ export function buildSkipper(boat:T.Group){
       head.z=cross(head.x,head.y)
     }
     const wheel=s.boat==='oceanis'
-    const balanced=current.apply(pose.frames,s.boat==='j80','shafts' in pose?pose.shafts:undefined,undefined,wheel,grounds[s.boat],eyes,wheel?helm*2.36:undefined)
+    const balanced=current.apply(pose.frames,s.boat==='j80','shafts' in pose?pose.shafts:undefined,undefined,wheel,grounds[s.boat],eyes,wheel?helm*2.36:undefined,'stroll' in pose?pose.stroll:undefined)
     current.mesh.visible=true
     return balanced??pose.frames[1]
   }

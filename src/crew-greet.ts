@@ -1,4 +1,5 @@
 import {at,dot,hinge,length,link,minus,mix,plus,smooth,turn,unit,type Frame,type V} from './crew-frames.ts'
+import {idle,idleSeconds} from './crew-idle-data.ts'
 
 // The crew on their feet, for the line-up on the pontoon. Metres from the
 // spot between the heels, with the same axes as on board: right, up, aft.
@@ -57,16 +58,24 @@ function carry(root:V,a:Hand,b:Hand,t:number,front=0):Hand{
     shaft:unit(plus(mix(a.shaft!,b.shaft!,t),[0,1,0],front*sin(Math.PI*t)))}
 }
 
-// Breathing and the slow shift of weight that nobody can switch off.
+// Breathing, and the weight that goes from one leg to the other with the hips,
+// the chest and the eyes each at their own time. Recorded with Ajian Motion,
+// see scripts/tripulacion/caminar.py. Each one starts at another point of it.
+const beats=idle.length/8
+function sway(clock:number){
+  const t=(clock/idleSeconds%1+1)%1*beats,i=Math.floor(t),f=t-i
+  const w=[.5*f*(-1+f*(2-f)),.5*(2+f*f*(-5+3*f)),.5*f*(1+f*(4-3*f)),.5*f*f*(f-1)]
+  return (k:number)=>.001*w.reduce((sum,w,j)=>sum+w*idle[(i+j-1+beats)%beats*8+k],0)
+}
 function rest(b:Build,clock:number,seed:number){
-  const breath=sin(clock*1.55+seed),drift=sin(clock*.47+seed*2),glance=sin(clock*.31+seed)
-  const hip:V=[.022*drift,-.006-.003*breath,0]
+  const breath=sin(clock*1.55+seed),at=sway(clock+seed*1.9)
+  const hip:V=[at(0),-.012-.003*breath+at(1),0]
   const top=b.hip+b.shoulder[1]
   const hand=(k:number):Hand=>({
     at:[k*(b.shoulder[0]+.085)+hip[0],top-b.arm*.965+.004*breath,-.075+.012*sin(clock*.8+k+seed)],
     pole:[k*.55,-.1,1],shaft:unit([k*-.22,.12,-1])})
-  return {hip,breath,drift,yaw:.05*drift,lean:.035+.008*breath,roll:-.018*drift,
-    look:[.10*glance,.02*breath,0] as V,hands:[hand(-1),hand(1)] as [Hand,Hand],top}
+  return {hip,breath,yaw:at(2),lean:.035+.008*breath+at(3),roll:at(4),
+    look:[at(5)-at(2),.02*breath+at(6),at(7)] as V,hands:[hand(-1),hand(1)] as [Hand,Hand],top}
 }
 
 export type Role='nemo'|'gabi'|'infiesta'|'patoso'|'pirata'|'capitan'

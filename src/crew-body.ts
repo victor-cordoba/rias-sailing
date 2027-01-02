@@ -33,7 +33,7 @@ const times=(a:M,v:V):V=>plus(plus([a[0][0]*v[0],a[0][1]*v[0],a[0][2]*v[0]],a[1]
 const compose=(a:M,b:M):M=>[times(a,b[0]),times(a,b[1]),times(a,b[2])]
 const flip=(a:M):M=>[[a[0][0],a[1][0],a[2][0]],[a[0][1],a[1][1],a[2][1]],[a[0][2],a[1][2],a[2][2]]]
 const scale=(a:V,k:number):V=>[a[0]*k,a[1]*k,a[2]*k]
-function basis(y:V,x:V):M{
+export function basis(y:V,x:V):M{
   const b=unit(y),a=unit(plus(x,b,-dot(x,b)))
   return [a,b,cross(a,b)]
 }
@@ -51,7 +51,7 @@ function blend(a:M,b:M,t:number):M{
 }
 // Part of the way from one rotation to another, however far apart, about the
 // single axis that joins them.
-function turned(a:M,b:M,t:number):M{
+export function turned(a:M,b:M,t:number):M{
   const r=compose(b,flip(a)),c=Math.max(-1,Math.min(1,(r[0][0]+r[1][1]+r[2][2]-1)/2)),angle=Math.acos(c)
   const axis:V=[r[1][2]-r[2][1],r[2][0]-r[0][2],r[0][1]-r[1][0]],n=length(axis)
   return angle<1e-4||n<1e-6?(t<.5?a:b):compose(around(scale(axis,1/n),angle*t),a)
@@ -75,7 +75,7 @@ function bend(a:V,b:V,pole:V,r:number,q:number){
 }
 
 type Grip={
-  align:(axis:V)=>V,protraction:number,
+  align:(axis:V,side:number)=>V,protraction:number,
   elbow?:(side:number)=>V
 }
 export function crewSolver(header:Pick<Header,'bones'|'joints'>,grip?:Grip){
@@ -121,7 +121,7 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>,grip?:Grip){
     // contribute its full length in the direction of the forearm.
     const fitted=grip&&sides.map((q,i)=>{
       const hand=frames[q.k>0?4:10],axis=unit(shafts[i]??hand.x),thumb=scale(axis,q.k)
-      const fist=compose(basis(thumb,cross(thumb,grip.align(axis))),q.hand)
+      const fist=compose(basis(thumb,cross(thumb,grip.align(axis,i))),q.hand)
       return {fist,wrist:minus(hand.p,times(fist,q.reach))}
     })
     const trunk=frames[0],seated:M=[trunk.x,trunk.y,trunk.z]

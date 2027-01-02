@@ -15,14 +15,14 @@ import type {Overboard} from './overboard.ts'
 import {area,excess,hoisted,reefs,workRig} from './reef.ts'
 import {windSea} from './wind-sea.ts'
 import {drive as motor,type Launch} from './launch.ts'
-import {ballasted,crossCockpit,crossDinghy,heelDrag,hikeGoal,type Hiker,type Weight} from './hiking.ts'
+import {ballasted,changeWheel,crossCockpit,crossDinghy,heelDrag,hikeGoal,type Hiker,type Weight} from './hiking.ts'
 
 // x east, z south, metres, seconds. Compass angles clockwise, wind FROM.
 export const rad = Math.PI/180, knot = 1852/3600
 export const wrap = (a:number) => (a%360+360)%360
 export const signed = (a:number) => wrap(a+180)-180
 export const start = (boat:BoatId='j80') => ({
-  trapeze:'auto' as Trapeze,wire:0,crewSide:0,settle:1,crew:undefined as CatCrew|undefined,rollRate:0,hiker:undefined as Hiker|undefined,post:undefined as number|undefined,weight:'auto' as Weight,hike:0,kite:stowed(),rig:hoisted(),engine:undefined as Engine|undefined,berth:undefined as Berth|undefined,anchor:undefined as Anchor|undefined,overboard:undefined as Overboard|undefined,fault:undefined as Fault|undefined,bilge:0,strain:0,mending:0,deck:undefined as Deck|undefined,
+  trapeze:'auto' as Trapeze,wire:0,crewSide:0,settle:1,crew:undefined as CatCrew|undefined,rollRate:0,hiker:undefined as Hiker|undefined,post:undefined as number|undefined,afoot:undefined as 1|-1|undefined,weight:'auto' as Weight,hike:0,kite:stowed(),rig:hoisted(),engine:undefined as Engine|undefined,berth:undefined as Berth|undefined,anchor:undefined as Anchor|undefined,overboard:undefined as Overboard|undefined,fault:undefined as Fault|undefined,bilge:0,strain:0,mending:0,deck:undefined as Deck|undefined,
   launch:undefined as Launch|undefined,boat,grounded:false,aground:undefined as Aground|undefined,risk:0,capsize:undefined as Capsize|undefined,board:1,
   // Part of the daggerboard's travel that the bottom is holding up.
   kicked:0,leeway:0,x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15,rippleX:0,rippleZ:0,
@@ -245,7 +245,7 @@ export function step(s:State,c:Input,dt:number,level=0){
   const lastBoom=s.boom
   s.boom=ease(s.boat==='j80'?j80Boom(s.boom):s.boom,angle,dt,.5)
   if(s.boat==='ilca')s.hiker=crossDinghy(s.hiker,lastBoom,s.boom,dt,angle)
-  if(s.boat==='oceanis')s.post=crossCockpit(s.post,s.boom,canvasArea,dt,.85)
+  if(s.boat==='oceanis')changeWheel(s,canvasArea,dt)
   if(s.boat==='j80')s.post=crossCockpit(s.post,s.boom,canvasArea,dt,1.25)
   const course=(s.heading+s.leeway)*rad
   s.x+=Math.sin(course)*s.speed*dt

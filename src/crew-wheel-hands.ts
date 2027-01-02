@@ -1,4 +1,4 @@
-import {crewSolver,type Body} from './crew-body.ts'
+import {basis,crewSolver,turned,type Body} from './crew-body.ts'
 import type {Lively,Blend,Little} from './crew-fingers.ts'
 import {cross,dot,length,minus,mix,plus,smooth,unit,type Frame,type V} from './crew-frames.ts'
 import type {Role} from './crew-greet.ts'
@@ -18,6 +18,14 @@ function fit(id:Role):{centre:[number,number],slope:[number,number],hold:Blend,s
   return {centre:[.0043,.0129],slope:[-.062,-.119],
     hold:[id==='gabi'?.985:.95,.375,.329,.407,id==='gabi'?.36:.348],slide:[.05,.12,.17,.14,.018]}
 }
+
+/** Where the free hands swing on the way, and how far along it he is from the nearer wheel. */
+export type Stroll={rests:V[],gone:number}
+
+const rimKnuckles=(axis:V):V=>[axis[1]*.58,-axis[0]*.58,-Math.sqrt(1-.58*.58)]
+// Hanging at his side the knuckles point down and the thumb leads, so the
+// palm looks at his thigh.
+const hanging=({x,z}:Frame,k:number)=>basis(mix([0,0,0],plus(z,x,.3*k),k),[0,-1,0])
 
 // Measure along the bound hand, not a camera axis. A different view uses
 // the same bones, geometry, shadows and skin weights.
@@ -40,22 +48,26 @@ export function wheelHands(id:Role,header:Body['header'],standing:Standing,finge
   // With a grip across a circular rim, the knuckles point forwards and
   // inwards, about 35° towards its hub. Keep this normal continuous on
   // the return stroke, where the forearm briefly runs along the tangent.
+  const knuckles:(V|undefined)[]=[undefined,undefined]
   const grip=crewSolver({bones:header.bones,joints},{
-    align:axis=>[axis[1]*.58,-axis[0]*.58,-Math.sqrt(1-.58*.58)],
+    align:(axis,side)=>knuckles[side]??rimKnuckles(axis),
     protraction:little?.098:.084
   })
   const palette=standing.mesh.skeleton.boneMatrices!
   const slip=[-1,-1],lift=[-1,-1],spread=[-1,-1]
-  function solve(frames:Frame[],shafts:(V|undefined)[],wheel:number){
-    let targets=frames,axes=shafts
+  function solve(frames:Frame[],shafts:(V|undefined)[],wheel:number,walk?:Stroll){
+    const targets=frames.slice(),axes=shafts.slice()
     const post=frames[0].p[0]/.99
     for(const side of [0,1] as const){
       const k=side?1:-1,hand=side?10:4
       const travel=rimEase(wheel,k)
       const band=Math.sign(post)
       const start=.965+.02*k*band
-      const step=Math.max(0,(start-Math.abs(post))/(start-.25))
+      // Walking he lets go and takes hold by the clock: near a wheel the hips
+      // hardly move and then run away with the hand.
+      const step=Math.max(0,walk?(walk.gone-.05+.02*k*band)/.32:(start-Math.abs(post))/(start-.25))
       let away=1,thumb=0
+      knuckles[side]=undefined
       if(step===0)away=0
       else if(step<1){
         // Lift the thumb before the palm, then reach aft over the
@@ -68,11 +80,14 @@ export function wheelHands(id:Role,header:Body['header'],standing:Standing,finge
         const draw=.18*smooth(.16,.38,step)
         above[2]+=draw-Math.min(.022,.0031*thumb+rise*(.89-13*Math.min(.041,rise)))
         const lower=smooth(.30,1,step)
-        const park=restingHand(frames[0],post,k)
+        const park=walk?.rests[side]??restingHand(frames[0],post,k)
         const p=mix(above,park,lower)
-        if(targets===frames){targets=frames.slice();axes=shafts.slice()}
         targets[hand]={...frames[hand],p}
-        axes[side]=mix([outward[1],-outward[0],0],frames[hand].x,lower)
+        const held:V=[outward[1],-outward[0],0]
+        if(walk)[knuckles[side],axes[side]]=turned(basis(held,rimKnuckles(held)),hanging(frames[0],k),lower)
+        else axes[side]=mix(held,frames[hand].x,lower)
+      }else if(walk){
+        [knuckles[side],axes[side]]=hanging(frames[0],k)
       }
       if(Math.abs(slip[side]-travel)<.003&&Math.abs(lift[side]-away)<.003&&Math.abs(spread[side]-thumb)<.003)continue
       slip[side]=travel

@@ -8,7 +8,7 @@ import {articulate,parseFingers} from '../src/crew-fingers.ts'
 import {rudePose} from '../src/crew-gesture.ts'
 import {onFeet,parseHands} from '../src/crew-stand.ts'
 import {wheelHands} from '../src/crew-wheel-hands.ts'
-import {crossCockpit} from '../src/hiking.ts'
+import {changeWheel} from '../src/hiking.ts'
 import {start} from '../src/sim.ts'
 import {crewOrder,skipperPose} from '../src/skipper.ts'
 import {rimEase,rimHand} from '../src/steer-hand.ts'
@@ -57,10 +57,10 @@ function fixture(id){
   const {position,skinWeight,skinIndex,normal}=actor.geo.attributes
   const hand=articulate(actor.geo,f,true)
   const grip=wheelHands(id,body.header,actor,hand),bones=actor.mesh.skeleton.boneMatrices
-  const pose=(post,angle,eyes=true,time=27)=>skipperPose({boat:'oceanis',time,post,heel:-post*12,boom:-post*39},angle/2.36,false,eyes)
-  function set(post,angle,eyes,time){
-    const p=pose(post,angle,eyes,time)
-    grip.solve(p.frames,p.shafts,angle)
+  const pose=(post,angle,eyes=true,time=27,afoot)=>skipperPose({boat:'oceanis',time,post,afoot,heel:-post*12,boom:-post*39},angle/2.36,false,eyes)
+  function set(post,angle,eyes,time,afoot){
+    const p=pose(post,angle,eyes,time,afoot)
+    grip.solve(p.frames,p.shafts,angle,p.stroll)
   }
 
   // Read the palette from the skinned mesh the renderer uses. The solver
@@ -214,8 +214,9 @@ for(const id of crewOrder.filter(i=>i!=='gaspar'))test(id+' · mide los dedos en
   }
   for(const sign of [-1,1]){
     let last=[],post=sign
-    for(let frame=0;frame<144;frame++){
-      a.set(post,sign<0?-1.416:.32,sign>0,27+frame/60)
+    const walker={post,afoot:undefined,boom:sign*30}
+    for(let frame=0;frame<190;frame++){
+      a.set(post,sign<0?-1.416:.32,sign>0,27+frame/60,walker.afoot)
       const now=[a.arm(0),a.arm(1)]
       for(const side of [0,1]){
         stretch=Math.max(stretch,now[side].stretch)
@@ -225,7 +226,8 @@ for(const id of crewOrder.filter(i=>i!=='gaspar'))test(id+' · mide los dedos en
       }
       if(Math.abs(post)>.25)moving=Math.min(moving,...a.contact().low)
       last=now
-      post=crossCockpit(post,sign*30,1,1/60,.85)
+      changeWheel(walker,1,1/60)
+      post=walker.post
     }
     assert.equal(post,-sign)
   }
